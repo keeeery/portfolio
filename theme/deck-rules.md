@@ -7,6 +7,7 @@ ODDITY 슬라이드를 장면마다 손보며 정한 판단을 다른 프로젝�
 - **골라서** — 장면마다 판단해 장면 카드로 확인받은 뒤 겁니다. 배치·크기는 `theme/deck-keynote.css`의 `#d-<장면>` 규칙(프로젝트 이름 주석),
   **장면 id(d-arch·d-what 등)는 프로젝트마다 겹치므로 ODDITY 밖 프로젝트는 `[data-pf-project="<폴더>"] #d-<장면>`로 그 프로젝트에만 겁니다**(렌더러가 `<html data-pf-project>`를 붙임),
   카드 합치기·라벨·시각 자료 고르기는 `deck-edits.py pin` → `src/<폴더>/deck-edits.json`.
+- **좁은 배치(`.dk.tight`)는 사용하지 않습니다**(2026-11-29). 렌더러에서 후보를 뺐고, 넘치는 장면은 칸 폭·그림 크기·배치로 맞춥니다.
 - 카드 글은 원문 그대로이거나 줄이고 합친 것(`verbatim: false` → report.md 「확인해 주세요」)만. 원문에 없는 사실은 넣지 않습니다.
 - 렌더러 수정은 `/portfolio-update` 뒤 다시 확인 대상입니다(기억 파일 `slide-*`).
 
@@ -33,7 +34,7 @@ ODDITY 슬라이드를 장면마다 손보며 정한 판단을 다른 프로젝�
 |---|---|---|---|---|
 | R9 | 4:3 이미지 1개 + 카드 n장 | 왼쪽 이미지 539×404px, 오른쪽 카드 칸 462px. **`side`만 넣고 끝내지 않음** — 재서 확인 | `--pf-layout: side; --pf-vis-scale:` 캡션 한 줄 ≈ .912, 두 줄 ≈ .95 | psy-aim·psy-hold-lag·ui-tools·telegraph |
 | R10 | 시각 자료 2개 + 카드 3장 이하 | 위 두 칸(같은 높이), 카드는 아래 줄. 세로로 긴 다이어그램 + 이미지면 카드가 좁아져 넘칠 수 있으니 재서 확인(Arcanist golem-fsm은 기본 배치) | `--pf-layout: quad` | crosshair·boss-finish |
-| R10b | 이미지 + 세로로 긴 다이어그램 + 짧은 카드 3장 | 세 칸 — 이미지 | 다이어그램(같은 높이) | 카드 세로(같은 높이, 본문 폭 30% 이상). 칸 폭은 렌더러가 재서 정함 | `--pf-layout: trio` | (Folk Sack burial-states) |
+| R10b | 이미지 + 세로로 긴 다이어그램 + 짧은 카드 3장 | 세 칸 — 이미지 | 다이어그램(같은 높이) | 카드 세로(같은 높이, 본문 폭 30% 이상). 칸 폭은 렌더러가 재서 정함. 그림을 더 키우려면 `--pf-trio-cards: <카드 칸 최소 폭 px>`(카드 줄 높이는 글 양대로, 카드 줄과 그림의 세로 중심을 맞춤) | `--pf-layout: trio` | (Folk Sack burial-states, Arcanist card-cycle) |
 | R11 | 이미지 + 코드 + 카드 | 코드가 길면 왼쪽 이미지·오른쪽 카드 위/코드 아래, 코드가 짧고 넓으면 2×2 — 둘 다 그려 비교, 둘 다 나쁘면(이미지가 작아지거나 넘침) 기본 배치. **quad에 코드가 들어가면 코드 칸이 넘치는 일이 잦음**(Folk map-contract·Arcanist reward-draw — 둘 다 기본 배치) | `side-split` / `quad` | psy-follow·psy-throw·local-time / camera-shake |
 | R12 | 시각 자료 3개 + 카드 | 위 줄 세 칸 같은 높이, 카드 아래 줄 | `--pf-layout: row3` | boss-occlusion |
 | R13 | 이미지 2개 + 카드 1장 | 이미지 나란히 위, 카드 아래(카드 폭 = 이미지 줄 폭) | `--pf-layout: stack; --pf-arr: row` + ㉕의 psy-hold-aim 선택자 목록에 id 추가 | psy-hold-aim·freeze-except |
@@ -43,7 +44,7 @@ ODDITY 슬라이드를 장면마다 손보며 정한 판단을 다른 프로젝�
 | # | 조건 | 할 일 | 거는 방법 | ODDITY 예 |
 |---|---|---|---|---|
 | R7 | 앞 카드를 이어 말하는 카드(「이 ~는」으로 시작, 짝이 되는 짧은 문장) | 앞 카드와 합침(`\n`으로 이음). 요약 카드는 세부 카드보다 앞 | pin, `verbatim: false` | psy-restore·local-time·debris-life |
-| R8 | 차례·대등 목록이 아닌 카드(소개 문단, 종류가 다른 두 이야기, 요약 → 세부) | 번호 없음 | 테마 `--pf-cards: plain` | overview·time-overview·local-time·psy-hold-lag |
+| R8 | 카드가 설명·예외·주의·이유처럼 종류가 달라 차례·대등 목록이 아님(소개 문단, 요약 → 세부, 한 기능의 여러 특징) — 번호는 차례(흐름·단계·시간 순서)나 대등한 목록에만 | 번호 없음 | 테마 `--pf-cards: plain` | overview·psy-hold-lag, 2026-11-29 다섯 슬라이드 23장면(번호를 남긴 장면: d-arch·boss-intent·pool-reuse·deck-rules·respawn-reset) |
 | R5' | 「선택」 장면의 카드에 라벨이 비어 있음 | 이유·비용·결과 등 종류 라벨을 달아 R5 색이 걸리게 | pin `label`(→ 확인해 주세요) | debris-choice |
 
 ### 문제 해결·글

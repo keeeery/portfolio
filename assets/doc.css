@@ -293,6 +293,8 @@ code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft
 .md tr.pf-adopt > td { background: var(--accent-soft); print-color-adjust: exact; -webkit-print-color-adjust: exact; }   /* 목차의 선택 항목과 같은 --accent-soft 바탕 */
 .md tr.pf-adopt > td:first-child { font-weight: 700; color: var(--ink); }
 .pf-adopt-badge { display: inline-block; padding: 2px 7px 0; border-radius: 999px; font-size: .75em; font-weight: 700; line-height: 1.5; color: #fff; background: var(--accent-fill); vertical-align: .08em; white-space: nowrap; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+/* 직접 추가(2026-11-29): 표 채우기(머리 칸·채택 줄)·파란 바탕(인용) 위의 코드 — 표 외곽선과 같은 1px var(--line) 선으로 구분 */
+.md th code, .md tr.pf-adopt > td code, .md blockquote code { box-shadow: inset 0 0 0 1px var(--line); -webkit-box-decoration-break: clone; box-decoration-break: clone; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .md td img { display: block; margin: 0; border-radius: 8px; cursor: zoom-in; height: auto; }
 /* 한 줄에 그림만 여러 장 → 같은 폭으로 나란히(doc.js의 .pf-figure-row) — 직접 고친 부분 */
 .md > p.pf-figure-row { display: flex; gap: 12px; align-items: flex-start; width: 100%; }

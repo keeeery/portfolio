@@ -461,7 +461,7 @@
     // 직접 고침(2026-11-26): 위 줄 세 칸(.dk-quad.q3) — 세 칸의 그림 높이를 같게(이미지는 칸 폭까지, 다이어그램은 같은 높이의 판 안에 원래 크기 이하로), 장면에 들어가는 가장 큰 높이
     s.querySelectorAll('.dk-quad.q3').forEach((dk) => {
       const body = s.querySelector('.pf-body'), fill = s.querySelector('.pf-fill');
-      const items = [...dk.querySelectorAll(':scope > .vis > .vbox')].map((b) => ({ b, m: b.querySelector(':scope > .vmedia'), svg: b.querySelector(':scope > .vmedia svg') }))
+      const items = [...dk.querySelectorAll(':scope > .vis > .vbox')].map((b) => ({ b, m: b.querySelector(':scope > .vmedia'), svg: b.dataset.kind === 'image' ? null : b.querySelector(':scope > .vmedia svg') }))
         .filter((x) => x.m && (x.b.dataset.kind === 'image' || x.svg));
       if (items.length !== 3) return;
       items.forEach(({ b, m, svg }) => { b.style.width = ''; ['width', 'height', 'display', 'alignItems', 'justifyContent'].forEach((k) => { m.style[k] = ''; }); if (svg) ['width', 'height', 'maxWidth'].forEach((k) => { svg.style[k] = ''; }); });
@@ -490,13 +490,16 @@
     //   오른쪽 카드 칸은 본문 폭의 30% 이상. 그 안에서 장면에 들어가는 가장 큰 H, 남는 폭은 카드 칸에
     s.querySelectorAll('.dk-trio').forEach((dk) => {
       const body = s.querySelector('.pf-body'), fill = s.querySelector('.pf-fill');
-      const items = [...dk.querySelectorAll(':scope > .vis > .vbox')].map((b) => ({ b, m: b.querySelector(':scope > .vmedia'), svg: b.querySelector(':scope > .vmedia svg') }))
+      const items = [...dk.querySelectorAll(':scope > .vis > .vbox')].map((b) => ({ b, m: b.querySelector(':scope > .vmedia'), svg: b.dataset.kind === 'image' ? null : b.querySelector(':scope > .vmedia svg') }))
         .filter((x) => x.m && (x.b.dataset.kind === 'image' || x.svg));
       if (items.length !== 2) return;
       const cards = dk.querySelector(':scope > .cards');
-      dk.style.gridTemplateColumns = ''; if (cards) cards.style.height = '';
+      dk.style.gridTemplateColumns = ''; if (cards) { cards.style.height = ''; cards.style.marginTop = ''; }
+      items.forEach(({ b }) => { b.parentElement.style.marginTop = ''; });
       items.forEach(({ b, m, svg }) => { b.style.width = ''; ['width', 'height', 'display', 'alignItems', 'justifyContent'].forEach((k) => { m.style[k] = ''; }); if (svg) ['width', 'height', 'maxWidth'].forEach((k) => { svg.style[k] = ''; }); });
-      const gap = parseFloat(getComputedStyle(dk).columnGap) || 0, W = dk.clientWidth, cMin = Math.round(W * 0.3), pad = 16;
+      const gap = parseFloat(getComputedStyle(dk).columnGap) || 0, W = dk.clientWidth, pad = 16;
+      // 직접 고침(2026-11-29): 장면별 `--pf-trio-cards: 300` — 카드 칸의 최소 폭(px)만 지키고 카드 줄 높이는 글 양대로(그림 두 개를 더 크게)
+      const cFree = parseFloat(getComputedStyle(dk).getPropertyValue('--pf-trio-cards')) || 0, cMin = cFree || Math.round(W * 0.3);
       const ars = items.map(({ b, m }) => {
         if (b.dataset.kind !== 'image') return 0;
         const im = m.querySelector('img, video'); const w = +im?.getAttribute('width') || im?.naturalWidth || im?.videoWidth, h = +im?.getAttribute('height') || im?.naturalHeight || im?.videoHeight;
@@ -518,7 +521,12 @@
             Object.assign(svg.style, { width: `${vb.width * sc}px`, height: `${vb.height * sc}px`, maxWidth: 'none' });
           } else Object.assign(m.style, { width: `${ws[k]}px`, height: `${H}px` });
         });
-        if (cards) cards.style.height = `${H}px`;                       // 카드 줄 전체 높이 = 이미지·다이어그램 높이(남는 높이는 카드마다 고르게 더해짐)
+        if (cards && !cFree) cards.style.height = `${H}px`;             // 카드 줄 전체 높이 = 이미지·다이어그램 높이(남는 높이는 카드마다 고르게 더해짐)
+        if (cards && cFree) {                                            // 직접 고침(2026-11-29): 카드 줄과 이미지·다이어그램(캡션 제외)의 세로 중심 맞춤 — 낮은 쪽을 절반 차이만큼 내림
+          const d = (cards.offsetHeight - H) / 2;
+          cards.style.marginTop = d < 0 ? `${-d}px` : '';
+          items.forEach(({ b }) => { b.parentElement.style.marginTop = d > 0 ? `${d}px` : ''; });
+        }
       };
       const cardsFit = () => !cards || [...cards.children].every((c) => c.scrollHeight <= c.clientHeight + 1) && cards.scrollHeight <= cards.clientHeight + 1;
       for (let H = 600; H > 120; H -= 2) {
@@ -551,6 +559,7 @@
     else if (fl === 'quad' && (vis.length === 3 || vis.length === 2)) V = [{ quad: true }, { quad: true, tight: true }];
     else if (fl === 'trio' && vis.length === 2) V = [{ trio: true }, { trio: true, tight: true }];   // 직접 고침(2026-11-27): 이미지 | 다이어그램 | 카드 세로
     else if (fl === 'row3' && vis.length === 3) V = [{ row3: true }, { row3: true, tight: true }];   // 직접 고침(2026-11-26): 위 줄 세 칸
+    V = V.filter((v) => !v.tight);   // 직접 고침(2026-11-29): 좁은 배치(.dk.tight — 카드 여백을 줄인 후보)는 사용하지 않음(사용자 지시). 넘치면 theme에서 그림 크기·배치로 맞춤
     const build = (v) => {
       const s = PF.scene({ id: sid, tpl: 'D', eyebrow: meta.eyebrow || meta.chapter, rlabel: meta.rlabel, rhtml: meta.rhtml, title: secTitle(txt(sl.title)) || meta.chapter, sub: part, lead: part && part !== `1/${part.split('/')[1]}` ? '' : txt(sl.lead), foot: meta.foot, sec: meta.chapter, group: meta.chapter, stitle: txt(sl.title) });
       s.classList.add(`l-${sl.layout || 'visual'}`);
