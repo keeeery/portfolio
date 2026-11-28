@@ -46,7 +46,7 @@ flowchart TB
 
 핵심 시스템은 다음과 같습니다.
 
-- **진행:** 타이틀 → 인트로 → 일반 방 2개 → 보스 방(고대 수호 골렘) 순서로 진행합니다. 방의 적을 모두 쓰러뜨리면 출구의 오벨리스크가 열리고, 보상 카드 3장 중 1장을 고른 뒤 오벨리스크 안에서 덱을 편성합니다.
+- **진행:** 타이틀 → 인트로 → 일반 방 2개 → 보스 방(고대 수호 골렘) 순서로 진행합니다. 방의 적을 모두 쓰러뜨리면 출구의 오벨리스크가 열리고, 보상 카드 3장 중 1장을 두 번 고른 뒤 오벨리스크 안에서 덱을 편성합니다.
 - **카드 게이지:** 시간이 지나면 한 칸씩 차고, 패링에 성공하면 칸이 더해집니다. 가득 차고 빈 슬롯이 있으면 덱에서 카드 1장을 뽑습니다.
 - **카드:** 공격 효과 카드 9장·버프 효과 카드 13장을 구현했습니다(기획한 30장 중 22장, 게임 안 종류 표시로는 공격 11장·방어 5장·유틸리티 6장). 등급은 Common·Rare·Epic·Legendary 4종이고 덱 비용은 1·2·4·6입니다.
 - **덱 편성:** 보상으로 얻은 카드로 덱을 편성하며, 장수와 비용 합에 제한이 있습니다(§4.1).
@@ -605,32 +605,42 @@ return pool.Get();
 
 ### 4.1 개요 — 보상 선택부터 덱 편성까지의 흐름
 
-방의 적을 모두 쓰러뜨리면 출구의 오벨리스크가 열리고, 무작위로 뽑힌 보상 카드 3장 중 1장을 고릅니다.
-고른 카드는 보유 목록에만 들어가고, 덱에는 자동으로 들어가지 않습니다.
-오벨리스크 안에서 아래 방향키를 누르면 덱 편성 화면이 열리고, 보유한 카드를 더블 클릭하거나 끌어다 놓아 덱에 넣고 뺍니다.
-아직 얻지 못한 카드도 도감처럼 볼 수 있지만 편성할 수는 없습니다.
-카드마다 등급에 따른 비용(Common 1 · Rare 2 · Epic 4 · Legendary 6)이 있고, 덱은 최소 6장·최대 20장, 비용 합 8~14를 지켜야 합니다.
-조건을 맞추지 못하면 경고와 흔들림이 나오고 편성 화면을 닫을 수 없습니다. 오벨리스크 밖에서 연 인벤토리는 보기만 할 수 있습니다.
-여기서 편성한 덱에서 전투 중 카드가 뽑히므로(§3), 어떤 보상을 고르고 어떻게 편성하느냐에 따라 전투 방식이 달라집니다.
+![전체 카드와 플레이어 카드 덱 화면 — 미획득 카드의 툴팁](images/deck-inventory-crop.png)
 
-획득한 카드를 보유 목록에 추가하고, 편성 규칙을 만족하는 덱으로 전투에 사용할 카드를 선택합니다.
-보상 추첨은 보유·중복 카드를 제외한 후보에 카드별 등급 가중치를 적용합니다.
+방의 적을 모두 쓰러뜨리면 출구의 오벨리스크가 열리고, 무작위 보상 카드 3장 중 1장을 고르는 선택이 두 번 이어집니다.
+고른 카드는 보유 목록에만 들어가며, 덱에는 직접 편성해야 합니다.
 
-`PlayerInventory`는 보유 카드와 편성 카드를 분리하고 `OnInventoryChanged`로 변경을 알립니다.
-전투 덱(`CardSystem`)과 인벤토리 화면(`InventoryWindow`)이 이 알림을 각각 구독해 따라옵니다.
+- **편성 화면:** 오벨리스크 안에서 아래 방향키를 누르면 열립니다. 오벨리스크 밖에서 연 인벤토리는 보기만 할 수 있습니다.
+- **조작:** 보유한 카드를 더블 클릭하거나 끌어다 놓아 넣고 뺍니다. 얻지 못한 카드는 도감처럼 볼 수만 있습니다.
+- **제한:** 덱은 6~20장, 비용 합 8~14입니다(Common 1 · Rare 2 · Epic 4 · Legendary 6). 조건을 맞추지 못하면 화면이 닫히지 않습니다.
+
+편성한 덱에서 전투 중 카드가 뽑히므로(§3), 고른 보상과 편성에 따라 전투 방식이 달라집니다.
+
+`PlayerInventory`가 보유 카드와 편성 카드를 나눠 관리하고, `OnInventoryChanged`로 변경을 알리면 전투 덱(`CardSystem`)과 인벤토리 화면(`InventoryWindow`)이 따라옵니다.
 
 소스: [PlayerInventory.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/06.%20Inventory/PlayerInventory.cs), [CardSystem.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/04.%20CardSystem/CardSystem.cs), [InventoryWindow.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/06.%20Inventory/InventoryWindow.cs), [RewardController.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/08.%20Reward/RewardController.cs).
 
 ### 4.2 카드마다 등급 가중치를 두는 보상 추첨
 
-![방 클리어 후 가중치에 의해 무작위로 추첨된 3장 중 하나를 고르는 보상 선택 화면](images/reward-selection-zoom.png)
+![방 클리어 후 가중치에 의해 무작위로 추첨된 3장 중 하나를 고르는 보상 선택 화면](images/reward-selection-crop.png)
 
-보유 카드와 같은 보상 화면에서 이미 뽑힌 카드는 제외합니다.
-추첨은 `RewardCardSelector`가 담당하고, 남은 카드 각각에 등급 가중치를 부여합니다.
-제외할 카드는 `HashSet`에 모아 두고 한 장을 뽑을 때마다 그 카드를 더해, 한 화면에 같은 카드가 두 번 나오지 않습니다.
-보스 방은 씬에서 최소 등급(`minimumGrade`)을 Rare로 덮어써, 후보를 만들 때 Common 카드를 뺍니다.
-보상 표시를 `RewardCardListView`, 선택 연출을 `RewardSelectionMotion`으로 추가 분리했습니다.
-소스 기본값은 Common 70, Rare 22, Epic 7, Legendary 1이지만, 게임에서 사용하는 프리팹 값은 Common 42, Rare 25, Epic 19, Legendary 14입니다(조정한 이유는 §4.4).
+`RewardCardSelector`가 후보를 거른 뒤, 남은 카드마다 등급 가중치를 부여해 추첨합니다.
+이미 보유한 카드는 후보에서 빼고, 뽑은 카드는 `HashSet`에 담아 같은 화면에 다시 나오지 않게 합니다.
+보스 방 클리어 보상은 최소 등급을 Rare로 합니다.
+
+<table style="table-layout: fixed; width: 100%">
+<thead>
+<tr><th scope="col">등급</th><th scope="col">코드 기본값</th><th scope="col">게임에서 사용하는 값</th></tr>
+</thead>
+<tbody>
+<tr><td>Common</td><td>70</td><td>42</td></tr>
+<tr><td>Rare</td><td>22</td><td>25</td></tr>
+<tr><td>Epic</td><td>7</td><td>19</td></tr>
+<tr><td>Legendary</td><td>1</td><td>14</td></tr>
+</tbody>
+</table>
+
+값을 조정한 이유는 §4.4에서 설명합니다.
 
 ```csharp
 // RewardCardSelector.Draw() — 카드 한 장당 등급 가중치로 누적 추첨
@@ -640,14 +650,12 @@ int accumulatedWeight = 0;
 foreach (CardData card in candidates)
 {
     accumulatedWeight += gradeWeights.Get(card.Grade);
-    if (randomWeight < accumulatedWeight)
-        return card;
+    if (randomWeight < accumulatedWeight) return card;
 }
 ```
 
-이 값은 **등급 자체의 고정 확률**이 아니라 **카드 한 장당 가중치**입니다.
-예를 들어 일반 2장과 희귀 1장만 남으면 희귀 확률은 `25 / (42 + 42 + 25)`입니다.
-이미 획득한 카드 수와 각 등급의 남은 카드 수에 따라 실제 등급 분포가 달라집니다.
+이 값은 **등급 자체의 고정 확률이 아니라 카드 한 장당 가중치**입니다.
+예를 들어 Common 2장과 Rare 1장만 남으면 Rare 확률은 `25 / (42 + 42 + 25) ≈ 0.23`입니다.
 
 소스: [RewardCardSelector.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/08.%20Reward/RewardCardSelector.cs).
 
@@ -655,16 +663,17 @@ foreach (CardData card in candidates)
 
 #### 더블 클릭과 끌어 놓기 편성
 
-![미획득 카드의 툴팁 — 카드 정보와 ‘미획득’ 표시](images/card-tooltip-locked-crop.png)
+![덱 편성 화면 — 카드를 빼고 넣으며 장수·마력 조건을 확인하는 모습](images/deck-edit.mp4)
 
-전체 카드 목록은 보유하되 덱에 없는 카드 → 덱에 있는 카드 → 미보유 카드 순으로 보여 주고, 더블 클릭과 끌어 놓기 모두 같은 추가·제거 함수로 편성합니다.
+전체 카드 목록은 덱에 없는 보유 카드, 덱에 있는 카드, 미보유 카드 순으로 보여 주고, 더블 클릭과 끌어 놓기 모두 같은 추가·제거 함수로 편성합니다.
 슬롯과 드래그 아이콘은 재사용해 목록을 갱신할 때마다 전부 만들고 지우지 않습니다. 오벨리스크 밖에서 연 인벤토리는 열람 전용이라 편성 검사 없이 닫힙니다.
-슬롯 목록·안내 메시지를 나누는 정리에서 나눌 파일과 최대 덱 장수 기준(`PlayerInventory.MaxDeckCardCount`)은 직접 정했고, 코드를 새 파일로 옮기는 일은 AI 코딩 에이전트에 맡겼습니다.
-옮긴 뒤에는 편성 화면을 직접 사용해 보며 더블 클릭·끌어 놓기 편성과 장수·비용 제한 경고가 정리 전과 같게 동작하는지 확인했습니다.
 
-#### 넣을 때와 닫을 때 확인하는 규칙
+슬롯 목록·안내 메시지를 나누는 정리에는 AI 코딩 에이전트를 활용했습니다.
+나눌 파일과 최대 덱 장수 기준(`PlayerInventory.MaxDeckCardCount`)은 직접 정하고 코드를 옮기는 일만 맡겼으며, 편성 조작과 제한 경고가 정리 전과 같은지 직접 확인했습니다.
 
-![전체 카드와 플레이어 카드 덱 편성 화면(최소 카드 수·마력 조건 표시)](images/deck-inventory-crop.png)
+#### 카드 덱 편성 규칙
+
+![전체 카드와 플레이어 카드 덱 편성 화면(최소 카드 수·마력 조건 표시)](images/deck-inventory-warning-crop.png)
 
 편성 규칙은 카드를 덱에 넣을 때 확인하는 조건과, 편성 화면을 닫을 때 확인하는 조건으로 나뉩니다.
 
@@ -673,7 +682,7 @@ foreach (CardData card in candidates)
 | 카드를 덱에 넣을 때 | 보유한 카드, 중복 없음, 최대 20장, 비용 합 14 이하 | 카드가 덱에 들어가지 않음,<br>이유를 안내 문구로 표시 |
 | 편성 화면을 닫을 때 | 최소 6장, 비용 합 8~14 | 화면이 닫히지 않음,<br>경고 표시와 창 흔들림 |
 
-넣을 때는 `CanAddToDeck()`이 보유 여부, 최대 장수, 중복, 비용 상한 순서로 확인하고, 걸린 조건을 `DeckEditFailure`로 돌려줍니다.
+카드를 덱에 넣을 때는 `CanAddToDeck()`이 보유 여부, 최대 장수, 중복, 비용 상한 순서로 확인하고, 걸린 조건을 `DeckEditFailure`로 돌려줍니다.
 인벤토리 화면은 이 값에 맞는 안내 문구를 잠시 띄웁니다.
 
 ```csharp
@@ -692,8 +701,7 @@ if (WouldExceedDeckManaCost(cardData))
 return DeckEditFailure.None;
 ```
 
-최소 장수와 비용 하한은 편성하는 도중에는 막지 않고, 화면을 닫을 때 `CanCompleteDeckEdit()`이 비용 범위와 함께 확인합니다.
-조건을 맞추지 못했으면 `DeckConditionView`가 모자란 조건(최소 장수, 마력 용량 부족·초과)을 경고로 띄우고 창이 흔들리며 닫히지 않습니다.
+편성 화면을 닫을 때는 `CanCompleteDeckEdit()`이 최소 장수와 비용 범위를 확인하고, 모자란 조건은 `DeckConditionView`가 경고로 띄웁니다.
 
 소스: [InventorySlotList.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/06.%20Inventory/InventorySlotList.cs), [CardDragHandler.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/06.%20Inventory/CardDragHandler.cs), [TooltipController.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/07.%20Tooltip/TooltipController.cs), [OverlayInputHandler.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/05.%20Overlay/OverlayInputHandler.cs).
 
@@ -702,23 +710,21 @@ return DeckEditFailure.None;
 **보상 등급 가중치를 얼마로 둘까 — 프리팹 값으로 높은 등급을 올림**
 
 카드는 기획한 30장 중 22장, 방은 일반 방 2개와 보스 방 1개라 한 번의 플레이에서 보상을 고르는 기회가 적습니다.
-소스 기본값(Common 70, Rare 22, Epic 7, Legendary 1)으로는 한 번의 플레이 안에서 Epic·Legendary 카드를 거의 만나지 못했습니다.
-그래서 코드의 기본값은 두고, 게임에서 사용하는 프리팹의 Inspector 값을 Common 42, Rare 25, Epic 19, Legendary 14로 올렸습니다.
+코드 기본값으로는 Epic·Legendary 카드를 거의 만나지 못해, 게임에서 사용하는 프리팹의 Inspector 값에서 높은 등급의 가중치를 올렸습니다(§4.2 표).
 
-- 가중치를 Inspector 값으로 두었기 때문에 코드를 고치지 않고 프리팹 값만 바꿔 조정할 수 있었습니다.
-- 가중치는 카드 한 장당 값이라(§4.2), 이미 얻은 카드가 늘수록 남은 등급의 분포도 함께 달라집니다.
+- 코드를 고치지 않고 프리팹 값만 바꿔 조정할 수 있었습니다.
+- 카드 한 장당 가중치라, 얻은 카드가 늘수록 남은 등급의 분포도 달라집니다(§4.2).
 
 **보유 카드와 덱 목록을 어디에 둘까 — `PlayerInventory`에 두고 `CardSystem`이 구독**
 
 처음에는 `CardSystem`이 보유 카드와 덱 목록을 자기 안에 따로 가지고, 나중에 저장·보상 같은 외부 시스템이 그 목록을 넣어 주는 구조로 두었습니다. `PlayerInventory`에 변경 이벤트는 있었지만 `CardSystem`은 이를 구독하지 않았습니다.
-이후 `PlayerInventory`를 `DontDestroyOnLoad()`로 유지하고, `CardSystem`이 그 변경 이벤트를 구독해 목록을 맞추며 카드 추가도 `PlayerInventory`를 거치도록 바꾸었습니다.
-런타임 중 씬이 이동되더라도 데이터를 서로 주고받을 수 있게 하기 위해서였습니다.
+씬이 바뀌어도 데이터를 주고받을 수 있도록 `PlayerInventory`를 `DontDestroyOnLoad()`로 유지하고, `CardSystem`이 그 이벤트를 구독하게 바꿨습니다. 카드 추가도 `PlayerInventory`를 거칩니다.
 
-- 보유 목록과 덱을 분리하면 수집과 전투 편성을 독립적으로 다룰 수 있습니다.
-- 이벤트 동기화는 UI나 보상 코드가 CardSystem 내부 목록을 직접 수정하는 경로를 줄입니다.
-- 보상·편성 코드는 `PlayerInventory`만 바꾸고, 덱과 화면은 각자 알림을 받아 따라오므로 새 구독자를 더해도 변경하는 쪽 코드는 그대로입니다.
+- 수집과 전투 편성을 따로 다룰 수 있습니다.
+- 이벤트 동기화는 UI나 보상 코드가 `CardSystem` 내부 목록을 직접 수정하는 경로를 줄입니다.
+- 보상·편성 코드는 `PlayerInventory`만 바꾸고 덱과 화면은 알림을 받아 따라오므로, 구독자를 더해도 바꾸는 쪽 코드는 그대로입니다.
 
-다만 런타임 덱 동기화는 `Contains()`로 카드가 있는지만 보므로, 중복 편성(`allowDuplicateCards`)을 허용하도록 바꾸면 같은 카드의 장수는 따로 세지 않습니다. 지금은 중복 편성이 막혀 있어 이런 경우가 생기지 않습니다.
+다만 덱 동기화는 `Contains()`로 카드가 있는지만 보므로, 중복 편성(`allowDuplicateCards`)을 허용하면 장수를 따로 세지 못합니다. 지금은 중복 편성이 막혀 있습니다.
 
 ---
 

@@ -81,7 +81,7 @@
       "why": "이 값은 등급 자체의 고정 확률이 아니라 카드 한 장당 가중치이므로, 이미 획득한 카드 수와 각 등급의 남은 카드 수에 따라 실제 등급 분포가 달라집니다.",
       "section": "4.2 카드마다 등급 가중치를 두는 보상 추첨",
       "image": {
-        "src": "images/reward-selection-zoom.png",
+        "src": "images/reward-selection-crop.png",
         "w": 1032,
         "h": 774,
         "caption": "보상 카드 선택 화면"
@@ -150,7 +150,7 @@
       "caption": "전체 카드와 플레이어 카드 덱 편성 화면(최소 카드 수·마력 조건 표시)"
     },
     {
-      "src": "images/reward-selection-zoom.png",
+      "src": "images/reward-selection-crop.png",
       "w": 1032,
       "h": 774,
       "caption": "방 클리어 후 가중치에 의해 무작위로 추첨된 3장 중 하나를 고르는 보상 선택 화면"
@@ -621,29 +621,25 @@
       {
         "key": "reward-draw",
         "chapter": "inventory",
-        "layout": "code",
+        "layout": "visual",
         "tab": "구현",
         "title": {"text": "4.2 카드마다 등급 가중치를 두는 보상 추첨", "verbatim": true},
-        "lead": {"text": "보유 카드와 같은 보상 화면에서 이미 뽑힌 카드는 제외합니다.", "verbatim": true},
+        "lead": {"text": "`RewardCardSelector`가 후보를 거른 뒤, 남은 카드마다 등급 가중치를 부여해 추첨합니다.", "verbatim": true},
         "sectionPath": ["4. 카드 보상과 덱 편성", "4.2 카드마다 등급 가중치를 두는 보상 추첨"],
         "points": [
-          {"label": "구현", "text": "추첨은 `RewardCardSelector`가 담당하고, 남은 카드 각각에 등급 가중치를 부여합니다.", "verbatim": true},
+          {"label": "구현", "text": "이미 보유한 카드는 후보에서 빼고, 뽑은 카드는 `HashSet`에 담아 같은 화면에 다시 나오지 않게 합니다.", "verbatim": true},
+          {"label": "", "text": "보스 방 클리어 보상은 최소 등급을 Rare로 합니다.", "verbatim": true},
+          {"label": "", "text": "등급별 가중치는 Common 42, Rare 25, Epic 19, Legendary 14입니다.", "verbatim": false},
           {
             "label": "",
-            "text": "소스 기본값은 Common 70, Rare 22, Epic 7, Legendary 1이지만, 게임에서 사용하는 프리팹 값은 Common 42, Rare 25, Epic 19, Legendary 14입니다(조정한 이유는 §4.4).",
-            "verbatim": true
-          },
-          {
-            "label": "",
-            "text": "이 값은 등급 자체의 고정 확률이 아니라 카드 한 장당 가중치입니다.\n예를 들어 일반 2장과 희귀 1장만 남으면 희귀 확률은 `25 / (42 + 42 + 25)`입니다.",
+            "text": "이 값은 등급 자체의 고정 확률이 아니라 카드 한 장당 가중치입니다.\n예를 들어 Common 2장과 Rare 1장만 남으면 Rare 확률은 `25 / (42 + 42 + 25) ≈ 0.23`입니다.",
             "verbatim": false
           }
         ],
         "visuals": [
-          {"kind": "code", "n": 1, "fp": "// RewardCardSelector.Draw() — 카드 한 장당 등급 가중치로 누적 추첨"},
           {
             "kind": "image",
-            "src": "images/reward-selection-zoom.png",
+            "src": "images/reward-selection-crop.png",
             "w": 1032,
             "h": 774,
             "caption": {"text": "방 클리어 후 가중치에 의해 무작위로 추첨된 3장 중 하나를 고르는 보상 선택 화면", "verbatim": true}
@@ -658,7 +654,7 @@
         "tab": "구현",
         "title": {"text": "더블 클릭과 끌어 놓기 편성", "verbatim": true},
         "lead": {
-          "text": "전체 카드 목록은 보유하되 덱에 없는 카드 → 덱에 있는 카드 → 미보유 카드 순으로 보여 주고, 더블 클릭과 끌어 놓기 모두 같은 추가·제거 함수로 편성합니다.",
+          "text": "전체 카드 목록은 덱에 없는 보유 카드, 덱에 있는 카드, 미보유 카드 순으로 보여 주고, 더블 클릭과 끌어 놓기 모두 같은 추가·제거 함수로 편성합니다.",
           "verbatim": true
         },
         "sectionPath": ["4. 카드 보상과 덱 편성", "4.3 카드 덱의 편성 조작과 규칙", "더블 클릭과 끌어 놓기 편성"],
@@ -674,10 +670,10 @@
         "visuals": [
           {
             "kind": "image",
-            "src": "images/card-tooltip-locked-crop.png",
+            "src": "images/deck-edit.mp4",
             "w": 1140,
-            "h": 855,
-            "caption": {"text": "미획득 카드의 툴팁 — 카드 정보와 ‘미획득’ 표시", "verbatim": true}
+            "h": 854,
+            "caption": {"text": "덱 편성 화면 — 카드를 빼고 넣으며 장수·마력 조건을 확인하는 모습", "verbatim": true}
           }
         ],
         "edited": true
@@ -685,33 +681,34 @@
       {
         "key": "deck-rules",
         "chapter": "inventory",
-        "layout": "code",
+        "layout": "visual",
         "tab": "구현",
-        "title": {"text": "넣을 때와 닫을 때 확인하는 규칙", "verbatim": true},
-        "lead": null,
-        "sectionPath": ["4. 카드 보상과 덱 편성", "4.3 카드 덱의 편성 조작과 규칙", "넣을 때와 닫을 때 확인하는 규칙"],
+        "title": {"text": "카드 덱 편성 규칙", "verbatim": true},
+        "lead": {"text": "편성 규칙은 카드를 덱에 넣을 때 확인하는 조건과, 편성 화면을 닫을 때 확인하는 조건으로 나뉩니다.", "verbatim": true},
+        "sectionPath": ["4. 카드 보상과 덱 편성", "4.3 카드 덱의 편성 조작과 규칙", "카드 덱 편성 규칙"],
         "points": [
           {
             "label": "구현",
-            "text": "넣을 때는 `CanAddToDeck()`이 보유 여부, 최대 장수, 중복, 비용 상한 순서로 확인하고, 걸린 조건을 `DeckEditFailure`로 돌려줍니다.",
+            "text": "카드를 덱에 넣을 때는 `CanAddToDeck()`이 보유 여부, 최대 장수, 중복, 비용 상한 순서로 확인하고, 걸린 조건을 `DeckEditFailure`로 돌려줍니다.\n인벤토리 화면은 이 값에 맞는 안내 문구를 잠시 띄웁니다.",
             "verbatim": true
           },
           {
             "label": "",
-            "text": "최소 장수와 비용 하한은 편성하는 도중에는 막지 않고, 화면을 닫을 때 `CanCompleteDeckEdit()`이 비용 범위와 함께 확인합니다.",
+            "text": "편성 화면을 닫을 때는 `CanCompleteDeckEdit()`이 최소 장수와 비용 범위를 확인하고, 모자란 조건은 `DeckConditionView`가 경고로 띄웁니다.",
             "verbatim": true
           }
         ],
         "visuals": [
-          {"kind": "code", "n": 1, "fp": "// PlayerInventory.CanAddToDeck() — 카드를 넣을 때 확인하는 조건과 실패 이유"},
           {
             "kind": "image",
-            "src": "images/deck-inventory-crop.png",
+            "src": "images/deck-inventory-warning-crop.png",
             "w": 1140,
             "h": 855,
             "caption": {"text": "전체 카드와 플레이어 카드 덱 편성 화면(최소 카드 수·마력 조건 표시)", "verbatim": true}
-          }
-        ]
+          },
+          {"kind": "table", "n": 1, "fp": "확인 시점|확인하는 조건|어겼을 때"}
+        ],
+        "edited": true
       },
       {
         "key": "golem-fsm",
@@ -1424,29 +1421,25 @@
       {
         "key": "reward-draw",
         "chapter": "inventory",
-        "layout": "code",
+        "layout": "visual",
         "tab": "구현",
         "title": {"text": "4.2 카드마다 등급 가중치를 두는 보상 추첨", "verbatim": true},
-        "lead": {"text": "보유 카드와 같은 보상 화면에서 이미 뽑힌 카드는 제외합니다.", "verbatim": true},
+        "lead": {"text": "`RewardCardSelector`가 후보를 거른 뒤, 남은 카드마다 등급 가중치를 부여해 추첨합니다.", "verbatim": true},
         "sectionPath": ["4. 카드 보상과 덱 편성", "4.2 카드마다 등급 가중치를 두는 보상 추첨"],
         "points": [
-          {"label": "구현", "text": "추첨은 `RewardCardSelector`가 담당하고, 남은 카드 각각에 등급 가중치를 부여합니다.", "verbatim": true},
+          {"label": "구현", "text": "이미 보유한 카드는 후보에서 빼고, 뽑은 카드는 `HashSet`에 담아 같은 화면에 다시 나오지 않게 합니다.", "verbatim": true},
+          {"label": "", "text": "보스 방 클리어 보상은 최소 등급을 Rare로 합니다.", "verbatim": true},
+          {"label": "", "text": "등급별 가중치는 Common 42, Rare 25, Epic 19, Legendary 14입니다.", "verbatim": false},
           {
             "label": "",
-            "text": "소스 기본값은 Common 70, Rare 22, Epic 7, Legendary 1이지만, 게임에서 사용하는 프리팹 값은 Common 42, Rare 25, Epic 19, Legendary 14입니다(조정한 이유는 §4.4).",
-            "verbatim": true
-          },
-          {
-            "label": "",
-            "text": "이 값은 등급 자체의 고정 확률이 아니라 카드 한 장당 가중치입니다.\n예를 들어 일반 2장과 희귀 1장만 남으면 희귀 확률은 `25 / (42 + 42 + 25)`입니다.",
+            "text": "이 값은 등급 자체의 고정 확률이 아니라 카드 한 장당 가중치입니다.\n예를 들어 Common 2장과 Rare 1장만 남으면 Rare 확률은 `25 / (42 + 42 + 25) ≈ 0.23`입니다.",
             "verbatim": false
           }
         ],
         "visuals": [
-          {"kind": "code", "n": 1, "fp": "// RewardCardSelector.Draw() — 카드 한 장당 등급 가중치로 누적 추첨"},
           {
             "kind": "image",
-            "src": "images/reward-selection-zoom.png",
+            "src": "images/reward-selection-crop.png",
             "w": 1032,
             "h": 774,
             "caption": {"text": "방 클리어 후 가중치에 의해 무작위로 추첨된 3장 중 하나를 고르는 보상 선택 화면", "verbatim": true}
@@ -1460,7 +1453,7 @@
         "tab": "구현",
         "title": {"text": "더블 클릭과 끌어 놓기 편성", "verbatim": true},
         "lead": {
-          "text": "전체 카드 목록은 보유하되 덱에 없는 카드 → 덱에 있는 카드 → 미보유 카드 순으로 보여 주고, 더블 클릭과 끌어 놓기 모두 같은 추가·제거 함수로 편성합니다.",
+          "text": "전체 카드 목록은 덱에 없는 보유 카드, 덱에 있는 카드, 미보유 카드 순으로 보여 주고, 더블 클릭과 끌어 놓기 모두 같은 추가·제거 함수로 편성합니다.",
           "verbatim": true
         },
         "sectionPath": ["4. 카드 보상과 덱 편성", "4.3 카드 덱의 편성 조작과 규칙", "더블 클릭과 끌어 놓기 편성"],
@@ -1476,10 +1469,10 @@
         "visuals": [
           {
             "kind": "image",
-            "src": "images/card-tooltip-locked-crop.png",
+            "src": "images/deck-edit.mp4",
             "w": 1140,
-            "h": 855,
-            "caption": {"text": "미획득 카드의 툴팁 — 카드 정보와 ‘미획득’ 표시", "verbatim": true}
+            "h": 854,
+            "caption": {"text": "덱 편성 화면 — 카드를 빼고 넣으며 장수·마력 조건을 확인하는 모습", "verbatim": true}
           }
         ]
       },
@@ -1499,7 +1492,7 @@
           },
           {
             "label": "",
-            "text": "최소 장수와 비용 하한은 편성하는 도중에는 막지 않고, 화면을 닫을 때 `CanCompleteDeckEdit()`이 비용 범위와 함께 확인합니다.",
+            "text": "닫을 때는 `CanCompleteDeckEdit()`이 최소 장수와 비용 범위를 확인하고, 모자란 조건은 `DeckConditionView`가 경고로 띄웁니다.",
             "verbatim": true
           }
         ],
@@ -1507,7 +1500,7 @@
           {"kind": "code", "n": 1, "fp": "// PlayerInventory.CanAddToDeck() — 카드를 넣을 때 확인하는 조건과 실패 이유"},
           {
             "kind": "image",
-            "src": "images/deck-inventory-crop.png",
+            "src": "images/deck-inventory-warning-crop.png",
             "w": 1140,
             "h": 855,
             "caption": {"text": "전체 카드와 플레이어 카드 덱 편성 화면(최소 카드 수·마력 조건 표시)", "verbatim": true}
@@ -1804,6 +1797,6 @@
         "visuals": []
       }
     ],
-    "applied": "f69e6181d5f908d6"
+    "applied": "784f12fb5218d50f"
   }
 }
