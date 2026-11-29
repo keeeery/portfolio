@@ -47,7 +47,7 @@
 .pf-scene .en-mid { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; align-content: center; gap: 48px; }
 .pf-scene .en-mid > :first-child { display: flex; flex-direction: column; align-items: center; }
 .pf-scene .en-t { font-size: 96px; font-weight: 800; letter-spacing: -.05em; line-height: 1.05; }
-.pf-scene .en-mid .tagline { margin-top: 18px !important; font-size: 22px; font-weight: 400; max-width: 900px; }
+.pf-scene .en-mid .tagline { margin-top: 18px !important; font-size: 22px; font-weight: 400; max-width: 100%; }   /* 한 줄 소개는 한 줄로(900px 제한을 풂) */
 .pf-scene.t-EN .dotrule { display: none; }
 .pf-scene .en-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; text-align: left; }
 

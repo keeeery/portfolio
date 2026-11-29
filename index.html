@@ -218,6 +218,7 @@
        프로젝트 링크는 이 캡슐 하나로(프로젝트 소개 절에는 버튼 없음 — 인쇄용 주소 목록만) */
     .cap { position: sticky; bottom: calc(20px + var(--safe-b)); z-index: 30; display: flex; justify-content: center; width: fit-content; max-width: 100%; margin: 48px auto 96px; pointer-events: none; }   /* 폭은 캡슐만큼 — 화면 폭 전체인 고정 요소는 아이폰 Safari가 아래 도구 막대 칸을 바탕색으로 칠함 */
     @media (min-width: 760px) { .cap { margin: 56px auto 128px; } }
+    @media (max-width: 759px) { .cap { bottom: calc(8px + var(--safe-b)); } }   /* 직접 수정(2026-11-30): 휴대폰은 화면 아래 끝에서 8px — 아이폰 Safari 주소 막대(작아졌을 때 알약)와 약 21pt 간격 */
     /* 고정된 기능 소개 뒤: 캡슐의 제자리를 '마지막 기능까지 스크롤했을 때 떠 있던 자리'와 똑같이(트랙 끝 − 캡슐 높이 − 아래 여백 20px) → 고정이 풀리는 순간 그 자리에 붙음 */
     @media screen and (min-width: 760px) { .sec.core + .cap { margin-top: calc(-1 * (var(--cap-h, 50px) + 20px)); } }
     /* 공용 규칙 — 캡슐 바(.cap-pill 프로젝트 링크 · .hero-pill 맨 위 머리 링크): 반투명 카드색 + 흐림, 외곽선 1px, 완전히 둥근 모서리. 첫 버튼만 강조색(.btn-solid), 나머지는 바탕 없는 글자 버튼 */
@@ -262,7 +263,8 @@
     .cap.on .cb-full { animation: cap-reveal .9s both; }
     .cap.on .cb-ring-r { animation: cap-grow-r .9s both, cap-ring-in .9s both; }
     .cap.on .cb-ring-l { animation: cap-ring-in .9s both; }
-    .cap.on .cap-dot { animation: cap-dot-in .9s both, cap-row-edge .9s both; }   /* 폭은 몸통 끝(--cap-edge)을 따라감 — 아래 .cap-dot 폭 규칙 */
+    .cap.on .cap-dot { animation: cap-dot-in .9s both, cap-row-edge .9s both, cap-dot-done .9s both; }   /* 폭은 몸통 끝(--cap-edge)을 따라감 — 아래 .cap-dot 폭 규칙 */
+    @keyframes cap-dot-done { 0%, 99% { visibility: visible; } 100% { visibility: hidden; } }   /* 다 펼친 뒤에는 점을 숨김(첫 버튼이 같은 자리에 같은 색) — 휴대폰에서 버튼 줄을 옆으로 넘겨도 점이 제자리에 남지 않게 */
     .cap.on .cap-row { animation: cap-row-in .9s both, cap-row-edge .9s both; }
     .cap.out .cap-pill { animation: cap-out .55s both, cap-out-x .55s both; }
     .cap.out .cb-full { animation: cap-hide .55s both; }
@@ -270,6 +272,11 @@
     .cap.out .cb-ring-r { animation: cap-shrink-r .55s both, cap-ring-out .55s both; }
     .cap.out .cap-dot { animation: cap-dot-out .55s both, cap-dot-shrink .55s both; }
     .cap.out .cap-row { animation: cap-row-out .55s both, cap-row-edge-out .55s both; }
+    /* 직접 수정(2026-11-30): 솟아오르기(cap-y · cap-s)는 건너뛰고 좌우로 펼치기부터 — 제자리에 동그라미가 짧게(.15초) 나타난 뒤 곧바로 펼쳐짐.
+       나머지 움직임은 솟아오르기가 끝난 시점(0.9초의 1/3)부터 보이게 앞당김(음수 지연) */
+    .cap.on .cap-pill { animation: cap-x .9s -.3s both, cap-pop .15s both; }
+    .cap.on :is(.cb-full, .cb-ring, .cap-dot, .cap-row) { animation-delay: -.3s; }
+    @keyframes cap-pop { from { opacity: 0; } to { opacity: 1; } }
     .cap.still :is(.cap-pill, .cb-full, .cb-ring, .cap-dot, .cap-row) { animation: none !important; }   /* 위로 스크롤하다 다시 나타날 때: 떠오르지 않고 이미 제자리에 */
     /* 움직임(0.9초): ① 0~0.3초 동그라미가 세로로 길게(1.4배) 늘어난 채 솟아올라 제자리를 지나치지 않고 곧장 멈추며 제 모양으로(더 올라갔다 내려오기 · 납작해지기 없음)
        ② 0.25초부터 펼치기(처음에 빠르게 퍼져 길게 감속) · 0.4~0.52초 글자가 흐림이 걷히며 나타남 · 0.9초에 다 펼쳐짐.
@@ -328,16 +335,8 @@
       0%   { opacity: 1; filter: blur(0); }
       25%, 100% { opacity: 0; filter: blur(6px); }
     }
-    /* 휴대폰(760px 미만): 떠 있는 캡슐 없음 — 프로젝트마다 [프로젝트 소개 맨 아래(.cap-inline)] · [기능 소개 맨 아래] 두 곳에 제자리 캡슐.
-       아이폰 Safari는 화면 아래에 붙은 넓은 고정 요소가 있으면 도구 막대 칸을 따로 칠해(레터박스) 빠르게 스크롤할 때 자주 생김 → 휴대폰에서는 화면에 붙이지 않음 */
-    .cap-inline { display: none; }
-    @media (max-width: 759px) {
-      .cap { position: static; margin: 40px auto 72px; }
-      .cap-inline { display: flex; position: relative; z-index: 1; bottom: auto; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); margin: 40px 0 0; }   /* 본문 좌우 여백(20px)에 갇히지 않고 화면 가운데 — 아래 캡슐과 같은 폭까지 */
-      .cap-pill, .cap.on .cap-pill, .cap.out .cap-pill { opacity: 1; transform: none; visibility: visible; transition: none; }
-      .cap-pill, .cb-full, .cb-ring, .cap-dot, .cap-row { animation: none !important; }
-      .cap-dot, .cb-ring { display: none; }
-    }
+    /* 휴대폰(760px 미만)도 넓은 화면과 같이 프로젝트마다 떠 있는 캡슐 하나(직접 수정 2026-11-30 — 예전: 소개 아래·기능 소개 아래 두 곳에 제자리 캡슐).
+       캡슐 폭은 캡슐만큼(fit-content)이라 아이폰 Safari가 아래 도구 막대 칸을 칠하지 않음 — iOS 시뮬레이터 Safari로 점검 */
     @media (max-width: 480px) { .cap-pill { gap: 4px; padding: 4px; } .cap-pill .btn { padding: 0 9px; font-size: 12.5px; } .cap-pill .nt-icon { display: none; } }
     .cap-pill .btn { min-height: 36px; padding: 0 16px; font-size: 13px; }
     @media (max-width: 480px) { .cap-pill .btn { padding: 0 14px; } }   /* 직접 수정: 칸 사이 4px를 둔 만큼 좁은 화면에서 버튼 안쪽 여백을 줄여 360px 폭에서도 넘치지 않게(위 480px 규칙의 9px은 이 줄 위 규칙에 덮여 쓰이지 않음) */
@@ -611,11 +610,28 @@
     @media (min-width: 768px) { .nh-tools-space { margin-left: 8px; } }   /* 직접 수정: 마지막 메뉴(연락처) ↔ 버튼 = 머리 막대 간격 16 + 8 = 24px — 메뉴끼리 간격(md:gap-6 = 24px)과 같게. 좁은 화면은 메뉴 간격도 16px라 그대로 */
     /* 휴대폰: 띠를 불투명한 바탕색으로 — 아이폰 Safari는 화면 위에 띠가 붙어 있으면 상태 표시줄 칸을 띠의 바탕색 '단색'으로 칠함(페이지가 그 칸에 그릴 수 없음).
        띠가 반투명이면 아래로 지나가는 그림이 비쳐 시계 칸과 경계가 생기므로, 휴대폰에서는 비치지 않게 해 시계 칸과 띠를 한 색으로 잇는다(PC는 반투명 흐림 그대로) */
-    @media (max-width: 759px) { .site-head { background-color: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+    /* 직접 수정(2026-11-30): 휴대폰도 반투명 흐림으로 되돌림 — 불투명하면 Safari가 시계 칸을 그 색으로 꽉 칠하고, 막대가 한 번 보인 뒤 숨어도 그 띠를 계속 남김(레터박스).
+       반투명이면 Safari가 꽉 칠하지 않고 자기 흐림으로 덮어 내용이 시계 칸 아래까지 이어짐(예전 규칙: 휴대폰은 .site-head 바탕 var(--bg) 불투명 · 흐림 없음) */
+    /* 휴대폰은 거의 불투명(97%) — 완전히 불투명하지만 않으면 Safari가 꽉 칠하지 않으면서, 아래 내용이 거의 비치지 않아 시계 칸과 한 덩어리로 보임 */
+    @media (max-width: 759px) { .site-head { background-color: color-mix(in srgb, var(--bg) 97%, transparent); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); } }   /* 뒤 흐림은 아주 약하게 — 97%면 거의 비치지 않는데 24px 흐림 + 채도는 막대가 움직이는 동안 매 프레임 무거워 버벅였음.
+       흐림을 아예 빼면 Safari가 막대를 꽉 찬 색으로 보고 시계 칸에 띠를 남겨서(시뮬레이터 확인) 약한 흐림은 남김 */
     /* 휴대폰: 숨은 막대는 투명하게, 숨을 때는 미끄러지지 않고 바로 사라짐 — 관성으로 맨 위까지 올라가면
        ① 숨는 움직임(.28초)이 끝나기 전에 맨 위에 닿고 ② 맨 위에서 튕기는 동안 페이지가 아래로 끌려 내려오며 화면 바로 위에 숨겨 둔 막대도 함께 드러나
        막대가 잠깐 보였음. 나타날 때(.show)는 그대로 미끄러져 내려옴 */
     @media (max-width: 759px) { .site-head:not(.show):not(:has(:focus-visible)) { opacity: 0; transition: none; } }
+    /* 휴대폰: 아래로 스크롤하는 동안(html.hd-hide — bindTopBar) 화면 모드 · PDF 버튼도 머리 막대와 함께 위로 숨음, 위로 스크롤하면 함께 내려옴 */
+    @media (max-width: 759px) {
+      .top-tools { transition: transform .5s cubic-bezier(.2,.7,.2,1), visibility 0s; }   /* 머리 막대(.site-head.show)와 같은 시간·곡선 */
+      html.hd-hide .site-head:not(.show) { opacity: 1; visibility: hidden; transition: transform .28s cubic-bezier(.5,0,.75,0), visibility 0s linear .28s; }   /* 숨은 뒤에는 보이지 않게(visibility) — Safari가 숨은 막대의 바탕색으로 시계 칸을 칠하지 않게 */   /* 스크롤 중 숨을 때는 위로 미끄러져 숨음(맨 위 튕김 문제는 맨 위에서 늘 보이므로 생기지 않음) */
+      .site-head, .top-tools { will-change: transform; }   /* 미끄러지는 막대를 따로 된 층으로 — 나타날 때 뒤 내용을 다시 그리지 않게 */
+      html.hd-hide .top-tools { transform: translateY(calc(-1 * var(--hd-h, 100%))); visibility: hidden; transition: transform .28s cubic-bezier(.5,0,.75,0), visibility 0s linear .28s; }   /* 직접 수정(2026-11-30): 머리 막대와 한 덩어리로 — 같은 거리(머리 막대 높이 + 2px, --hd-h는 bindTopBar가 잼)·같은 시간·같은 곡선, 흐려지지 않음 */
+    }
+    /* 직접 수정(2026-11-30): 머리 막대 메뉴 줄이 넘칠 때 남은 쪽 끝 흐림(캡슐 바 .cap-row와 같은 방식, 화살표 없음) — 클래스는 bindTopBar가 붙임 */
+    .nav-fade { --fl: 0px; --fr: 0px;
+                -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+                        mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+    .nav-fade.fl { --fl: 32px; } .nav-fade.fr { --fr: 40px; }
+    @media print { .nav-fade { -webkit-mask-image: none; mask-image: none; } }
     .nh-ext { position: absolute; left: 0; right: 0; top: calc(var(--top-h) - var(--ext-up)); height: var(--ext-h); overflow: hidden; pointer-events: none; }
     .nh-ext-w { display: grid; height: 100%; }
     .nh-bar { grid-area: 1 / 1; display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -961,7 +977,7 @@
       function apply(m, save = true) {
         if (m === 'light') html.dataset.pfMode = 'light'; else delete html.dataset.pfMode;
         if (save) try { localStorage.setItem('pf-mode', m); } catch {}
-        if (save && IOS_BARS && headSeen) { location.reload(); return; }   // 위 nudgeBars 설명 참고 — 상태 표시줄 칸 색을 새로 읽게
+        if (save && IOS_BARS) { location.reload(); return; }   // 직접 수정(2026-11-30): 머리 막대를 보기 전(첫 화면)이어도 새로 고침 — Safari가 처음 연 모드의 바탕색으로 시계 칸 흐림을 계속 칠함(다크로 바꿔도 흰 흐림)   // 위 nudgeBars 설명 참고 — 상태 표시줄 칸 색을 새로 읽게
         setModeState(m);
         syncBarColor();
         nudgeBars();
@@ -1081,10 +1097,30 @@
       if (!head) return;
       const fit = () => tools && head.style.setProperty('--tools-w', `${tools.offsetWidth}px`);
       fit(); if (tools && 'ResizeObserver' in window) new ResizeObserver(fit).observe(tools);
+      // 숨을 때 화면 모드 · PDF 버튼이 머리 막대와 같은 거리만큼 올라가게 머리 막대 높이(+2px — 막대의 translateY(-100% - 2px)와 같게)를 --hd-h로
+      const hdH = () => html.style.setProperty('--hd-h', `${head.offsetHeight + 2}px`);
+      hdH(); if ('ResizeObserver' in window) new ResizeObserver(hdH).observe(head);
+      // 머리 막대의 메뉴 줄 · 프로젝트 바로 가기 줄이 넘치면 아직 남은 쪽 끝을 흐림(캡슐 바와 같은 방식, 화살표 없음) — .fl 왼쪽 · .fr 오른쪽
+      head.querySelectorAll('nav').forEach((r) => {
+        r.classList.add('nav-fade');
+        const fade = () => { const max = r.scrollWidth - r.clientWidth; r.classList.toggle('fl', max > 1 && r.scrollLeft > 1); r.classList.toggle('fr', max > 1 && r.scrollLeft < max - 1); };
+        fade(); r.addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade); document.fonts?.ready.then(fade);
+        if ('ResizeObserver' in window) new ResizeObserver(fade).observe(r);
+      });
       const cover = document.getElementById('cover'), gate = document.getElementById('intro') || cover?.nextElementSibling;
       let cur = null;
+      // 직접 수정(2026-11-30): 휴대폰은 첫 화면을 지난 뒤 위로 스크롤할 때만 머리 막대가 내려옴(아래로 스크롤하면 숨음 — 화면 모드 · PDF 버튼(.top-tools)도 함께, html.hd-hide).
+      //   손가락 떨림에 깜박이지 않게 같은 방향으로 6px 넘게 움직였을 때만 방향을 바꿈. 넓은 화면은 그대로(기능 소개가 머리 막대 아래에 붙어 고정되므로)
+      const mob = matchMedia('(max-width: 759px)');
+      let lastY = scrollY, up = true;
       const update = () => {
-        const show = cover ? cover.getBoundingClientRect().bottom <= cover.offsetHeight / 2 : !gate || gate.getBoundingClientRect().top <= headBottom(head) + 1;
+        const y = scrollY;
+        if (Math.abs(y - lastY) > 6) { up = y < lastY; lastY = y; }
+        if (y <= 0) up = true;                                            // 맨 위(튕김 포함)에서는 늘 보임
+        const past = cover ? cover.getBoundingClientRect().bottom <= cover.offsetHeight / 2 : !gate || gate.getBoundingClientRect().top <= headBottom(head) + 1;
+        const hide = mob.matches && past && !up && !head.matches(':has(:focus-visible)');
+        const show = past && !hide;
+        html.classList.toggle('hd-hide', hide);
         if (show !== cur) { head.classList.toggle('show', show); cur = show; if (show) headSeen = true; }
       };
       head.classList.add('instant'); update();                            // 움직임은 읽던 위치·주소의 절로 옮긴 뒤 settleTopBar()가 다시 켬
@@ -1543,7 +1579,7 @@
         if (b1) cap.style.setProperty('--b1', `${b1.getBoundingClientRect().width}px`);   // 점이 늘어날 첫 버튼 폭
       });
       measure(); addEventListener('resize', measure); document.fonts?.ready.then(measure);
-      const motion = () => matchMedia('(min-width: 760px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;   // 휴대폰도 넓은 화면과 같이 접혀서 가라앉음
       const rows = [...document.querySelectorAll('.cap-row')];             // 버튼 줄이 넘치면 아직 남은 쪽 끝을 흐림(프로젝트 소개 안 캡슐 포함)
       const fade = (r) => {
         const max = r.scrollWidth - r.clientWidth, l = max > 1 && r.scrollLeft > 1, rt = max > 1 && r.scrollLeft < max - 1;
@@ -1725,7 +1761,6 @@
                 <p className="mt-4 text-lg md:text-xl leading-relaxed text-[var(--muted)]"><Inline text={p.intent.text} /></p>
               </div>
             )}
-            {(p.highlights || []).length > 0 && <LinkCapsule p={p} inline />}{/* 휴대폰만: 프로젝트 소개 맨 아래 캡슐(기능 소개가 없으면 바로 뒤 캡슐 하나로) */}
             <PrintUrls rows={projectUrlRows(p)} />
           </div>
         </section>
