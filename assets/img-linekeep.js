@@ -9,6 +9,8 @@
  *   - <img>의 src·크기는 그대로 두고 화면에 그리는 내용만 CSS content로 바꿉니다(@media screen).
  *     그래서 배치 계산·확대 창·편집 모드·PPTX 저장·인쇄(PDF)는 원본 이미지를 씁니다.
  *   - 영상(video)·GIF·SVG·작은 그림, 슬라이드 개요 썸네일은 건너뜁니다. 장면·그림마다 끄려면 조상에 data-pf-linekeep="off".
+ *   - 깜박임 막기: 처리할 그림은 결과가 나올 때까지 잠깐 비워 두고 처음부터 처리한 모습으로 보여 줍니다
+ *     (처리하지 않는 그림은 바로, 늦어지면 REVEAL_MAX 뒤 원본을 보여 줌).
  *   - 끄기: 주소에 ?pf-linekeep=0 · 확인: PFLineKeep.report()
  */
 (function () {
@@ -20,19 +22,29 @@
   const LINE_DIFF = 40;    // 선으로 볼 픽셀: 수직 방향 양옆보다 이만큼 밝음
   const RUN = 30;          // 선으로 볼 길이(원본 px) — 글자 획·아이콘 무늬보다 길게
   const MAXK = 3;          // 선으로 볼 굵기(원본 px) — 툴팁 테두리처럼 2px인 선도 같은 굵기로
+  const EVEN = 0.5;        // 2~3px 선은 가장 옅은 줄이 가장 밝은 줄의 이 비율 이상 — 1px 선 옆의 번짐 줄을 굵기로 세지 않게(구간마다 1px·2px로 갈리던 것)
   const SAME_SCALE = 0.02; // 화면 픽셀이 원본과 2% 안쪽으로 같으면 손대지 않음
   const MIN_SIDE = 200;    // 원본이 이보다 작으면 건너뜀(아이콘 등)
   const SKIP_EXT = /\.(gif|svg)(\?|#|$)/i;
+  const REVEAL_MAX = 3000; // 화면에 들어온 뒤 이 시간(ms)까지 처리가 안 끝나면 원본이라도 보여 줌
 
   const state = new WeakMap();      // img → { key, url }
   const queue = new Set();
-  const stats = { done: 0, skipped: 0, errors: 0, ms: 0 };
+  const stats = { done: 0, skipped: 0, errors: 0, late: 0, ms: 0 };
   let timer = 0, running = false;
 
   const style = document.createElement('style');
   // 처리한 그림은 이미 화면 픽셀 크기 — 그림 자리가 소수점(예: 왼쪽 62.375px)이어도 다시 섞지 않고 픽셀 그대로(섞으면 같은 1px 선이 어떤 곳은 옅은 2px로 보임)
-  style.textContent = '@media screen { img[data-pf-lk] { content: var(--pf-lk); image-rendering: pixelated; } }';
+  // data-pf-lk-wait: 처리 결과를 기다리는 그림(opacity 속성은 배치·전환이 쓰므로 filter로 비움)
+  style.textContent = '@media screen { img[data-pf-lk] { content: var(--pf-lk); image-rendering: pixelated; } img[data-pf-lk-wait] { filter: opacity(0) !important; } }';
   document.head.appendChild(style);
+
+  const reveal = (img) => img.removeAttribute('data-pf-lk-wait');
+  // 결과 그림이 화면에 올라간 다음 프레임에 보임(창이 숨겨져 프레임이 멈추면 100ms 뒤)
+  function revealSoon(img) {
+    requestAnimationFrame(() => requestAnimationFrame(() => reveal(img)));
+    setTimeout(() => reveal(img), 100);
+  }
 
   function skip(img) {
     const src = img.currentSrc || img.src || '';
@@ -48,6 +60,7 @@
     state.delete(img);
     img.removeAttribute('data-pf-lk');
     img.style.removeProperty('--pf-lk');
+    reveal(img);
   }
 
   // 그림이 실제로 그려지는 상자(object-fit: contain이면 안쪽 그림 크기)
@@ -75,14 +88,16 @@
     const bandH = (x, y, k) => {
       if (y < 1 || y + k >= H) return false;
       const up = Lm[(y - 1) * W + x], dn = Lm[(y + k) * W + x];
-      for (let t = 0; t < k; t++) { const v = Lm[(y + t) * W + x]; if (v - up < LINE_DIFF || v - dn < LINE_DIFF) return false; }
-      return true;
+      let lo = 255, hi = 0;
+      for (let t = 0; t < k; t++) { const v = Lm[(y + t) * W + x], d = Math.min(v - up, v - dn); if (d < LINE_DIFF) return false; lo = Math.min(lo, d); hi = Math.max(hi, d); }
+      return lo >= hi * EVEN;
     };
     const bandV = (x, y, k) => {
       if (x < 1 || x + k >= W) return false;
       const lf = Lm[y * W + x - 1], rt = Lm[y * W + x + k];
-      for (let t = 0; t < k; t++) { const v = Lm[y * W + x + t]; if (v - lf < LINE_DIFF || v - rt < LINE_DIFF) return false; }
-      return true;
+      let lo = 255, hi = 0;
+      for (let t = 0; t < k; t++) { const v = Lm[y * W + x + t], d = Math.min(v - lf, v - rt); if (d < LINE_DIFF) return false; lo = Math.min(lo, d); hi = Math.max(hi, d); }
+      return lo >= hi * EVEN;
     };
     for (let k = 1; k <= MAXK; k++) {
       for (let y = 1; y + k < H; y++) {
@@ -198,21 +213,26 @@
     if (!box) { clear(img); return; }
     const dpr = window.devicePixelRatio || 1;
     const w = Math.round(box.w * dpr), h = Math.round(box.h * dpr);
-    if (w < 2 || h < 2) return;
+    if (w < 2 || h < 2) { reveal(img); return; }
     if (Math.abs(w / img.naturalWidth - 1) < SAME_SCALE) { clear(img); return; }   // 원래 크기 그대로 그려지면 손대지 않음(줄일 때도 늘릴 때도 처리 — Retina에서는 대개 늘림)
     const key = `${img.currentSrc || img.src}|${w}x${h}`;
     const s = state.get(img);
-    if (s && s.key === key) return;
+    if (s && s.key === key) { revealSoon(img); return; }
     const t0 = performance.now();
     try {
       const blob = await lineKeep(img, w, h);
-      if (!blob) return;
+      if (!blob) { reveal(img); return; }
       const url = URL.createObjectURL(blob);
+      const pre = new Image(); pre.src = url;
+      await pre.decode().catch(() => {});                    // 미리 풀어 두어 바꾸는 순간 빈칸이 보이지 않게
       if (s && s.url) URL.revokeObjectURL(s.url);
       state.set(img, { key, url });
       img.style.setProperty('--pf-lk', `url("${url}")`);
       img.setAttribute('data-pf-lk', '');
       stats.done++; stats.ms += performance.now() - t0;
+      // 처리하는 동안 칸 크기가 바뀌었으면 맞는 크기가 나온 뒤에 보임
+      const now = drawBox(img);
+      if (now && (Math.round(now.w * dpr) !== w || Math.round(now.h * dpr) !== h)) schedule(img); else revealSoon(img);
     } catch (e) { stats.errors++; clear(img); if (window.console) console.warn('[img-linekeep]', img.currentSrc || img.src, e); }
   }
 
@@ -221,7 +241,8 @@
     running = true;
     try {
       while (queue.size) {
-        const img = queue.values().next().value; queue.delete(img);
+        const onScreen = (i) => { const r = i.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+        const img = [...queue].find(onScreen) || queue.values().next().value; queue.delete(img);   // 지금 보이는 그림 먼저
         await processOne(img);
         await new Promise((r) => setTimeout(r, 0));          // 한 장씩 — 화면이 멈추지 않게
       }
@@ -233,7 +254,10 @@
   // 화면 근처에 들어온 그림만 처리(멀리 있는 그림은 들어올 때)
   const visible = new WeakSet();
   const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { visible.add(e.target); schedule(e.target); } else visible.delete(e.target);
+    if (e.isIntersecting) {
+      visible.add(e.target); schedule(e.target);
+      if (e.target.hasAttribute('data-pf-lk-wait')) setTimeout(() => { if (e.target.hasAttribute('data-pf-lk-wait')) { stats.late++; reveal(e.target); } }, REVEAL_MAX);
+    } else visible.delete(e.target);
   }), { rootMargin: '100% 0px' });
   const ro = new ResizeObserver((es) => es.forEach((e) => { if (visible.has(e.target)) schedule(e.target); }));
   const watched = new WeakSet();
@@ -241,8 +265,11 @@
   function watch(img) {
     if (watched.has(img)) return;
     watched.add(img);
+    // 처리 대상이면 처음 그려지기 전에 비워 둠(원본 크기를 이미 알면 작은 그림도 걸러짐, 모르면 처리 단계에서 보임)
+    if (skip(img)) reveal(img); else img.setAttribute('data-pf-lk-wait', '');
     io.observe(img); ro.observe(img);
     img.addEventListener('load', () => { state.delete(img); if (visible.has(img)) schedule(img); });
+    img.addEventListener('error', () => reveal(img));
   }
   function scan(root) {
     if (root.tagName === 'IMG') watch(root);
@@ -264,7 +291,7 @@
     refresh() { document.querySelectorAll('img').forEach((i) => { state.delete(i); if (visible.has(i)) schedule(i); }); },
     report() {
       const imgs = [...document.querySelectorAll('img[data-pf-lk]')];
-      return { applied: imgs.length, done: stats.done, skipped: stats.skipped, errors: stats.errors, avgMs: stats.done ? Math.round(stats.ms / stats.done) : 0, pending: queue.size + (running ? 1 : 0) };
+      return { applied: imgs.length, done: stats.done, skipped: stats.skipped, errors: stats.errors, late: stats.late, waiting: document.querySelectorAll('img[data-pf-lk-wait]').length, avgMs: stats.done ? Math.round(stats.ms / stats.done) : 0, pending: queue.size + (running ? 1 : 0) };
     },
   };
 })();

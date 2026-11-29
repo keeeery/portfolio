@@ -13,7 +13,7 @@
   if (typeof window === 'undefined' || !window.MutationObserver) return;
   try { if (new URLSearchParams(location.search).get('pf-linekeep') === '0') return; } catch (e) { /* 무시 */ }
 
-  const K = 0.75, LINE_DIFF = 40, RUN = 30, MAXK = 3, SAME_SCALE = 0.02;   // img-linekeep.js와 같은 값
+  const K = 0.75, LINE_DIFF = 40, RUN = 30, MAXK = 3, EVEN = 0.5, SAME_SCALE = 0.02;   // img-linekeep.js와 같은 값
 
   const VS = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -30,8 +30,9 @@ bool band(ivec2 p, ivec2 d, int k) {
   int along = d.x == 1 ? p.x : p.y, size = d.x == 1 ? uS.x : uS.y;
   if (along < 1 || along + k >= size) return false;
   int a = lum(p - d), b = lum(p + d * k);
-  for (int t = 0; t < k; t++) { int v = lum(p + d * t); if (v - a < ${LINE_DIFF} || v - b < ${LINE_DIFF}) return false; }
-  return true;
+  int lo = 255, hi = 0;
+  for (int t = 0; t < k; t++) { int v = lum(p + d * t), e = min(v - a, v - b); if (e < ${LINE_DIFF}) return false; lo = min(lo, e); hi = max(hi, e); }
+  return float(lo) >= float(hi) * float(${EVEN});
 }
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy); int h = 0, v = 0;

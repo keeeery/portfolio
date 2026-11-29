@@ -415,7 +415,9 @@ try { window.mermaid?.initialize({ startOnLoad: false }); } catch (_) { /* */ }
       row.className = 'pf-side';
       c.after(row); row.append(...pair);
     });
-    try { await Promise.race([Promise.all([document.fonts.load('16px Pretendard'), document.fonts.load('700 16px Pretendard')]), sleep(4000)]); } catch { /* 글꼴 없이 진행 */ }
+    // 직접 고침(2026-11-29): 글꼴을 조각(dynamic subset)으로 받으므로 표본 글자를 주어야 함 — 문서(다이어그램 원문 포함)에 있는 글자의 조각을 모두 받은 뒤 폭을 잼
+    const glyphs = PF.glyphs ? PF.glyphs(md, doc.textContent) : doc.textContent;
+    try { await Promise.race([Promise.all(['400', '600', '700', '800'].map((w) => document.fonts.load(`${w} 16px Pretendard`, glyphs))), sleep(4000)]); } catch { /* 글꼴 없이 진행 */ }
 
     // ⑥-2 인쇄(A4 글줄 680px)에서 낱말 단위 줄바꿈으로는 들어가지 않는 표에만 .print-wide → 인쇄 CSS가 그 표에서만 낱말 중간 줄바꿈을 허용
     //   (모든 표에 허용하면 짧은 칸의 한글 낱말이 '방|식'처럼 끊김). 인쇄와 같은 표 규칙(doc.css .md.print-probe)으로 잼.

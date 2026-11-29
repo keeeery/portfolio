@@ -64,6 +64,9 @@ const PF = (() => {
     return res.text();
   }
 
+  // 직접 추가(2026-11-29): 글에 있는 글자를 한 번씩 모은 것 — document.fonts.load(글꼴, 글자)로 그 글자의 글꼴 조각을 받을 때
+  const glyphs = (...texts) => [...new Set(texts.join(''))].join('');
+
   // src/<폴더>/<상대경로> — 경로 조각마다 인코딩(한글 폴더·파일 이름 대응). 페이지는 모두 레포 루트에 있으므로 상대경로 그대로
   const encodePath = (p) => String(p).split('/').map(encodeURIComponent).join('/');
   const srcPath = (id, rel) => `src/${encodeURIComponent(id)}/${encodePath(String(rel).replace(/^\.\//, ''))}`;
@@ -1118,6 +1121,6 @@ img.pf-vid-under{opacity:0}
   const { t, tab, label, load: loadStrings, report: stringsReport } = PFStr;
 
   return { videoPoster, videoSources, videoIcon, esc, inline, isUrl, shortUrl, repoLinks, otherLinks, videoName, loadJSON, loadText, encodePath, srcPath, projectUrl, docUrl, siteBase, visibleUrl, metaValue, teamLabel,
-           slugger, normTitle, resolveHeading, keyOk, deckSceneFor, mdHtml, headingsOf, ICON, NEWTAB, link, markNewTab, topCap, railToggle, themeTokens, applyTheme, mermaidConfig, hlMore, routeFolkSackTerrain, gatherFanIn, fitSides, docEnd, contrast, hexRgb, modeButton, setMode, getMode, hasLightMode,
+           glyphs, slugger, normTitle, resolveHeading, keyOk, deckSceneFor, mdHtml, headingsOf, ICON, NEWTAB, link, markNewTab, topCap, railToggle, themeTokens, applyTheme, mermaidConfig, hlMore, routeFolkSackTerrain, gatherFanIn, fitSides, docEnd, contrast, hexRgb, modeButton, setMode, getMode, hasLightMode,
            FILE_HELP, noDataHtml, isFile, notice, guardFileProtocol, noData, t, tab, label, loadStrings, stringsReport };
 })();

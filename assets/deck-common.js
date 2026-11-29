@@ -14,7 +14,7 @@
   // 글꼴: 굵기마다 load + 각각 catch → fonts.ready, 상한 8초. 실패하면 data-pf-font="fallback"(늦게 들어오면 페이지가 다시 그림)
   async function loadFonts(sample = '가나다ABC123', ms = 8000) {
     const disp = displayFont();
-    const want = ['400', '600', '700', '800'].map((w) => `${w} 16px Pretendard`).concat(disp ? [`700 16px ${disp}`, `800 16px ${disp}`] : [], ['400 14px D2Coding', '400 14px "JetBrains Mono"']);   // disp = 영문 라벨(눈썹 글자·목차 머리)
+    const want = ['400', '500', '600', '700', '800'].map((w) => `${w} 16px Pretendard`).concat(disp ? [`700 16px ${disp}`, `800 16px ${disp}`] : [], ['400 14px D2Coding', '400 14px "JetBrains Mono"']);   // disp = 영문 라벨(눈썹 글자·목차 머리)
     const errs = [];
     const CODE_SAMPLE = 'public void {}();=<>[]0Oil|';                    // 코드 블록 글자(영문·기호)로도 받음 — 한글 표본만으로는 코드 글꼴 조각이 늦게 올 수 있음
     const all = Promise.all(want.map((f) => document.fonts.load(f, /D2Coding|JetBrains/.test(f) ? sample + CODE_SAMPLE : sample).then((r) => { if (!r.length) errs.push(f + ' (일치 없음)'); }).catch((e) => errs.push(f + ' ' + e))))

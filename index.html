@@ -12,7 +12,7 @@
        기능: 탭 제목 · 밝은/어두운 화면 버튼 · [PDF로 저장](A4) · 머리 막대 늘어남(프로젝트명 떠오름) · 기능별 슬라이드 장면 링크 · 링크 표시(외부만 새 탭) ·
        주소로 절 바로 가기(#p-<폴더> 등) · 새로고침해도 읽던 위치 · 점검 PFPage.whenReady() → PFPage.report() · ?pf-audit=1이면 #pf-audit에 report()의 base64 JSON
        주의: /portfolio-update는 템플릿의 index.html로 이 파일을 덮어씁니다(업데이트 전에 백업하거나 업데이트 뒤 git으로 되돌리기) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/d2coding@1.3.2/d2coding-subset.css">
   <script src="https://cdn.tailwindcss.com/3.4.5"></script>
   <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -1041,6 +1041,20 @@
       return <button type="button" className="btn btn-solid btn-sm pdf-btn no-print" disabled={busy} title={label}
         onClick={async () => { setBusy(true); showAll(); await loadAll(15000); setBusy(false); setTimeout(() => window.print(), 50); }}>
         {DL_ICON}<span className="pdf-txt">{label}</span></button>;
+    }
+
+    // 직접 추가(2026-11-29): 글꼴(Pretendard)은 화면에 그려지는 글자의 조각만 받으므로, 지금 안 보이는 글(인쇄 전용·다른 화면 폭)의 조각도
+    //   미리 받아 둠 — 바로 인쇄해도 대체 글꼴이 섞이지 않게
+    function loadHiddenGlyphs() {
+      if (!document.fonts) return;
+      const need = {}, walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const el = n.parentElement;
+        if (!el || el.closest('script, style, noscript') || el.getClientRects().length) continue;
+        const w = getComputedStyle(el).fontWeight;
+        for (const ch of n.nodeValue) (need[w] ||= new Set()).add(ch);
+      }
+      Object.entries(need).forEach(([w, set]) => document.fonts.load(`${w} 16px Pretendard`, [...set].join('')).catch(() => {}));
     }
 
     // ── 스크롤하면 띠가 하나씩 떠오름 ──
@@ -2182,7 +2196,6 @@
         addEventListener('hashchange', onHash);
         (async () => {
           const desk = matchMedia('(pointer: fine)').matches && !(navigator.connection && navigator.connection.saveData);
-          if (desk) eager();                                             // 데스크톱이면 그림을 미리 받아 Ctrl+P도 빠짐없이
           await Promise.race([Promise.all([...document.querySelectorAll('img:not([loading="lazy"])')].map(loaded)), new Promise((r) => setTimeout(r, 20000))]);
           if (document.fonts) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]);
           if (!userMoved && (arrived || restoreY)) {                     // 글꼴·그림이 늦게 와 밀린 만큼 다시 맞춤 — 이때도 머리 막대는 움직임 없이 옮긴 자리의 상태로
@@ -2192,8 +2205,13 @@
             else scrollTo({ top: restoreY, behavior: 'instant' });
             settleTopBar();
           }
-          html.dataset.pfReady = 'yes';
-          resolveReady(report());
+          html.dataset.pfReady = 'yes';                                 // 직접 고침(2026-11-29): 여기서 로딩 그레이박스를 걷음 — 아래쪽 이미지는 걷힌 뒤에 받음
+          loadHiddenGlyphs();
+          if (desk) {                                                    // 데스크톱이면 이미지를 미리 받아 Ctrl+P도 빠짐없이
+            eager();
+            await Promise.race([Promise.all([...document.images].map(loaded)), new Promise((r) => setTimeout(r, 20000))]);
+          }
+          resolveReady(report());                                        // PFPage.whenReady()(PDF 만들기·점검)는 예전처럼 이미지까지 다 받은 뒤
         })();
         return () => removeEventListener('hashchange', onHash);
       }, [state.status]);

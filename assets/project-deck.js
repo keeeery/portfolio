@@ -69,7 +69,9 @@
     info.headings = P.headings.length;
     await strings;
     mark('data');
-    const render = () => renderAll(pf, p, P);
+    // 직접 고침(2026-11-29): 글꼴을 조각(dynamic subset)으로 받으므로, 이 슬라이드에 나오는 글자(문서·데이터·문구 표)를 모아 장면을 재기 전에 받음
+    const glyphs = PF.glyphs?.('가나다ABC123', md, JSON.stringify(p), JSON.stringify(pf), ...(window.PFStr ? PFStr.keys().map((k) => PFStr.t(k)) : []));
+    const render = () => renderAll(pf, p, P, glyphs);
     await render();
     PF.refitOnLateFont(render);
     // 직접 고침(2026-11-25): 그림이 늦게 들어와 크기가 바뀐 장면도 좌우 여백을 다시 맞춤(PF.balanceX — 장면을 그릴 때도 한 번 함)
@@ -593,13 +595,13 @@
     return [PF.shrinkOrClip(build(V[V.length - 1]), PFScene.refUrl(sid), info.overflow)];
   }
 
-  async function renderAll(pf, p, P) {
+  async function renderAll(pf, p, P, glyphs) {
     info.notes = []; info.overflow = []; info.unresolved = [];
     const name = pf.profile?.name || '';
     const foot = `${name ? name + ' · ' : ''}${p.title}`;
     info.meta = { title: p.title, name };                               // PPTX 파일 이름·작성자(assets/deck-pptx.js)
     document.title = `${p.title} — ${PF.t('name.deck')}${name ? ' · ' + name : ''}`;
-    info.fonts = await PF.loadFonts();
+    info.fonts = await PF.loadFonts(glyphs);
     mark('fonts');
     const model = modelOf(p, P);
     await resolveVisuals(model, P, p);
