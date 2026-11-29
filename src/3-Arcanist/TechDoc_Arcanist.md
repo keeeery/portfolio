@@ -9,7 +9,7 @@
 | 핵심 A | 충돌 기반 전투와 패링 | 충돌 판정, 중복 타격 방지, 피해 전달, 패링 보상 — HitBox/HurtBox, 중재자 | §2 · §7.1 |
 | 핵심 B | 카드 뽑기와 사용 | 덱 순환, 사용 가능 조건, 모션 후 효과 실행 — ScriptableObject, 실행 컨텍스트 | §3 |
 | 핵심 C | 카드 보상과 덱 편성 | 보상 추첨, 보유 목록·편성 덱 구분, 편성 제약 — 카드별 가중치, 변경 이벤트 | §4 |
-| 보조 D | 플레이어의 움직임과 적·보스의 패턴 | 이동 자원·연출, 일반 적 감지·상태·반응, 골렘 보스 패턴 — 런타임 책임 분리, 상태 머신 | §5 |
+| 보조 D | 플레이어의 움직임과 보스·적의 패턴 | 이동 자원·연출, 골렘 보스 패턴, 일반 적 감지·상태·반응 — 런타임 책임 분리, 상태 머신 | §5 |
 | 보조 E | 죽어도 이어지는 방과 체크포인트 | 방 로드, 사망 복구, 클리어 여부에 따른 적 재생성 — ID 기반 복원, 코루틴 | §6 · §7.2 · §7.3 |
 
 ---
@@ -120,7 +120,7 @@ flowchart TB
 **왜 이렇게 나눴나**
 
 - **피해는 `CombatSystem` 한곳에서 적용합니다.** 기본 공격과 카드 효과가 같은 `HitBox → HitResolver` 경로를 거치므로, 패링·중복 타격 방지 같은 공통 처리를 공격마다 따로 넣지 않습니다(§2.5).
-- **패링은 애니메이션 진행도에 맞춘 판정 창으로 확인합니다.** 공격이 닿았을 때 `HitResolver`가 플레이어의 패링 판정 창이 열려 있는지 확인합니다(§2.2).
+- **패링은 애니메이션 진행도에 맞춘 인정 구간으로 확인합니다.** 공격이 닿았을 때 `HitResolver`가 플레이어가 패링 인정 구간에 있는지 확인합니다(§2.2).
 - **카드의 차이는 효과 클래스와 ScriptableObject 에셋에 담습니다.** 카드마다 클래스를 두지 않아 여러 종의 카드를 관리하기 편하고, 투사체 카드는 코드 수정 없이 추가합니다(§3.4·§3.8).
 
 **AI를 활용한 곳:** 인벤토리 코드 정리(§4.3)에 활용했습니다. 나눌 파일과 기준값은 직접 정하고, 코드를 옮기는 일만 맡겼습니다.
@@ -141,7 +141,8 @@ flowchart TB
 ### 2.1 개요 — 패링과 피해로 갈리는 공격 판정 과정
 
 플레이어는 D로 기본 공격을 하고, 공격 모션 중간에 D를 다시 누르면 다음 공격으로 이어집니다.
-적의 공격이 닿기 직전에 패링 자세를 취하면, 판정 창이 열려 있는 동안 닿은 공격은 피해를 주지 않고 패링으로 처리됩니다.
+적의 공격이 닿기 직전에 패링 자세를 취하면, 막기가 인정되는 짧은 구간(패링 인정 구간)에 닿은 공격은 피해를 주지 않고 패링으로 처리됩니다.
+
 패링에 성공하면 화면 가장자리가 보라색으로 번쩍이고 히트스톱·카메라 흔들림이 들어가며, **카드 게이지를 획득해 카드를 더 빨리 뽑습니다.**
 패링에 실패하면 그대로 피해를 받아 체력이 줄어듭니다. 일반 적과 보스(고대 수호 골렘)의 공격 모두 같은 판정으로 패링할 수 있습니다.
 즉 패링은 방어이면서 카드를 얻는 수단이라, 카드 사용(§3)으로 이어집니다.
@@ -182,10 +183,10 @@ HitResolver는 넉백·스턴을, HitBox는 피격 FX와 타격 연출을 담당
 
 ![패링 성공 순간의 이펙트](images/parry-combat-zoom.png)
 
-공격이 닿은 순간 플레이어의 패링 판정 창이 열려 있으면, 피해를 전달하기 전에 패링으로 처리하고 끝냅니다. 아래 코드가 그 갈림길입니다.
+공격이 닿은 순간 플레이어가 패링 인정 구간에 있으면, 피해를 전달하기 전에 패링으로 처리하고 끝냅니다. 아래 코드가 그 갈림길입니다.
 
 ```csharp
-// HitResolver.Resolve() — 패링 창이 열려 있으면 피해 전달 전에 패링으로 처리
+// HitResolver.Resolve() — 패링 인정 구간이면 피해 전달 전에 패링으로 처리
 PlayerController playerController = receiver.GetComponent<PlayerController>();
 if (playerController != null && playerController.IsParryWindowOpen)
 {
@@ -249,7 +250,7 @@ DOTween으로 코드 반복은 줄었지만, 트윈 대상의 상태 초기화�
 
 ![패링 성공 순간 — 화면 가장자리 보라색 비네트와 파티클·조명 이펙트](images/parry-effect.mp4)
 
-패링이 성공하면 `PlayerController.SuccessParry()`가 패링 창을 닫고 카드 게이지 칸을 더한 뒤 `PlayParrySuccessEffects()`를 호출합니다.
+패링이 성공하면 `PlayerController.SuccessParry()`가 패링 인정 구간을 끝내고 카드 게이지 칸을 더한 뒤 `PlayParrySuccessEffects()`를 호출합니다.
 이 함수가 부르는 것은 `ParryLightEffect.Play()`와 `ScreenEffectController.PlayParryGlow()` 두 가지뿐입니다. 파티클·히트스톱·카메라 흔들림·조명은 `ParryLightEffect` 안에서 함께 시작합니다.
 
 | 구성 | 동작 |
@@ -286,15 +287,15 @@ DOTween으로 코드 반복은 줄었지만, 트윈 대상의 상태 초기화�
 | 공격 쪽이 대상의 피해 함수를 직접 부르기 | 호출 경로가 짧고 구조가 단순함 | 패링·중복 타격 방지 같은 공통 처리를 공격마다 따로 넣어야 하고, 피해를 전달하는 지점이 흩어짐 |
 | `CombatSystem.To()`를 거쳐 전달 (채택) | 피해 전달 지점을 한곳에 모음 | FX는 HitBox, 넉백·스턴은 HitResolver에 연결 |
 
-**패링을 어떻게 판정할까 — 애니메이션 진행도에 맞춘 판정 창**
+**패링을 어떻게 판정할까 — 애니메이션 진행도에 맞춘 인정 구간**
 
 | 방법 | 장점 | 비용 |
 |---|---|---|
 | 패링용 Collider(`ParryCollider`)가 투사체 Collider와 닿는 타이밍으로 판정 (기획서 예시) | — | 패링 판정이 애니메이션 진행도와 따로 움직임 |
-| 공격이 닿았을 때 패링 판정 창이 열려 있는지(`IsParryWindowOpen`) 확인 (채택) | 패링 타이밍을 애니메이션 진행도와 맞출 수 있음 | 판정 창을 닫는 진행률을 플레이 테스트로 직접 맞춰야 함(§5.4) |
+| 공격이 닿았을 때 패링 인정 구간인지(`IsParryWindowOpen`) 확인 (채택) | 패링 타이밍을 애니메이션 진행도와 맞출 수 있음 | 인정 구간이 끝나는 진행률을 플레이 테스트로 직접 맞춰야 함(§5.2) |
 
-패링용 Collider 방식은 컨셉 기획서에서 개발 전에 "이런 식으로 하면 되지 않을까" 하고 든 예시였고, 실제 구현은 처음부터 판정 창 방식으로 했습니다.
-패링 타이밍은 애니메이션 진행도와 맞추는 것이 맞다고 판단해, 공격이 닿았을 때 `HitResolver`가 플레이어의 패링 판정 창이 열려 있는지 확인하게 했습니다(§2.2).
+패링용 Collider 방식은 컨셉 기획서에서 개발 전에 "이런 식으로 하면 되지 않을까" 하고 든 예시였고, 실제 구현은 처음부터 인정 구간 방식으로 했습니다.
+패링 타이밍은 애니메이션 진행도와 맞추는 것이 맞다고 판단해, 공격이 닿았을 때 `HitResolver`가 플레이어가 패링 인정 구간에 있는지 확인하게 했습니다(§2.2).
 
 **그 밖의 선택**
 
@@ -591,11 +592,11 @@ return pool.Get();
 
 카드 시스템에서는 아래 세 가지를 정했습니다. 처음에는 카드마다 클래스를 하나씩 두는 방식을 생각했지만 차이를 데이터 에셋에 담았고, 데이터 형식은 에셋 참조를 바로 연결할 수 있는 쪽을 골랐습니다.
 
-| 고민 | 고른 방법 (대신 사용하지 않은 방법) | 이유 | 비용 |
+| 고민 | 고른 방법과 대안 | 이유 | 비용 |
 |---|---|---|---|
-| 30장의 카드 차이를 어디에 담을까 | 효과 클래스 + ScriptableObject 에셋 (카드마다 클래스) | 여러 종의 카드를 관리하기 편함 | 두 효과 클래스로 표현할 수 없는 카드는 새 효과 클래스가 필요 |
-| 카드 데이터를 어떤 형식으로 정의할까 | ScriptableObject 에셋 (표(TSV) 데이터) | 카드마다 아이콘·효과·이펙트 프리팹 같은 에셋 참조가 많아 Inspector에서 바로 연결 | 카드 수치를 표 한 곳에서 비교·수정하기 어려움 |
-| 기획한 카드를 모두 구현할까 | 필수 시스템 먼저, 구현된 22장으로 흐름 완성 (30장 모두 구현) | 패링 → 카드 사용 → 보상 → 덱 빌딩의 흐름을 완성 | 효과가 비어 있는 카드 8장이 남음 |
+| 30장의 카드 차이를 어디에 담을까 | 효과 클래스 + ScriptableObject 에셋<br>대안: 카드마다 클래스 | 여러 종의 카드를 관리하기 편함 | 두 효과 클래스로 표현할 수 없는 카드는 새 효과 클래스가 필요 |
+| 카드 데이터를 어떤 형식으로 정의할까 | ScriptableObject 에셋<br>대안: 표(TSV) 데이터 | 카드마다 아이콘·효과·이펙트 프리팹 같은 에셋 참조가 많아 Inspector에서 바로 연결 | 카드 수치를 표 한 곳에서 비교·수정하기 어려움 |
+| 기획한 카드를 모두 구현할까 | 필수 시스템 먼저, 구현된 22장으로 흐름 완성<br>대안: 30장 모두 구현 | 패링 → 카드 사용 → 보상 → 덱 빌딩의 흐름을 완성 | 효과가 비어 있는 카드 8장이 남음 |
 
 이후 Folk Sack·ODDITY에서는 TSV → DTO → Def 파이프라인을 익혀, 데이터를 표로 관리하고 불러올 때 검증하는 방식으로 넓혔습니다.
 
@@ -728,22 +729,39 @@ return DeckEditFailure.None;
 
 ---
 
-## 5. 플레이어의 움직임과 적·보스의 패턴
+## 5. 플레이어의 움직임과 보스·적의 패턴
 
-### 5.1 개요 — 플레이어·적의 움직임
+### 5.1 개요 — 플레이어·보스·적의 움직임
 
 플레이어는 좌우 이동·점프(더블 점프)·대시·달리기로 움직이고, 달리는 동안에는 스태미나를 소모합니다.
+
+보스인 고대 수호 골렘은 대기한 뒤 플레이어가 가까우면 근접 공격을, 멀면 레이저와 팔 발사 중 하나를 무작위로 사용하고, 패턴이 끝나면 다시 대기로 돌아갑니다.
+
 일반 적은 방마다 해골 병사 두 종과 투사체를 쏘는 원거리 골렘 중에서 무작위로 생성되며, 두 지점 사이를 순찰하다가 플레이어를 감지하면 쫓아오고, 공격 거리에 들어오면 멈춰 공격합니다.
 공격에 맞으면 잠시 피격·기절 상태가 되어 이동과 공격이 멈춥니다.
-보스인 고대 수호 골렘은 대기한 뒤 플레이어가 가까우면 근접 공격을, 멀면 레이저와 팔 발사 중 하나를 무작위로 사용하고, 패턴이 끝나면 다시 대기로 돌아갑니다.
 일반 적과 보스의 공격은 모두 패링(§2)으로 받아낼 수 있습니다.
 
-`EnemySensor`는 기본 0.1초 간격(설정 하한 0.02초)으로 감지하고 초기 감지 시점을 무작위 분산합니다.
-모든 적이 같은 프레임에 감지 검사를 몰아서 하지 않도록 나눈 구조입니다(CPU 개선량은 측정하지 않았습니다).
+### 5.2 플레이어의 이동과 입력 타이밍
 
-소스: [PlayerLocomotionRuntime.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/01.%20Player/PlayerLocomotionRuntime.cs), [EnemySensor.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/EnemySensor.cs), [EnemyStateMachine.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/EnemyStateMachine.cs).
+#### 플레이어 이동과 벽·바닥 충돌
 
-### 5.2 거리에 따라 패턴을 고르는 골렘 보스
+![플레이어 대시 이펙트](images/dash-fx-crop.png) ![플레이어 달리기 이펙트](images/sprint-fx-crop.png)
+
+일반 방 2개와 보스 방의 지형은 LDtk에서 그린 뒤 LDtkUnity로 불러와 방 프리팹(`Room01`·`Room02`·`BossRoom`)으로 만들었습니다. 지형은 바닥·벽을 나눈 IntGrid 레이어와 장식 타일 레이어로 구성했습니다.
+
+`CharacterController2D`는 Rigidbody2D를 Kinematic으로 두고 자체 중력·점프 횟수·대시 타이머를 관리하며, 수평·수직 이동량을 각각 BoxCast로 검사하고 `skinWidth`를 남겨 이동을 제한한 뒤 MovePosition을 호출합니다(선택 이유는 §5.6).
+방향·대시 쿨타임은 이동 런타임이, 달리기 자원은 SprintRuntime이 맡아 입력 차단·사망·리스폰에서 같은 초기화 진입점을 사용합니다.
+
+소스: [CharacterController2D.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/99.%20Utilities/CharacterController2D.cs), [PlayerLocomotionRuntime.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/01.%20Player/PlayerLocomotionRuntime.cs).
+
+#### 콤보 공격과 패링의 입력 타이밍
+
+공격·패링 상태는 초 단위 타이머 대신 애니메이션 진행률(normalizedTime)로 입력을 받는 구간을 정합니다. 콤보 공격은 진행률 0.35~0.75 사이에서 다음 입력을 받습니다.
+패링 인정 구간은 진행률 0.8에서 끝나는데, 이 값은 직접 플레이 테스트를 하며 애니메이션과 어긋나 보이지 않으면서 난이도가 적절한 값을 찾아 정했습니다.
+
+소스: [AttackState.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/01.%20Player/States/AttackState.cs), [ParryState.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/01.%20Player/States/ParryState.cs).
+
+### 5.3 골렘 보스의 거리에 따른 상태 전이
 
 ![고대 수호 골렘의 레이저 패턴](images/boss-combat-zoom.png)
 
@@ -766,7 +784,7 @@ stateDiagram-v2
     Laser --> Idle: 패턴<br>종료
     Idle --> Shoot: 원거리<br>난수 선택
     Shoot --> Idle: 패턴<br>종료
-    Idle --> Death: 사망
+    Idle --> Death: 체력 0
     Death --> [*]
 ```
 
@@ -776,36 +794,26 @@ Idle 기본 대기시간은 1.2초, 근접 X축 거리 기준은 1입니다.
 
 **모든 공격 패턴이 끝나면 Idle로 돌아오고, 다음 패턴은 Idle에서 플레이어와의 거리로 고릅니다.**
 
-### 5.3 골렘 보스의 공격 판정이 켜지고 꺼지는 시점
+### 5.4 골렘 보스의 공격 동작에 맞춘 판정
 
 ![고대 수호 골렘의 팔 발사 패턴](images/golem-arm-shoot-crop.png) ![고대 수호 골렘의 근접 공격 패턴](images/golem-melee-crop.png)
 
-`BossAnimationEventReceiver`는 근접 HitBox 활성/비활성과 팔 발사를 애니메이션 이벤트로 호출하는 진입점입니다.
-레이저는 애니메이션 이벤트 없이 `GolemLaserState`의 코루틴이 준비 시간(`readyTime`)이 지나면 플레이어 쪽으로 돌려 켭니다.
-근접 상태는 진입 때 판정을 끄고 애니메이션을 시작하며, 종료 때 코루틴 정지와 판정 비활성화를 수행합니다.
-정상 애니메이션 종료 외의 상태 이탈에서도 판정이 남는 문제를 줄이는 구조입니다.
+골렘의 근접 공격과 팔 발사는 팔을 휘두르거나 내보내는 동작에 맞춰 공격이 나갑니다.
+레이저는 잠시 준비한 뒤 플레이어 쪽으로 한 번 겨눠, 정해진 시간 동안 유지됩니다.
 
-### 5.4 그 밖의 이동·입력 창·일반 적 처리
+| 패턴 | 공격 판정의 시작 | 공격 판정의 끝 |
+|---|---|---|
+| 근접 공격 | 애니메이션 이벤트로 HitBox 활성화 | 애니메이션 이벤트 또는 상태 종료 |
+| 팔 발사 | 애니메이션 이벤트로 투사체 생성 | 적중 또는 수명 만료 |
+| 레이저 | 준비 시간 뒤 코루틴으로 활성화 | 유지 시간 만료 또는 상태 종료 |
 
-플레이어 이동의 벽·바닥 충돌, 콤보와 패링을 받는 입력 창, 일반 적의 순찰·추적·공격 처리입니다.
+근접 공격과 팔 발사는 `BossAnimationEventReceiver`가 애니메이션 이벤트를 받아 처리합니다.
+레이저는 `GolemLaserState`의 코루틴이 켜고 끄며, 유지하는 동안에는 애니메이션을 멈춥니다.
+근접 HitBox와 레이저는 상태를 벗어날 때(`OnDisable`)에도 끄므로, 공격 도중 골렘이 사망해도 판정이 남지 않습니다.
 
-#### 플레이어 이동과 벽·바닥 충돌
+**공격 판정은 동작에 맞춰 켜고, 상태를 벗어나면 함께 끕니다.**
 
-![플레이어 대시 이펙트](images/dash-fx-crop.png) ![플레이어 달리기 이펙트](images/sprint-fx-crop.png)
-
-일반 방 2개와 보스 방의 지형은 LDtk에서 그린 뒤 LDtkUnity로 불러와 방 프리팹(`Room01`·`Room02`·`BossRoom`)으로 만들었습니다. 지형은 바닥·벽을 나눈 IntGrid 레이어와 장식 타일 레이어로 구성했습니다.
-
-`CharacterController2D`는 Rigidbody2D를 Kinematic으로 두고 자체 중력·점프 횟수·대시 타이머를 관리하며, 수평·수직 이동량을 각각 BoxCast로 검사하고 `skinWidth`를 남겨 이동을 제한한 뒤 MovePosition을 호출합니다(선택 이유는 §5.5).
-방향·대시 쿨타임은 이동 런타임이, 달리기 자원은 SprintRuntime이 맡아 입력 차단·사망·리스폰에서 같은 초기화 진입점을 사용합니다.
-
-소스: [CharacterController2D.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/99.%20Utilities/CharacterController2D.cs).
-
-#### 콤보 입력 창과 패링 판정 창
-
-공격·패링 상태는 초 단위 타이머 대신 Animator의 진행률(normalizedTime)로 입력 창을 나눕니다. 콤보는 진행률 0.35~0.75 사이에서 다음 입력을 받습니다.
-패링 판정 창은 진행률 0.8에서 닫는데, 이 값은 직접 플레이 테스트를 하며 애니메이션과 어긋나 보이지 않으면서 난이도가 적절한 값을 찾아 정했습니다.
-
-#### 일반 적의 순찰·추적·공격
+### 5.5 일반 적의 순찰·추적·공격
 
 ![일반 적(해골 병사)이 공격을 시작하는 장면](images/monster-start-attack-crop.png)
 
@@ -815,52 +823,62 @@ Attack 상태는 ‘공격 애니메이션 재생 중’만을 뜻하지 않고 
 추적 범위 안에서 공격 거리에 들어오면 정지·방향 전환 후 EnemyCombat.TryAttack을 호출하고, 멀면 대상에게 이동합니다.
 
 ```mermaid
-%%{init: {"state": {"rankSpacing": 48, "nodeSpacing": 56}}}%%
+%% 격자: root_start root_start root_start | Idle Idle Idle | Patrol Attack Death | - - root_end
+%% 격자 밖: Attack----note
+%% 화살표 Attack -> Attack----note: 나감=아래 들어감=위
+%% 격자 열 간격: 24
+%% 격자 줄 간격: 40 100 40
+%% 좌우 맞춤: 칸
 stateDiagram-v2
     direction TB
-    state "<div style=width:294px>대기</div>" as Idle
-    state "순찰" as Patrol
-    state "<div style=width:294px>추적·공격</div>" as Attack
-    Idle --> Patrol: 대기시간 경과
-    Patrol --> Idle: 목적지 도착
-    Idle --> Attack: 대상 감지
-    Patrol --> Attack: 대상 감지
-    Attack --> Idle: 감지 해제
+    state "<div style=width:331px>대기</div>" as Idle
+    state "<div style=width:72px>순찰</div>" as Patrol
+    state "<div style=width:72px>추적·공격</div>" as Attack
+    state "<div style=width:72px>사망</div>" as Death
+    [*] --> Idle
+    Idle --> Patrol: 대기시간<br>경과
+    Patrol --> Idle: 목적지<br>도착
+    Idle --> Attack: 대상<br>감지
+    Attack --> Idle: 감지<br>해제
+    Patrol --> Attack: 대상<br>감지
+    Idle --> Death: 체력 0
+    Death --> [*]
     note right of Attack
         가까우면 TryAttack
         멀면 대상에게 이동
     end note
-%% 격자: Idle Idle | - Patrol | Attack Attack | Attack----note Attack----note
-%% 격자 열 간격: 0
-%% 화살표 Idle -> Attack: 나감=아래 들어감=위 자리=62
-%% 화살표 Attack -> Idle: 나감=위 들어감=아래 자리=86
 ```
 
-이 다이어그램은 일반 적이 `EnemyStateMachine`에서 Idle·Patrol·Attack 사이를 오가는 상태 전이를 도식화한 것입니다. 피격·기절 중에는 상태 머신 진행이 멈추고, 기절이 끝나면 Idle로 돌아갑니다.
+이 다이어그램은 일반 적이 `EnemyStateMachine`에서 Idle·Patrol·Attack 사이를 오가는 상태 전이를 도식화한 것입니다. 피격·기절 중에는 상태 머신 진행이 멈추고, 기절이 끝나면 Idle로 돌아갑니다. `EnemyController.Dead()`는 현재 상태와 관계없이 사망을 처리합니다.
 
 **추적과 공격이 한 상태(Attack) 안에 있어, 감지가 풀리기 전까지는 거리에 따라 쫓거나 공격하기를 반복합니다.**
 
-소스: [AttackState.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/01.%20Player/States/AttackState.cs), [ParryState.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/01.%20Player/States/ParryState.cs), [EnemyStateMachine.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/EnemyStateMachine.cs), [EnemyCombat.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/EnemyCombat.cs).
+`EnemySensor`는 기본 0.1초 간격(설정 하한 0.02초)으로 감지하고 초기 감지 시점을 무작위 분산합니다.
+모든 적이 같은 프레임에 감지 검사를 몰아서 하지 않도록 나눈 구조입니다(CPU 개선량은 측정하지 않았습니다).
 
-### 5.5 고민과 선택
+소스: [EnemySensor.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/EnemySensor.cs), [EnemyStateMachine.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/EnemyStateMachine.cs), [EnemyCombat.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/EnemyCombat.cs).
+
+### 5.6 고민과 선택
 
 **플레이어 이동을 어떻게 계산할까 — 물리 엔진 대신 직접 계산**
 
 | 방법 | 장점 | 비용 |
 |---|---|---|
 | Dynamic Rigidbody2D | 중력·힘·마찰을 물리 엔진이 계산 | 더블 점프·대시처럼 물리 법칙을 벗어난 움직임을 원하는 대로 다듬기 어려움 |
-| Kinematic + BoxCast 직접 이동 (채택) | 더블 점프·대시 같은 동작을 원하는 움직임과 조작감으로 다듬을 수 있음 | 수평·수직 이동과 지면 확인을 모두 BoxCast로 직접 검사하고, skinWidth를 남겨 벽에 끼지 않게 해야 함(§5.4) |
+| Kinematic + BoxCast 직접 이동 (채택) | 더블 점프·대시 같은 동작을 원하는 움직임과 조작감으로 다듬을 수 있음 | 수평·수직 이동과 지면 확인을 모두 BoxCast로 직접 검사하고, skinWidth를 남겨 벽에 끼지 않게 해야 함(§5.2) |
+
+더블 점프·대시 같은 동작을 더할 때 개발자에게는 원하는 움직임을, 플레이어에게는 불편하지 않은 조작감을 주기에 적합하다고 판단했습니다.
 
 **그 밖의 선택**
 
 | 선택 | 이점 | 비용 |
 |---|---|---|
 | 이동 규칙·자원·연출 분리 | 스태미나 규칙과 FX의 수정 지점을 구분 | 조합과 의존성 전달 필요 |
-| 일반 적 감지 결과 캐시 | 매 프레임 감지 계산을 반복하지 않음 | 감지 간격만큼 판단 지연 가능 |
 | 컴포넌트 기반 보스 상태 | 상태별 Collider·연출 참조를 Inspector에서 설정 | 프리팹 구성과 상태 타입 등록 규칙 필요 |
+| 일반 적 감지 결과 캐시 | 매 프레임 감지 계산을 반복하지 않음 | 감지 간격만큼 판단 지연 가능 |
 
-일반 적은 거리만으로 Idle/Patrol/Attack을 오가고 공격은 두 동작 중 하나를 무작위로 고르는 정도라 상태마다 오브젝트가 필요 없는 순수 C# 상태 머신(`EnemyStateMachine`)으로 만들었습니다.
 보스는 근접·레이저·팔 발사처럼 패턴이 여럿이라, 패턴마다 상태 컴포넌트를 두고 Collider·프리팹·지속시간을 Inspector에서 연결하는 쪽이 관리에 유리하다고 판단했습니다.
+일반 적은 거리만으로 Idle/Patrol/Attack을 오가고 공격은 두 동작 중 하나를 무작위로 고르는 정도라 상태마다 오브젝트가 필요 없는 순수 C# 상태 머신(`EnemyStateMachine`)으로 만들었습니다.
 
 소스: [BossController.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/Boss/BossController.cs), [GolemMeleeState.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/Boss/Golem/GolemMeleeState.cs).
 
@@ -1106,7 +1124,7 @@ Save(player);
 | 모든 공격이 같은 경로로 처리되는 판정과 패링 | HitBox → HitResolver → CombatSystem → CombatEntity | §2.1~§2.3 |
 | 모션에 맞춰 발동하는 카드 스킬 | CardSkillExecutor, 애니메이션 콜백 | §3.3 |
 | 수집·편성·전투에서 따로 관리되는 카드 | PlayerInventory와 CardSystem의 목록 | §3.2 · §4 |
-| 패턴마다 나뉜 골렘 보스 | BossBaseState 상속, Type Dictionary | §5.2 |
+| 패턴마다 나뉜 골렘 보스 | BossBaseState 상속, Type Dictionary | §5.3 |
 | 방·체력·카드까지 되돌리는 체크포인트 부활 | 방 로드, 체력·Animator·카드 리셋 | §6 |
 
 ### 8.2 1차 시연 이후 추가 작업
@@ -1129,7 +1147,7 @@ Save(player);
 | 전투 판정 | `HitBox`에서 중복 타격 기록(`HitTargetTracker`)과 패링·피해 처리(`HitResolver`)를 분리 | §2.1~§2.3 |
 | 카드 실행 | 사용 검증·타겟 탐색·실행을 각각의 클래스로 분리 | §3.3 |
 | 인벤토리·보상 | 슬롯·드래그 아이콘 재사용, 선택·정렬·조건 표시와 보상 연출 분리 | §4.2, §4.3 |
-| 이동·적 AI | 플레이어 이동 규칙과 적의 감지·상태·반응을 각각 분리 | §5.1, §5.4 |
+| 이동·적 AI | 플레이어 이동 규칙과 적의 감지·상태·반응을 각각 분리 | §5.1, §5.2, §5.5 |
 | UI 연출 | 체력바·피격·패링·안내 연출을 DOTween으로 전환 | §2.4, §6.4 |
 
 ### 8.3 한계와 개선 과제

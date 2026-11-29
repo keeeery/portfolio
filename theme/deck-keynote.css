@@ -451,7 +451,7 @@
    번호를 남긴 장면: 각 d-arch(대등한 이유 목록), ODDITY d-boss-intent, Arcanist d-pool-reuse·d-deck-rules·d-respawn-reset(순서) */
 [data-pf-project="1-ODDITY"] :is(#d-psy-control, #d-psy-aim, #d-psy-follow, #d-psy-throw, #d-psy-restore, #d-debris-pool, #d-debris-life, #d-camera-shake) { --pf-cards: plain; }
 [data-pf-project="2-Folk-Sack"] :is(#d-tsv-rules, #d-map-contract, #d-vision-refresh) { --pf-cards: plain; }
-[data-pf-project="3-Arcanist"] :is(#d-combat-overview, #d-parry, #d-multi-hit, #d-death-sentence, #d-card-cycle, #d-golem-fsm, #d-enemy-fsm) { --pf-cards: plain; }
+[data-pf-project="3-Arcanist"] :is(#d-combat-overview, #d-parry, #d-multi-hit, #d-death-sentence, #d-card-cycle, #d-golem-hit-timing, #d-enemy-fsm) { --pf-cards: plain; }
 [data-pf-project="4-SichuanSung"] :is(#d-path-flow, #d-path-restore, #d-shuffle, #d-flow-choice) { --pf-cards: plain; }
 [data-pf-project="101-Nutrifit"] :is(#d-what) { --pf-cards: plain; }
 [data-pf-project="3-Arcanist"] #d-card-cycle { --pf-layout: trio; --pf-trio-cards: 300; }   /* 3.2 카드 순환 — 이미지 | 다이어그램(같은 높이, 가장 크게) | 카드 세로 300px(2026-11-29) */
@@ -468,3 +468,13 @@
 .pf-scene .cards.row .ncard:is([data-lb="이유"], [data-lb="결과"], [data-lb="해결"]) code,
 .pf-scene .fstep:has(> .labelchip.accent) code,
 .pf-scene .callout code { box-shadow: inset 0 0 0 1px var(--line); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+[data-pf-project="3-Arcanist"] #d-player-move .dk-stack.scr-cards { grid-template-columns: minmax(0, 1fr); justify-content: normal; }   /* 5.2 플레이어의 이동과 입력 타이밍 — 카드 줄을 본문 전체 폭으로(이미지 줄 폭이면 카드 글이 좁게 꺾임, 2026-11-29) */
+[data-pf-project="3-Arcanist"] #d-player-move .dk-stack.scr-cards > .cards { width: 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .95fr); }
+
+/* 5.6 고민과 선택 — 이동 표 아래 「이유」 카드와 「보스·적」 카드를 위아래로(라벨 칸 폭 같게), 표 열 폭은 「채택」 표시가 한 줄에 들게(2026-11-29) */
+[data-pf-project="3-Arcanist"] #d-move-choice table.md-table { width: 100%; table-layout: fixed; }
+[data-pf-project="3-Arcanist"] #d-move-choice table.md-table :is(td, th):nth-child(1) { width: 252px; }
+[data-pf-project="3-Arcanist"] #d-move-choice table.md-table :is(td, th):nth-child(2) { width: 420px; }
+[data-pf-project="3-Arcanist"] #d-move-choice .dk-stack > .cards.row { grid-template-columns: minmax(0, 1fr); --tl-w: 58.5px; row-gap: 40px; }   /* row-gap: 「이유」(이동)와 「보스·적」은 서로 다른 선택이라 표·카드 간격(20px)보다 넓게 띄움 */
+[data-pf-project="3-Arcanist"] #d-move-choice .cards.row .ncard[data-lb="보스·적"] > div > p { padding-right: 40px; }   /* 「(EnemyStateMachine)」과 「으로」가 줄에서 갈라지지 않게 */
