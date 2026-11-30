@@ -273,7 +273,7 @@
       0%, 45% { transform: none; animation-timing-function: cubic-bezier(.5,0,.75,0); }
       100% { transform: translateY(calc(100% + 64px)) scale(.9, 1.12); }
     }
-    @media (max-width: 759px) { .cap.out .cap-pill { transform: none; animation: cap-out-x .55s both, cap-fade-out .55s both; } }   /* 직접 수정(2026-11-30): 휴대폰은 가라앉지 않음 — 제자리에서 동그라미로 접힌 뒤 흐려져 사라짐 */   /* 직접 수정(2026-11-30): 사라질 때 가라앉지 않음 — 제자리에서 동그라미로 접힌 뒤 흐려져 사라짐(예전 cap-out: 아래로 가라앉음) */
+    @media (max-width: 759px) { .cap.out .cap-pill { transform: none; animation: cap-out-x .55s both; } .cap.out .cap-body .cb-full { animation: cap-hide .55s both, cap-fade-out .55s both; } }   /* 직접 수정(2026-11-30): 휴대폰은 가라앉지 않음 — 제자리에서 동그라미로 접힌 뒤 흐려져 사라짐. 투명도 페이드는 바깥 틀(.cap-pill)이 아니라 몸통(.cb-full) 자신에 — 바깥 틀의 투명도가 1보다 작으면 뒤 흐림이 풀려 접히는 도중 몸통이 갑자기 투명해 보였음 */   /* 직접 수정(2026-11-30): 사라질 때 가라앉지 않음 — 제자리에서 동그라미로 접힌 뒤 흐려져 사라짐(예전 cap-out: 아래로 가라앉음) */
     @keyframes cap-fade-out { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
     .cap.out .cb-full { animation: cap-hide .55s both; }
     .cap.out .cb-ring-l { animation: cap-ring-out .55s both; }
