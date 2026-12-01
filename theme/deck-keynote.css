@@ -361,8 +361,12 @@
 [data-pf-project="3-Arcanist"] #d-card-structure .dk-split { position: relative; padding-bottom: 87px; }   /* 아래 카드3 자리 */
 [data-pf-project="3-Arcanist"] #d-card-structure .dk-split > .rcol > .cards > .ncard:nth-child(3) { position: absolute; left: 0; right: 0; bottom: 0; }
 [data-pf-project="3-Arcanist"] #d-projectile-effect .dk-stack > .cards.row { grid-template-columns: minmax(0, 1fr); }   /* 3.4 카드 두 장 위아래로 — 문장마다 한 줄(가로 전체 폭) */
-[data-pf-project="3-Arcanist"] #d-reward-draw { --pf-layout: quad; --pf-cards: plain; --pf-vis-scale: .75; }   /* 4.2 보상 추첨 — R10 보상 화면·가중치 막대 위 두 칸, 번호 없는 카드(R8) 3장 아래 (2026-12-01, 전: side 왼쪽 이미지·오른쪽 카드 2026-11-29) */
+[data-pf-project="3-Arcanist"] #d-reward-draw { --pf-layout: side-split; --pf-cards: plain; }   /* 4.2 보상 추첨 — 왼쪽 보상 화면, 오른쪽 가중치 막대·번호 없는 카드(R8) 2장 세로 (2026-12-01, 전: quad 위 두 칸·카드 아래, 전: side 왼쪽 이미지·오른쪽 카드 2026-11-29) */
+[data-pf-project="3-Arcanist"] #d-reward-draw .dk-split > .rcol > .cards { order: 2; }   /* 오른쪽 칸은 도표 위·카드 1·2 아래 */
+[data-pf-project="3-Arcanist"] #d-reward-draw .dk-split > .vis img { --pf-linekeep: off; }   /* 보상 화면은 선 지키기 처리를 끔 — 이 크기(456px)에서 사용자 Chrome에 선이 이상하게 보임, 끄면 정상 (2026-12-01) */
+[data-pf-project="3-Arcanist"] #d-reward-draw .dk-split { grid-template-columns: minmax(0, 1fr) 580px !important; }   /* 오른쪽 칸 580px = 카드의 가장 긴 문장 531px + 카드 안쪽 여백 36px + 여유 13px(568px은 화면 배율에 따라 세 줄로 꺾임) — 도표와 카드 너비가 같음(도표 최대 587px), 왼쪽 이미지는 남는 폭(528×396px) (2026-12-01, 전: 652px) */
 [data-pf-project="3-Arcanist"] #d-reward-draw .ncard code { white-space: nowrap; }   /* 확률 식이 중간에서 꺾이지 않게 */
+[data-pf-project="3-Arcanist"] #d-deck-rules .vbox[data-kind="image"] img { --pf-linekeep: off; }   /* 4.3 덱 편성 화면 — 선 지키기 처리를 끔(보상 화면 d-reward-draw와 같은 이유: 사용자 Chrome에서 칸·테두리 선이 끊겨 보임) (2026-12-01) */
 
 /* ── 사천성 장면별(2026-11-26) ── */
 [data-pf-project="4-SichuanSung"] :is(#d-intro, #d-why) { --pf-cards: plain; }   /* R8 번호 없음 — 1.1 게임 소개·1.2 기획 의도 */
@@ -422,6 +426,8 @@
 
 /* 다이어그램 판 안쪽 여백 — 슬라이드만 16px → 12px(상세 문서는 doc.css 16px 그대로, 2026-11-27) */
 .pf-scene .vbox[data-kind="mermaid"] .vmedia { padding: 12px; }
+/* 도표(바탕이 투명한 그래프 이미지) — 다이어그램과 같은 판: 판 색 바탕, 안쪽 여백 12px, 둥근 모서리, 외곽선 없음 (2026-12-01). 새 도표는 :is() 안에 파일 이름을 더함 */
+.pf-scene .vbox[data-kind="image"] .vmedia:has(> img:is([src$="reward-grade-weights.png"])) { background: var(--diagram-bg); box-sizing: border-box; padding: 12px; border-radius: calc(var(--radius) * .7); outline: none !important; }
 /* Arcanist 슬라이드(장면 id가 다른 프로젝트와 겹칠 수 있어 [data-pf-project="3-Arcanist"]로 이 프로젝트에만, deck-rules.md) */
 /* 2.1 기본 공격과 패링 판정 — 다이어그램 위, 카드 2장을 그 아래 한 장씩 세로로(다이어그램·카드 같은 폭) (2026-11-28) */
 [data-pf-project="3-Arcanist"] #d-combat-overview { --pf-layout: stack; }
@@ -434,7 +440,7 @@
 [data-pf-project="3-Arcanist"] #d-pool-reuse { --pf-layout: side-split; }   /* 3.7 풀 — 패링 장면처럼 왼쪽 이미지, 오른쪽 카드 위·코드 아래(2026-11-29) */
 /* 4.4 전체 카드 목록과 편성 — 1·2번은 번호 없는 카드(R8), 3번은 「AI 활용」 라벨 칸 카드(R4) */
 [data-pf-project="3-Arcanist"] #d-inventory-list { --pf-cards: plain; --pf-layout: side; }   /* 4:3 영상을 편성 규칙 장면(d-deck-rules)과 같은 크기로, 카드 세로(2026-11-29) */
-[data-pf-project="3-Arcanist"] :is(#d-reward-draw, #d-inventory-list, #d-deck-rules) .dk-side { grid-template-columns: 560px 532px !important; justify-content: center !important; }   /* 22·23·24장 — 이미지 가로 560px(4:3 → 높이 420px)·오른쪽 칸 532px로 통일(23장 「슬롯과 드래그 아이콘…」 카드 글 495px + 여백 36px이 한 줄에 들어가는 폭, 두 칸 묶음은 본문 가운데)(2026-11-29) */
+[data-pf-project="3-Arcanist"] :is(#d-inventory-list, #d-deck-rules) .dk-side { grid-template-columns: 560px 532px !important; justify-content: center !important; }   /* 22·23·24장 — 이미지 가로 560px(4:3 → 높이 420px)·오른쪽 칸 532px로 통일(23장 「슬롯과 드래그 아이콘…」 카드 글 495px + 여백 36px이 한 줄에 들어가는 폭, 두 칸 묶음은 본문 가운데)(2026-11-29) */
 /* 2.4 패링 성공 연출 — 영상(16:9)이 가장 크게 보이는 배치(2026-11-28 후보 비교, 1600×900: 2×2 711×397 · 위아래 690×387 · 옆 574×321 · 나눈 옆 1:1 596×334 · 나눈 옆 2.2 853×480 ← 채택, 2.8은 오히려 705×396). 왼쪽 영상, 오른쪽 표 위·카드 아래 */
 [data-pf-project="3-Arcanist"] #d-parry-effect { --pf-layout: side-split; --pf-split-vw: 2.2; }
 [data-pf-project="3-Arcanist"] #d-parry-effect .dk-split > .rcol > .cards { order: 2; }

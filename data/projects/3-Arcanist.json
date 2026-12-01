@@ -627,11 +627,14 @@
         "lead": {"text": "`RewardCardSelector`가 후보를 거른 뒤, 남은 카드마다 등급 가중치를 부여해 추첨합니다.", "verbatim": true},
         "sectionPath": ["4. 카드 보상과 덱 편성", "4.2 카드마다 등급 가중치를 두는 보상 추첨"],
         "points": [
-          {"label": "구현", "text": "이미 보유한 카드는 후보에서 빼고, 뽑은 카드는 `HashSet`에 담아 같은 화면에 다시 나오지 않게 합니다.", "verbatim": true},
-          {"label": "", "text": "보스 방 클리어 보상은 최소 등급을 Rare로 합니다.", "verbatim": true},
+          {
+            "label": "구현",
+            "text": "보유한 카드는 후보에서 빼고, 뽑은 카드는 `HashSet`에 담아 같은 화면의 중복을 막습니다.\n보스 방 클리어 보상은 최소 등급을 Rare로 합니다.",
+            "verbatim": false
+          },
           {
             "label": "",
-            "text": "이 값은 등급 자체의 고정 확률이 아니라 카드 한 장당 가중치입니다.\n예를 들어 Common 2장과 Rare 1장만 남으면 Rare 확률은 `25 / (42 + 42 + 25) ≈ 0.23`입니다.",
+            "text": "이 값은 등급 자체의 고정 확률이 아니라 카드 한 장당 가중치입니다.",
             "verbatim": false
           }
         ],
@@ -1387,7 +1390,7 @@
         "sectionPath": ["4. 카드 보상과 덱 편성", "4.2 카드마다 등급 가중치를 두는 보상 추첨"],
         "points": [
           {"label": "구현", "text": "이미 보유한 카드는 후보에서 빼고, 뽑은 카드는 `HashSet`에 담아 같은 화면에 다시 나오지 않게 합니다.", "verbatim": true},
-          {"label": "", "text": "보스 방 클리어 보상은 최소 등급을 Rare로 합니다.", "verbatim": true},
+          {"label": "", "text": "이 값은 등급 자체의 고정 확률이 아니라 카드 한 장당 가중치입니다.", "verbatim": false},
           {"label": "", "text": "등급별 가중치는 Common 42, Rare 25, Epic 19, Legendary 14입니다.", "verbatim": false},
           {
             "label": "",
@@ -1782,6 +1785,6 @@
         "visuals": []
       }
     ],
-    "applied": "7052f19bf4f52e1c"
+    "applied": "fe5408aee15d39ff"
   }
 }

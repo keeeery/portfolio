@@ -629,17 +629,6 @@ return pool.Get();
 이미 보유한 카드는 후보에서 빼고, 뽑은 카드는 `HashSet`에 담아 같은 화면에 다시 나오지 않게 합니다.
 보스 방 클리어 보상은 최소 등급을 Rare로 합니다.
 
-<table style="table-layout: fixed; width: 100%">
-<thead>
-<tr><th scope="col">등급</th><th scope="col">코드 기본값</th><th scope="col">게임에서 사용하는 값</th></tr>
-</thead>
-<tbody>
-<tr><td>Common</td><td>70</td><td>42</td></tr>
-<tr><td>Rare</td><td>22</td><td>25</td></tr>
-<tr><td>Epic</td><td>7</td><td>19</td></tr>
-<tr><td>Legendary</td><td>1</td><td>14</td></tr>
-</tbody>
-</table>
 
 ![카드 한 장당 등급 가중치 — 코드 기본값과 게임에서 사용하는 값](images/reward-grade-weights.png)
 
