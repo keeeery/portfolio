@@ -22,6 +22,7 @@ ODDITY 슬라이드를 장면마다 손보며 정한 판단을 다른 프로젝�
 | R5 | 가로 카드 줄(`.cards.row`)에 라벨이 있음 | 번호 대신 카드 왼쪽 라벨 칸(회색, 13px·700·양옆 10px). 이유·결과 = `--accent-fill` 칸 + `--accent-soft` 바탕, 비용·단점 = #D9534F 칸 + 16% 바탕, 한계 = #6E6E73 칸 + 16% 바탕(제목형 라벨 칸 .num.tl에도) | ㉖ (`--tl-w`로 장면마다 칸 폭 맞춤 가능) | debris-choice·time-choice·shake-choice·psy-damage·(Folk Sack) render-choice·broadcast-order |
 | R6 | 카드 글에 `\n`(합친 카드) | 화면에서도 줄바꿈(`pre-line`) | ㉖ | psy-restore·local-time |
 | R18 | 화면 장면(layout `screens`) | 「FEATURE 01」 칸을 쓰지 않음 — 그림은 위에 나란히, 설명은 아래 카드 줄(번호 없음, 카드 줄 폭 = 그림 줄 폭) | `bodyHtml` screens 분기 + ㉖ `.scr-cards` | Folk Sack lobby-screens |
+| R19 | 장면에서 가장 아래가 이미지(영상) 캡션임 | **세로 가운데는 캡션을 뺀 영역으로**(2026-12-01 전역 규칙) — 캡션이 아래로 튀어나온 높이의 절반만큼 본문 내용(`.pf-fill`)을 통째로 내림. 크기·줄바꿈·칸끼리의 맞춤은 그대로, 아래 자리가 모자라면 아래 여백까지만(꼬리말은 넘지 않음). 장면별 CSS로 캡션 높이를 따로 보정하지 않음 | `deck-common.js` `centerOnImage`(`balanceX` 끝) | Arcanist inventory-list·ODDITY psy-aim 등 30장면 |
 | — | 서로 다른 제목형 라벨이 2장 이상 | 번호 대신 라벨 칸(`.cards.titled`) | `titledPts` (예전부터) | overview-systems·telegraph |
 | — | 문제 해결 장면 | 해결 칸 `--accent-soft`, 결과 칸 초록 16% | ⑧·㉕ (예전부터) | death-flash |
 | — | 카드 수 | 4장까지 | `deck-edits.py` 검사 | — |

@@ -478,8 +478,38 @@
       dk.style.justifyContent = 'center';
     }
     if (s.querySelector('.dk-split')) { fitSplit(s); alignToMedia(s); }   // 직접 고침(2026-11-25): 칸 폭이 바뀌어 오른쪽 칸 높이가 달라졌으면 그림 높이·위아래 맞춤을 다시
+    centerOnImage(s);
     if (!wasIn) s.remove();
     return s;
+  }
+  // 직접 추가(2026-12-01): 슬라이드 전역 규칙 — 세로 가운데는 이미지 캡션을 뺀 영역으로. 장면에서 가장 아래가 이미지(영상) 캡션이면, 그 아래로 튀어나온 높이의 절반만큼
+  //   본문 내용(.pf-fill)을 통째로 내림 → 이미지·카드 영역이 본문 가운데에 오고 캡션은 그 아래에 매달림. 크기·줄바꿈·칸끼리의 맞춤은 그대로.
+  //   내린 캡션이 본문 아래 끝을 넘으면 본문 상자를 그만큼 아래 여백 쪽으로 늘림(padding-bottom + 줄인 margin-bottom — 내용 칸 높이는 그대로라 가운데 위치가 안 바뀌고, 넘침 감사에도 걸리지 않음). 꼬리말 자리는 넘지 않음
+  function centerOnImage(s) {
+    const b = s.querySelector('.pf-body'), fill = b?.querySelector(':scope > .pf-fill');
+    if (!fill) return;
+    fill.style.position = ''; fill.style.top = ''; b.style.paddingBottom = ''; b.style.marginBottom = '';
+    const caps = [...fill.querySelectorAll('.vbox[data-kind="image"] > figcaption')];
+    if (!caps.length || !s.offsetHeight) return;
+    const sr = s.getBoundingClientRect(), k = sr.height / s.offsetHeight || 1;
+    let all = -Infinity, rest = -Infinity;
+    for (const e of fill.querySelectorAll('*')) {
+      if (e.closest('svg') && e.tagName.toLowerCase() !== 'svg') continue;
+      if (!(e.matches('.vmedia, figcaption, .ncard, .fstep, .colhead, .pf-vband, table') || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))) continue;
+      const r = e.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      all = Math.max(all, r.bottom);
+      if (!caps.some((c) => c.contains(e))) rest = Math.max(rest, r.bottom);
+    }
+    let d = (all - rest) / k / 2;
+    if (!(d > 0.5)) return;
+    const mb = parseFloat(getComputedStyle(b).marginBottom) || 0;
+    const foot = s.querySelector('.pf-foot'), limit = foot ? (foot.getBoundingClientRect().top - all) / k : (b.getBoundingClientRect().bottom - all) / k + mb;
+    d = Math.max(0, Math.min(d, limit));
+    Object.assign(fill.style, { position: 'relative', top: `${d.toFixed(2)}px` });
+    const out = (fill.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom) / k;   // 내린 뒤 본문 아래 끝을 넘은 높이(.pf-fill 상자 기준 — 맨 아래 글보다 상자가 더 길 수 있음)
+    const extra = out > 0 ? Math.min(mb, Math.ceil(out) + 1) : 0;
+    if (extra) Object.assign(b.style, { paddingBottom: `${extra}px`, marginBottom: `${mb - extra}px` });
   }
   function fitVisuals(s) {
     const M = measureRoot(); const wasIn = s.isConnected; if (!wasIn) M.appendChild(s);
