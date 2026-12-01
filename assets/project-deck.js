@@ -783,8 +783,8 @@
     const ach = r.achieved || [], reg = r.regrets || [], plan = r.plans || [];
     if (!ach.length && !reg.length && !plan.length) return [];
     const n = Math.max(reg.length, plan.length);
-    const achHtml = ach.length ? `<div class="rt-ach card"><p class="rt-h ok">✓ ${esc(PF.t('deck.achieved'))}</p><ul>${ach.map((x) => `<li>${inline(x)}</li>`).join('')}</ul></div>` : '';
-    const pairHtml = n ? `<table class="mini"><thead><tr><th scope="col">△ ${esc(PF.t('deck.regrets'))}</th><th scope="col">→ ${esc(PF.t('deck.plans'))}</th></tr></thead><tbody>${Array.from({ length: n }, (_, i) => `<tr><td>${inline(reg[i] || '')}</td><td class="p">${inline(plan[i] || '')}</td></tr>`).join('')}</tbody></table>` : '';
+    const achHtml = ach.length ? `<div class="rt-ach card"><p class="rt-h ok">✓ ${esc(PF.t('deck.achieved'))}</p><ul>${ach.map((x) => { const i = x.indexOf(' — '); return i > 0 ? `<li><b class="rt-t">${inline(x.slice(0, i))}</b>${inline(x.slice(i + 3))}</li>` : `<li>${inline(x)}</li>`; }).join('')}</ul></div>` : '';
+    const pairHtml = n ? `<div class="rt-pair card"><div class="rt-ph"><p class="rt-h">△ ${esc(PF.t('deck.regrets'))}</p><p class="rt-h">→ ${esc(PF.t('deck.plans'))}</p></div><ul>${Array.from({ length: n }, (_, k) => `<li><span>${inline(reg[k] || '')}</span><span class="p">${inline(plan[k] || '')}</span></li>`).join('')}</ul></div>` : '';   // 아쉬운 점 → 다음 과제: 달성과 같은 카드, 행 짝 유지(직접 수정)
     const make = (html, one, i, cnt) => {
       const s = PF.scene({ id: i === 0 ? 'retro' : `retro-${i + 1}`, tpl: 'P6', eyebrow: PF.t('deck.retro-eyebrow'), rlabel: '', title: PF.t('deck.retro'), sub: cnt > 1 ? `${i + 1}/${cnt}` : '', foot,
         sec: PF.t('deck.retro'), group: PF.t('deck.retro') });

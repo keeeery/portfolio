@@ -145,17 +145,26 @@ table.kv td.role { color: var(--accent-ink); font-weight: 800; }
 .t-P2.compact .toc-list.sub .n { width: 26px; height: 26px; font-size: 12px; }
 
 /* ── 결과와 회고(P6) ── */
-.rt { display: grid; grid-template-columns: 2fr 3fr; gap: 24px; height: 100%; align-items: start; }
+.rt { display: grid; grid-template-columns: 2fr 3fr; gap: 24px; height: 100%; align-items: stretch; align-content: start; }   /* 달성·아쉬운 점 카드는 같은 높이(둘 중 긴 쪽에 맞춤) */
 .rt.one { grid-template-columns: 1fr; }
 .rt-ach { padding: 20px 24px; }
 .rt-h { font-size: 20px; font-weight: 800; }
 .rt-h.ok { color: var(--ok-ink); }
+.rt { --warn-ink: color-mix(in srgb, #E8892B 75%, var(--ink)); }   /* 달성 머리(--ok-ink)와 같은 식의 주황 */
 .rt-ach ul { list-style: none; display: grid; gap: 10px; margin-top: 12px !important; }
 .rt-ach li { position: relative; padding-left: 30px; font-size: 16px; line-height: 1.6; color: var(--ink); }
+.rt-ach li .rt-t { display: block; font-weight: 700; }   /* 달성 항목: 주제(— 앞)는 옆 표 머리 행(700)과 같은 굵기, 근거(400)는 다음 줄 (직접 수정) */
 .rt-ach li::before { content: '✓'; position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink);
                      font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; line-height: 1; }
-.rt table.mini td { font-size: 15px; }
-.rt table.mini td.p { color: var(--accent-ink); font-weight: 600; }
+.rt-pair { padding: 20px 24px; }
+.rt-ph .rt-h:first-child { color: var(--warn-ink); }
+.rt-ph .rt-h:last-child { color: var(--accent-ink); }
+.rt-ph, .rt-pair li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.rt-pair ul { list-style: none; margin-top: 12px !important; padding: 0; }
+.rt-pair li { padding: 12px 0; border-top: 1px solid var(--line-2); font-size: 15px; line-height: 1.6; color: var(--ink); }
+.rt-pair li:first-child { border-top: 0; padding-top: 0; }
+.rt-pair li:last-child { padding-bottom: 0; }
+.rt-pair li .p { color: var(--accent-ink); font-weight: 600; }   /* 아쉬운 점 → 다음 과제 카드(표 대신, 직접 수정) */
 
 /* ── 안내 장면(데이터 없음·file:// 등) ── */
 .t-msg .pf-body { display: flex; flex-direction: column; }
@@ -352,7 +361,7 @@ html .pf-scene :is(table.mini, table.md-table) :is(th, td) { border: 1px solid v
 /* 직접 추가: 슬라이드 공용 — 칸 모서리 둥글기를 상세 문서(doc.css, --r = --radius)와 같게. html을 붙여 theme/deck-keynote.css(22px·20px)·표지 16px 규칙보다 이김
    글 칸(번호·문제/해결·카드)·다이어그램·코드 칸 = 상세 문서 코드·다이어그램 칸(.md pre·.mmd .mermaid) r × .7
    이미지·영상 칸·표지 이미지 = 상세 문서 이미지(.pf-figure img) r × .5,  왼쪽 줄 메모(.note) = 상세 문서 인용(blockquote) 0 r×.5 r×.5 0 */
-html .pf-scene :is(.ncard, .fstep, .card, .rt-ach, .callout),
+html .pf-scene :is(.ncard, .fstep, .card, .rt-ach, .rt-pair, .callout),
 html .pf-scene .vbox:is([data-kind="mermaid"], [data-kind="code"]) .vmedia { border-radius: calc(var(--radius) * .7); }
 html .pf-scene .vbox[data-kind="image"] .vmedia, html .pf-scene .media, html .pf-scene .pi-main .pi-cover.media { border-radius: calc(var(--radius) * .5); }
 html .pf-scene .note { border-radius: 0 calc(var(--radius) * .5) calc(var(--radius) * .5) 0; }
