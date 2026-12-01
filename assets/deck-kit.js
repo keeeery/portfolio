@@ -697,15 +697,15 @@
     ov.style.setProperty('--ov-k', String(t.clientWidth / W));
   }
   // 개요 창 안내 = 「기능 단축키」 묶음(사이 2칸 띄움) — 기능 글자 + 단축키 회색(도움말의 단축키 줄과 같은 표기). 문구 표의 한 칸을 그대로 쓰되 두 칸 이상 띄운 곳에서 묶음을 나누고, 묶음 첫 낱말이 기능 이름, 나머지가 단축키.
-  //   mac은 Enter를 ↩(Return), Esc를 ⎋(Escape) 기호로 — 메뉴의 표기와 같게(직접 고침 2026-11-27)
+  //   mac은 Enter를 ⏎(Return), Esc를 ⎋(Escape) 기호로 — 메뉴의 표기와 같게(직접 고침 2026-11-27)
   function ovHintHTML() {
     const MACK = /Mac|iPhone|iPad/.test(navigator.platform);
     const raw = L('ui.ov-hint'), esc = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     return raw.split(/\s{2,}/).map((g) => {
       const m = g.trim().match(/^(\S+)\s+([\s\S]+)$/);
       if (!m) return `<span class="pf-ov-grp">${esc(g.trim())}</span>`;
-      const keys = MACK ? m[2].replace(/\bEnter\b/g, '↩').replace(/\bEsc\b/g, '⎋') : m[2];
-      return `<span class="pf-ov-grp">${esc(m[1])} <span class="k">${esc(keys).replace(/↩/g, '<span class="kr">↩</span>')}</span></span>`;
+      const keys = MACK ? m[2].replace(/\bEnter\b/g, '⏎').replace(/\bEsc\b/g, '⎋') : m[2];
+      return `<span class="pf-ov-grp">${esc(m[1])} <span class="k">${esc(keys)}</span></span>`;
     }).join('');
   }
   function buildOverview() {
