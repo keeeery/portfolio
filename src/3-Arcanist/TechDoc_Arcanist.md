@@ -921,7 +921,7 @@ sequenceDiagram
 
 **방 로드와 플레이어 리스폰이 모두 화면이 어두워진 사이에 끝나고, 페이드 인과 함께 입력이 돌아옵니다.**
 
-### 6.2 적 전멸과 보상 완료를 따로 기억하는 복귀
+### 6.2 적 전멸과 보상 완료를 따로 저장하는 복귀
 
 적을 모두 쓰러뜨린 뒤 플레이어만 되살리는 체크포인트로 돌아오면 적을 다시 만들지 않습니다(§6.1).
 `CheckPointManager`는 저장된 '플레이어만 복구' 여부와 '적 전멸'(`roomCleared`)이 모두 참일 때만 방을 불러오면서 적 생성을 건너뜁니다(저장 시점은 §7.3).
@@ -950,7 +950,7 @@ stateDiagram-v2
     Reward --> Cleared: 보상 선택
     Cleared --> [*]: 다음 방 이동
     note left of Reward
-        적 전멸 상태 저장<br>(roomCleared)
+        <div style=width:127px>적 전멸 상태 저장<br>(roomCleared)</div>
     end note
 %% 격자: - root_start root_start | - Ready Ready | - ChkEnemy ChkReward | - Combat - | Reward----note Reward Reward | - Cleared Cleared | - root_end root_end
 %% 격자 열 간격: 80
@@ -964,22 +964,15 @@ stateDiagram-v2
 
 **적 전멸(Reward)과 보상 선택(Cleared)이 서로 다른 단계라서, 적을 모두 쓰러뜨린 뒤 돌아와도 보상 전이면 보상 단계부터 다시 시작합니다.**
 
-### 6.3 부활할 때 다시 맞추는 체력과 카드
+### 6.3 부활할 때 전투 상태까지 되돌리는 리스폰
 
 ![사망 화면 — 화면이 어두워지고, 위 방향키로 체크포인트에서 부활](images/death-panel.png)
 
-`PlayerController.Respawn()`은 사망·피격·스킬·패링 플래그를 초기화하고 이동 런타임의 복귀 초기화를 호출합니다. Animator를 재바인딩하고 체력을 복원합니다. 카드 시스템은 대기 스킬과 손패·드로우·버림 목록을 지우고 편성 덱으로 재구성합니다.
-따라서 위치만 옮기는 복귀가 아니라 플레이어의 전투 상태도 함께 정리합니다.
+체크포인트로 부활할 때는 위치만 옮기지 않고 플레이어의 전투 상태도 함께 정리합니다(§6.1).
+`PlayerController.Respawn()`은 사망·피격·스킬·패링 플래그를 초기화하고 이동 런타임의 복귀 초기화를 호출하며, Animator를 재바인딩하고 체력을 복원합니다.
+카드 시스템은 대기 스킬과 손패·드로우·버림 목록을 지우고 편성 덱으로 재구성합니다.
 
-### 6.4 게임은 멈추고 연출은 이어지는 메뉴 창
-
-![일시정지 메뉴](images/pause-menu.png)
-
-일시정지·인벤토리·보상 화면은 timeScale을 0으로 하고 이동 입력을 막으며, 화면 연출은 unscaled time으로 진행해 멈춘 게임 안에서도 끝까지 재생합니다.
-
-소스: [RoomController.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/09.%20Room/RoomController.cs), [Obelisk.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/09.%20Room/Obelisk.cs).
-
-### 6.5 고민과 선택
+### 6.4 고민과 선택
 
 **체크포인트를 어떻게 찾아 복원할까 — 씬·방·체크포인트 ID**
 
@@ -1148,7 +1141,7 @@ Save(player);
 | 카드 실행 | 사용 검증·타겟 탐색·실행을 각각의 클래스로 분리 | §3.3 |
 | 인벤토리·보상 | 슬롯·드래그 아이콘 재사용, 선택·정렬·조건 표시와 보상 연출 분리 | §4.2, §4.3 |
 | 이동·적 AI | 플레이어 이동 규칙과 적의 감지·상태·반응을 각각 분리 | §5.1, §5.2, §5.5 |
-| UI 연출 | 체력바·피격·패링·안내 연출을 DOTween으로 전환 | §2.4, §6.4 |
+| UI 연출 | 체력바·피격·패링·안내 연출을 DOTween으로 전환 | §2.4 |
 
 ### 8.3 한계와 개선 과제
 
