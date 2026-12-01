@@ -629,7 +629,7 @@
         "points": [
           {
             "label": "구현",
-            "text": "보유한 카드는 후보에서 빼고, 뽑은 카드는 `HashSet`에 담아 같은 화면의 중복을 막습니다.\n보스 방 클리어 보상은 최소 등급을 Rare로 합니다.",
+            "text": "보유한 카드는 후보에서 빼고, 뽑은 카드는 HashSet에 담아 같은 화면에서의 중복을 막습니다.\n보스 방 클리어 보상은 최소 등급을 Rare로 합니다.",
             "verbatim": false
           },
           {
@@ -649,8 +649,8 @@
           {
             "kind": "image",
             "src": "images/reward-grade-weights.png",
-            "w": 1440,
-            "h": 680,
+            "w": 1372,
+            "h": 660,
             "caption": {"text": "카드 한 장당 등급 가중치 — 코드 기본값과 게임에서 사용하는 값", "verbatim": true}
           }
         ],
@@ -1785,6 +1785,6 @@
         "visuals": []
       }
     ],
-    "applied": "fe5408aee15d39ff"
+    "applied": "9a53e870b28eb35b"
   }
 }
