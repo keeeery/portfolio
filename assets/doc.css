@@ -485,7 +485,7 @@ dialog.lightbox::backdrop { background: rgba(10, 11, 14, .82); }
 @media print {
   @page { size: A4; margin: 16mm 15mm 18mm; }
   /* 어두운 화면 토큰 → 흰 종이 토큰. 강조색은 PF.applyTheme가 html에 직접 넣으므로 !important로 '-p' 값을 씀 */
-  :root { --ink: #17181C; --body: #3A3D46; --muted: #6B6F7B; --faint: #767B87; --line: #E6E7EB; --line-2: #D5D7DD;
+  :root { --ink: #17181C; --body: #3A3D46; --muted: #6B6F7B; --faint: #767B87; --line: #CDCFD6; --line-2: #B0B3BB;
           --paper: #FFFFFF; --bg: #F7F7F5; --surface: #FFFFFF; --th: #F4F4F2; --diagram-bg: #FFFFFF; color-scheme: light;
           --accent-ink: var(--accent-ink-p, #2557B7) !important; --accent-fill: var(--accent-fill-p, var(--accent)) !important;
           --accent-soft: var(--accent-soft-p, #ECF2FD) !important; --accent-line: color-mix(in srgb, var(--accent) 28%, #fff); }

@@ -12,8 +12,8 @@
   --t-ink: #1D1D1F;
   --t-body: #424245;
   --t-muted: #6E6E73;
-  --t-line: #D2D2D7;
-  --t-line-2: #AEAEB2;
+  --t-line: #BDBDC3;   /* 직접 수정(2026-12-01): #D2D2D7 → 라이트에서 표·카드·코드 외곽선이 흐려 보이던 것 */
+  --t-line-2: #9E9EA3;
   --t-shadow: rgb(20 22 30 / .08);
   --t-diagram: #FFFFFF;
   --t-accent-ink: #0066CC;   /* 밝은 화면의 글자·링크(2026-11-26, Apple 링크 색): 바탕 대비 5.11 — 칠(#0071E3)은 theme.css 값을 그대로 씀 */
