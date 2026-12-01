@@ -378,24 +378,47 @@
       "chapter": "troubleshooting",
       "layout": "problem",
       "tab": "문제 해결",
-      "title": {"text": "9.3 사망 후 로비로 갈 때 새 씬이 잠깐 비치던 문제", "verbatim": true},
-      "lead": null,
-      "sectionPath": ["9. 트러블슈팅", "9.3 사망 후 로비로 갈 때 새 씬이 잠깐 비치던 문제"],
+      "title": {
+        "text": "9.3 사망 후 로비로 갈 때 새 씬이 잠깐 비치던 문제",
+        "verbatim": true
+      },
+      "lead": {
+        "text": "사망 화면에서 로비로 갈 때, 다 꺼져 있어야 할 로딩 중에 새 씬이 먼저 비쳤다가 켜짐 연출 직전에 다시 꺼졌습니다(시연 중 직접 발견, §10.2).",
+        "verbatim": true
+      },
+      "sectionPath": [
+        "9. 트러블슈팅",
+        "9.3 사망 후 로비로 갈 때 새 씬이 잠깐 비치던 문제"
+      ],
       "points": [
         {
-          "label": "증상",
-          "text": "사망 화면에서 로비로 갈 때, 다 꺼져 있어야 할 로딩 중에 새 씬이 먼저 비쳤다가 켜짐 연출 직전에 다시 꺼졌습니다(시연 중 직접 발견, §10.2).",
+          "label": "원인",
+          "text": "사망 화면이 내려가며 `ScreenGlitch.Clear()`로 화면 꺼짐(PowerOff) 값까지 지웠습니다.",
           "verbatim": true
         },
-        {"label": "원인", "text": "사망 화면이 내려가며 `ScreenGlitch.Clear()`로 화면 꺼짐(PowerOff) 값까지 지웠습니다.", "verbatim": true},
         {
           "label": "해결",
           "text": "`DeathScreen`은 `SceneLoadManager`가 로딩 중이면 자신이 넣은 채도·가장자리 어둡기만 되돌리고, 화면 꺼짐·글리치는 전환 쪽에 맡깁니다.",
           "verbatim": true
         },
-        {"label": "결과", "text": "고친 뒤 사망 화면에서 로비로 넘어갈 때 새 씬이 먼저 비치지 않는 것을 플레이로 확인했습니다.", "verbatim": true}
+        {
+          "label": "결과",
+          "text": "고친 뒤 사망 화면에서 로비로 넘어갈 때 새 씬이 먼저 비치지 않는 것을 플레이로 확인했습니다.",
+          "verbatim": true
+        },
+        {
+          "label": "배운 점",
+          "text": "화면 상태를 여러 기능이 공유하면 한쪽이 정리하면서 다른 쪽이 쓰는 값까지 지울 수 있으므로, 자신이 바꾼 값만 되돌려야 합니다.",
+          "verbatim": true
+        }
       ],
-      "visuals": [{"kind": "code", "n": 1, "fp": "// DeathScreen.OnDestroy() — 씬 전환 중이면 전환이 사용하는 화면 꺼짐은 남기고 자신"}]
+      "visuals": [
+        {
+          "kind": "code",
+          "n": 1,
+          "fp": "// DeathScreen.OnDestroy() — 씬 전환 중이면 전환이 사용하는 화면 꺼짐은 남기고 자신"
+        }
+      ]
     },
     {
       "key": "psy-restore",
@@ -1047,11 +1070,24 @@
       "chapter": "troubleshooting",
       "layout": "problem",
       "tab": "문제 해결",
-      "title": {"text": "9.1 가장 오래 붙잡은 문제 — 보스 몸체와 플레이어 자세", "verbatim": true},
-      "lead": {"text": "보스는 플레이어를 뚫고 지나가고, 플레이어는 보스에게 막히도록 만들려고 했습니다.", "verbatim": true},
-      "sectionPath": ["9. 트러블슈팅", "9.1 가장 오래 붙잡은 문제 — 보스 몸체와 플레이어 자세"],
+      "title": {
+        "text": "9.1 가장 오래 붙잡은 문제 — 보스 몸체와 플레이어 자세",
+        "verbatim": true
+      },
+      "lead": {
+        "text": "보스는 플레이어를 뚫고 지나가고, 플레이어는 보스에게 막히도록 만들려고 했습니다.",
+        "verbatim": true
+      },
+      "sectionPath": [
+        "9. 트러블슈팅",
+        "9.1 가장 오래 붙잡은 문제 — 보스 몸체와 플레이어 자세"
+      ],
       "points": [
-        {"label": "문제", "text": "플레이어가 보스 몸 안쪽으로 들어가고, 대형 보스의 배 아래쪽에서는 무적이 됨", "verbatim": false},
+        {
+          "label": "문제",
+          "text": "플레이어가 보스 몸 안쪽으로 들어가고, 대형 보스의 배 아래쪽에서는 무적이 됨",
+          "verbatim": false
+        },
         {
           "label": "해결",
           "text": "몸 겹침은 §4.4의 부위별 충돌 무시·측면 이동·탈출 검사 구조로, 배 아래 무적은 차르카로사우루스에 근접 포효 패턴을 더해 해결했습니다.",
@@ -1062,7 +1098,11 @@
           "text": "보스 몸에 끼는 현상은 전보다 많이 자연스러워졌지만 가끔은 아직 어색하고, 포효 패턴을 넣은 뒤로는 배 아래에 머물러도 무적 상태가 이어지지 않았습니다.",
           "verbatim": false
         },
-        {"label": "배운 점", "text": "2D에서는 고려할 필요도 없던 문제였지만, 3D에서는 생각보다 고려할 문제가 많았습니다.", "verbatim": true}
+        {
+          "label": "배운 점",
+          "text": "3D에서는 겹침을 한 가지 규칙으로 풀 수 없고, 보스마다 움직임이 달라 같은 문제가 한 보스에서만 나올 수 있다는 것을 배웠습니다.",
+          "verbatim": true
+        }
       ],
       "visuals": [
         {
@@ -1070,13 +1110,78 @@
           "src": "images/boss-escape-directions.png",
           "w": 1200,
           "h": 900,
-          "caption": {"text": "끼임 탈출 방향 검사", "verbatim": false}
+          "caption": {
+            "text": "끼임 탈출 방향 검사",
+            "verbatim": false
+          }
         }
       ],
       "from": {
         "key": "body-overlap",
-        "sectionPath": ["9. 트러블슈팅", "9.1 가장 오래 붙잡은 문제 — 보스 몸체와 플레이어 자세"],
-        "sig": ["9.1 가장 오래 붙잡은 문제 — 보스 몸체와 플레이어 자세|mermaid|1|flowchart TB"]
+        "sectionPath": [
+          "9. 트러블슈팅",
+          "9.1 가장 오래 붙잡은 문제 — 보스 몸체와 플레이어 자세"
+        ],
+        "sig": [
+          "9.1 가장 오래 붙잡은 문제 — 보스 몸체와 플레이어 자세|mermaid|1|flowchart TB"
+        ]
+      }
+    },
+    {
+      "key": "player-scope",
+      "chapter": "troubleshooting",
+      "layout": "problem",
+      "tab": "문제 해결",
+      "title": {
+        "text": "9.2 로비로 오면 플레이어가 사라지던 버그",
+        "verbatim": true
+      },
+      "lead": {
+        "text": "1차 시연에서 \"보스 전투에서 로비로 넘어오면 플레이어가 없어 시점이 씬 카메라의 초기 위치에 고정된다\"는 버그 제보를 받았습니다(§10.2).",
+        "verbatim": true
+      },
+      "sectionPath": [
+        "9. 트러블슈팅",
+        "9.2 로비로 오면 플레이어가 사라지던 버그"
+      ],
+      "points": [
+        {
+          "label": "원인",
+          "text": "씬을 내리는 중 다른 객체의 정리 코드가 `Player.Instance`를 조회하면 빈 GameObject에 Player를 자동으로 붙일 수 있었습니다.",
+          "verbatim": false
+        },
+        {
+          "label": "해결",
+          "text": "Player는 `[SceneOnlySingleton]`으로 씬 배치 객체만 허용하고(없으면 null), `UIManager.Start()`는 플레이어가 없는 타이틀에서 null을 허용합니다.",
+          "verbatim": true
+        },
+        {
+          "label": "결과",
+          "text": "고친 뒤 보스 전투에서 로비로 다시 넘어와 플레이어가 그대로 남아 있는 것을 확인했습니다.",
+          "verbatim": true
+        },
+        {
+          "label": "배운 점",
+          "text": "씬을 내리는 중에도 싱글톤의 `Instance` 조회가 객체를 새로 만들 수 있으므로, 정리 코드에서는 만들지 않고 존재 여부만 확인해야 합니다.",
+          "verbatim": true
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "code",
+          "n": 1,
+          "fp": "// SingletonBase<T>.Instance — 기존 객체 검색 직후, 자동 생성 직전"
+        }
+      ],
+      "from": {
+        "key": "player-scope",
+        "sectionPath": [
+          "9. 트러블슈팅",
+          "9.2 로비로 오면 플레이어가 사라지던 버그"
+        ],
+        "sig": [
+          "9.2 로비로 오면 플레이어가 사라지던 버그|code|1|// SingletonBase<T>.Instance — 기존 객체 검색 직후, 자동 생성 직전"
+        ]
       }
     }
   ],

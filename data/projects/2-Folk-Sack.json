@@ -127,7 +127,7 @@
       "cause": "처음엔 lock 안의 과도한 처리를 의심했지만, 주원인은 채굴 요청의 Revision이 서버와 조금만 어긋나도 요청을 거절하고 지형 전체 스냅샷을 다시 보내 큰 데이터가 자주 오간 것. 지형 Gate 안의 소켓 송신 대기도 지연을 키움",
       "solution": "전체 스냅샷을 주고받지 않고 Batch의 Revision(BaseRevision → ResultRevision)만 비교해 순서대로 적용하고 초기 맵은 시드로 생성(강사님과 같은 개선안을 제안, 구현은 강사님의 도움). lock 구간은 방 단위 FIFO 방송 큐로 상태 변경과 WebSocket 송신을 분리(직접 구현)",
       "result": "원인 파악부터 해결까지 하루. 여러 클라이언트에서 원활하게 플레이되는 것을 확인 (지연 시간과 처리량의 개선 폭은 별도로 측정하지 않음)",
-      "lesson": "",
+      "lesson": "개발 비용이 낮은 lock 처리 줄이기를 먼저 해 보고 테스트했지만 문제가 완전히 해결되지 않았습니다. 서버와 틱당 주고받는 데이터의 크기가 중요함을 알게 됐습니다.",
       "section": "8.1 여럿이 하면 멈추던 멀티플레이"
     },
     {
@@ -136,7 +136,7 @@
       "cause": "매몰 해제 판정이 논리 셀과 물리 Collider 겹침을 함께 봐서, EdgeCollider 재생성 시점 차이로 한 프레임 더 남은 이전 Collider 때문에 아직 갇혔다고 판단",
       "solution": "매몰 해제를 물리 Collider 겹침(`IsCurrentSpaceEmpty()`) 대신 논리 셀(`IsGridSpaceEmpty()`) 기준으로 판정",
       "result": "",
-      "lesson": "",
+      "lesson": "셀 삭제와 Collider 재생성은 서로 다른 시점입니다(§9.3).",
       "section": "8.2 채굴해도 풀리지 않던 매몰"
     },
     {
@@ -145,7 +145,7 @@
       "cause": "BOM·CRLF/LF의 바이트 차이",
       "solution": "`ReadNormalizedTsvBytes()`로 BOM 제거, CRLF·CR의 LF 변환, 마지막 LF 한 개 제거를 한 뒤 SHA-256 해시를 계산하도록 클라이언트/서버의 해시 입력을 정규화",
       "result": "Windows/macOS의 내용이 같은 TSV가 서로 다른 버전으로 판단되는 문제를 줄임",
-      "lesson": "",
+      "lesson": "OS가 다른 환경에서 함께 개발할 때는 데이터를 해시로 만들기 전에 BOM·줄바꿈을 맞춰야 한다는 것을 배웠습니다.",
       "section": "2.4 접속 시 같은 맵 재생성"
     }
   ],
@@ -196,10 +196,10 @@
       "실제 다인 플레이에서 의도했던 탐험의 긴장감과 간접 PvP의 재미가 나왔다고 느낌"
     ],
     "regrets": [
-      "결정적 생성 유지 비용: TSV 해시 검사는 테이블 차이만 감지하고, 생성 코드·난수 순서의 차이는 감지하지 못함",
-      "방송 적체: 느린 연결 하나가 다음 방송 전체를 늦출 수 있고, 큐가 쌓일 때의 처리 정책이 없음",
-      "성능 측정: 지형 표현 방식의 비용과 멀티플레이 개선 폭을 수치로 남기지 못했고, 미니맵 전체 텍스처 갱신 비용도 재지 못함",
-      "예외 상황 검증: 소유자 퇴장, 늦은 확정·취소 메시지, 재접속·재동기화, 장시간 부하에서의 안정성을 검증하지 않음"
+      "TSV 해시 검사는 테이블 차이만 감지하고, 맵을 시드로 다시 만드는 클라이언트·서버의 생성 코드·난수 순서 차이는 감지하지 못함",
+      "느린 연결 하나가 다음 방송 전체를 늦출 수 있고, 큐가 쌓일 때의 처리 정책이 없음",
+      "지형 표현 방식의 비용과 멀티플레이 개선 폭을 수치로 남기지 못했고, 미니맵 전체 텍스처 갱신 비용도 재지 못함",
+      "소유자 퇴장, 늦은 확정·취소 메시지, 재접속·재동기화, 장시간 부하에서의 안정성을 검증하지 않음"
     ],
     "plans": [
       "차례를 기다리는 시간에도 제한을 두고, 큐가 쌓일 때의 처리 정책 정하기",
@@ -553,8 +553,8 @@
           },
           {
             "label": "",
-            "text": "그래서 서버는 좌표별 `Dictionary<GridCoord, TerrainCellChangeDto>`에 원래 칸 삭제를 먼저 넣고, 그 위에 새 자리 칸을 덮어써서 좌표마다 최종 상태가 하나만 남게 합니다.",
-            "verbatim": true
+            "text": "서버는 좌표별 `Dictionary<GridCoord, TerrainCellChangeDto>`에 원래 칸 삭제를 먼저 넣고, 그 위에 새 자리 칸을 덮어써서 좌표마다 최종 상태가 하나만 남게 합니다.",
+            "verbatim": false
           }
         ],
         "visuals": [{"kind": "image", "src": "images/collapse-placement.png", "w": 1200, "h": 552}],
@@ -625,8 +625,8 @@
         "points": [
           {
             "label": "이유",
-            "text": "서버는 \"지형의 변경\"만 알도록 하는 것이 서버와 클라이언트의 책임을 명확히 나눌 수 있고, 멀티플레이 레이턴시를 줄일 수 있을 것이라 판단했기 때문입니다.",
-            "verbatim": true
+            "text": "서버는 \"지형의 변경\"만 알도록 하는 것이 서버와 클라이언트의 책임을 명확히 나눌 수 있고, 멀티플레이 레이턴시를 줄일 수 있을 것이라 판단했기에 채택했습니다.",
+            "verbatim": false
           },
           {
             "label": "한계",
@@ -692,13 +692,13 @@
         "points": [
           {
             "label": "이동 충돌",
-            "text": "플레이어는 Kinematic Rigidbody2D로, `PlayerCollisionMove`가 Cast 결과로 이동 거리를 제한합니다.",
+            "text": "플레이어는 Kinematic이고, `PlayerCollisionMove`가 Cast 결과로 이동 거리를 제한합니다.",
             "verbatim": false
           },
           {"label": "겹침 보정", "text": "`TerrainPenetrationResolver`는 낙하 청크를 뺀 정적 지형의 겹침만 보정합니다.", "verbatim": false},
           {
             "label": "낙하 피해",
-            "text": "`FallDamageDetector`는 현재 수직 속도만으로 피해를 계산하지 않습니다.\n마지막 정적 지면과 착지 높이 차이를 타일 수로 바꿔, 안전 높이를 넘는 부분에 피해를 줍니다.",
+            "text": "`FallDamageDetector`는 수직 속도가 아니라 마지막 정적 지면과 착지 높이 차이(타일 수)로, 안전 높이를 넘는 부분에만 피해를 줍니다.",
             "verbatim": false
           },
           {"label": "서버 확정", "text": "최종 체력은 서버가 바꾸지만, 낙하 높이와 피해량의 근거는 클라이언트가 감지해 보고합니다.", "verbatim": false}
@@ -719,8 +719,8 @@
           {"label": "해결", "text": "그래서 정해진 거리 안에 빈 칸이 있으면 밀어내고, 없을 때만 정착을 기다렸다가 매몰시킵니다.", "verbatim": true},
           {
             "label": "AI 활용",
-            "text": "밀어낼지 매몰할지를 가르는 판정 기준과 `escapeXOffset` 필드의 의미는 직접 정하고, 코드 반영은 AI 코딩 에이전트에 맡겼습니다.",
-            "verbatim": true
+            "text": "밀어낼지 매몰할지를 가르는 판정 기준과 밀어낼 거리는 직접 정하고, 코드 반영은 AI 코딩 에이전트에 맡겼습니다.",
+            "verbatim": false
           }
         ],
         "visuals": [{"kind": "table", "n": 1, "fp": "방법|장점|비용"}],
@@ -756,7 +756,7 @@
         "sectionPath": ["5. 인벤토리·아이템·상점", "5.2 서버가 확정하는 아이템 요청"],
         "points": [
           {"label": "전체 상태로 교체", "text": "클라이언트는 바뀐 부분을 계산하지 않고 이 전체 상태로 교체합니다.", "verbatim": true},
-          {"label": "거절 시 쿨타임 취소", "text": "서버가 사용을 거절하면 이미 시작한 쿨타임을 취소해야 합니다.", "verbatim": false}
+          {"label": "거절 시 쿨타임 취소", "text": "서버가 사용을 거절하면 이미 시작한 쿨타임을 취소합니다.", "verbatim": false}
         ],
         "visuals": [
           {"kind": "mermaid", "n": 1, "fp": "sequenceDiagram"},
@@ -912,10 +912,9 @@
         "layout": "problem",
         "tab": "문제 해결",
         "title": {"text": "8.2 채굴해도 풀리지 않던 매몰", "verbatim": true},
-        "lead": null,
+        "lead": {"text": "채굴하여 공간을 만들었는데 매몰이 풀리지 않았습니다.", "verbatim": true},
         "sectionPath": ["8. 트러블슈팅", "8.2 채굴해도 풀리지 않던 매몰"],
         "points": [
-          {"label": "증상", "text": "채굴하여 공간을 만들었는데 매몰이 풀리지 않았습니다.", "verbatim": true},
           {
             "label": "원인",
             "text": "지형이 바뀌면 프레임 끝까지 기다린 뒤 매몰을 다시 판정했지만, 해제 판정이 논리 셀과 물리 Collider 겹침을 함께 봤습니다. `TerrainGridWorld`의 EdgeCollider가 다시 만들어지는 시점이 달라 이전 Collider가 한 프레임 더 남았고, 그 때문에 아직 갇혔다고 판단했습니다.",
@@ -926,7 +925,8 @@
             "text": "매몰 해제는 물리 Collider 겹침(`IsCurrentSpaceEmpty()`) 대신 논리 셀(`IsGridSpaceEmpty()`)만 보고 판정하도록 바꿨습니다.",
             "verbatim": true
           },
-          {"label": "결과", "text": "그 뒤로 채굴해 공간을 만들면 매몰이 풀립니다.", "verbatim": true}
+          {"label": "결과", "text": "그 뒤로 채굴해 공간을 만들면 매몰이 풀립니다.", "verbatim": true},
+          {"label": "배운 점", "text": "셀 삭제와 Collider 재생성은 서로 다른 시점입니다(§9.3).", "verbatim": true}
         ],
         "visuals": [
           {
@@ -944,17 +944,17 @@
         "layout": "problem",
         "tab": "문제 해결",
         "title": {"text": "8.3 동시에 떨어지면 뒤 청크가 확정되지 않던 문제", "verbatim": true},
-        "lead": null,
+        "lead": {"text": "여러 청크 중 뒤 청크가 확정되지 않았습니다.", "verbatim": true},
         "sectionPath": ["8. 트러블슈팅", "8.3 동시에 떨어지면 뒤 청크가 확정되지 않던 문제"],
         "points": [
-          {"label": "증상", "text": "여러 청크 중 뒤 청크가 확정되지 않았습니다.", "verbatim": true},
           {
             "label": "원인",
             "text": "클라이언트가 낙하 배치 확정을 기다리는 상태를 하나(`pendingCollapsePlacementId`)만 두었습니다.",
             "verbatim": true
           },
           {"label": "해결", "text": "대기 상태를 요청별로 나누고 같은 낙하의 중복 요청만 막았습니다(§3.4).", "verbatim": true},
-          {"label": "결과", "text": "그 뒤로 여러 청크가 함께 떨어져도 모두 확정됩니다.", "verbatim": true}
+          {"label": "결과", "text": "그 뒤로 여러 청크가 함께 떨어져도 모두 확정됩니다.", "verbatim": true},
+          {"label": "배운 점", "text": "물리 정착과 서버 배치 확정은 서로 다른 시점입니다(§9.3).", "verbatim": true}
         ],
         "visuals": [
           {
@@ -972,17 +972,21 @@
         "layout": "problem",
         "tab": "문제 해결",
         "title": {"text": "8.4 연쇄 제한 미소진과 다른 플레이어의 덮어쓰기 문제", "verbatim": true},
-        "lead": null,
+        "lead": {"text": "연쇄 제한 횟수가 소진되지 않았습니다. 다른 플레이어 변경 이후 내 연쇄가 중단되거나 잘못 이어졌습니다.", "verbatim": true},
         "sectionPath": ["8. 트러블슈팅", "8.4 연쇄 제한 미소진과 다른 플레이어의 덮어쓰기 문제"],
         "points": [
-          {"label": "증상", "text": "연쇄 제한 횟수가 소진되지 않았습니다. 다른 플레이어 변경 이후 내 연쇄가 중단되거나 잘못 이어졌습니다.", "verbatim": true},
           {
             "label": "원인",
             "text": "서버가 확정한 낙하 배치를 일반 지형 변경처럼 처리해, 연쇄의 한 단계가 끝날 때마다 `chainCount`가 0으로 돌아갔습니다.\n연쇄의 소유 여부도 마지막에 받은 배치의 값 하나(`placementOwnerForCurrentChain`)로만 기억해, 다른 플레이어의 배치가 내 연쇄의 소유권을 덮어썼습니다.",
             "verbatim": false
           },
           {"label": "해결", "text": "낙하 배치를 일반 변경과 분리해 연쇄의 다음 단계로 잇고, 내가 맡은 낙하를 따로 추적했습니다(§3.5).", "verbatim": true},
-          {"label": "결과", "text": "그 뒤로 연쇄가 제한 횟수에서 멈추고, 다른 플레이어의 변경이 들어와도 내 연쇄가 이어집니다.", "verbatim": true}
+          {"label": "결과", "text": "그 뒤로 연쇄가 제한 횟수에서 멈추고, 다른 플레이어의 변경이 들어와도 내 연쇄가 이어집니다.", "verbatim": true},
+          {
+            "label": "배운 점",
+            "text": "상태를 변수 하나로 기억하면 여러 플레이어의 변경이 동시에 들어올 때 덮어써집니다. 누가 시작한 흐름인지를 따로 추적해야 합니다.",
+            "verbatim": true
+          }
         ],
         "visuals": [],
         "edited": true
@@ -1323,6 +1327,6 @@
         "visuals": []
       }
     ],
-    "applied": "81c4aaab87ef4f0d"
+    "applied": "ebf2987af1d9e619"
   }
 }
