@@ -868,12 +868,12 @@
         "chapter": "checkpoint",
         "layout": "visual",
         "tab": "흐름",
-        "title": {"text": "6.2 적 전멸과 보상 완료를 따로 기억하는 복귀", "verbatim": true},
+        "title": {"text": "6.2 적 전멸과 보상 완료를 따로 저장하는 복귀", "verbatim": true},
         "lead": {
           "text": "적 전멸(Reward)과 보상 선택(Cleared)이 서로 다른 단계라서, 적을 모두 쓰러뜨린 뒤 돌아와도 보상 전이면 보상 단계부터 다시 시작합니다.",
           "verbatim": false
         },
-        "sectionPath": ["6. 죽어도 이어지는 방과 체크포인트", "6.2 적 전멸과 보상 완료를 따로 기억하는 복귀"],
+        "sectionPath": ["6. 죽어도 이어지는 방과 체크포인트", "6.2 적 전멸과 보상 완료를 따로 저장하는 복귀"],
         "points": [
           {
             "label": "",
@@ -888,12 +888,15 @@
         "chapter": "checkpoint",
         "layout": "visual",
         "tab": "구현",
-        "title": {"text": "6.3 부활할 때 다시 맞추는 체력과 카드", "verbatim": true},
-        "lead": {"text": "따라서 위치만 옮기는 복귀가 아니라 플레이어의 전투 상태도 함께 정리합니다.", "verbatim": true},
-        "sectionPath": ["6. 죽어도 이어지는 방과 체크포인트", "6.3 부활할 때 다시 맞추는 체력과 카드"],
+        "title": {"text": "6.3 부활할 때 전투 상태까지 되돌리는 리스폰", "verbatim": true},
+        "lead": {"text": "체크포인트로 부활할 때는 위치만 옮기지 않고 플레이어의 전투 상태도 함께 정리합니다(§6.1).", "verbatim": true},
+        "sectionPath": ["6. 죽어도 이어지는 방과 체크포인트", "6.3 부활할 때 전투 상태까지 되돌리는 리스폰"],
         "points": [
-          {"label": "", "text": "사망·피격·스킬·패링 플래그를 초기화하고 이동 런타임의 복귀 초기화를 호출합니다.", "verbatim": true},
-          {"label": "", "text": "Animator를 재바인딩하고 체력을 복원합니다.", "verbatim": true},
+          {
+            "label": "",
+            "text": "`PlayerController.Respawn()`은 사망·피격·스킬·패링 플래그를 초기화하고 이동 런타임의 복귀 초기화를 호출하며, Animator를 재바인딩하고 체력을 복원합니다.",
+            "verbatim": true
+          },
           {"label": "", "text": "카드 시스템은 대기 스킬과 손패·드로우·버림 목록을 지우고 편성 덱으로 재구성합니다.", "verbatim": true}
         ],
         "visuals": [
@@ -904,8 +907,7 @@
             "h": 1080,
             "caption": {"text": "사망 화면 — 화면이 어두워지고, 위 방향키로 체크포인트에서 부활", "verbatim": true}
           }
-        ],
-        "edited": true
+        ]
       },
       {
         "key": "singleton-fix",
@@ -1666,12 +1668,12 @@
         "chapter": "checkpoint",
         "layout": "visual",
         "tab": "흐름",
-        "title": {"text": "6.2 적 전멸과 보상 완료를 따로 기억하는 복귀", "verbatim": true},
+        "title": {"text": "6.2 적 전멸과 보상 완료를 따로 저장하는 복귀", "verbatim": true},
         "lead": {
           "text": "적 전멸(Reward)과 보상 선택(Cleared)이 서로 다른 단계라서, 적을 모두 쓰러뜨린 뒤 돌아와도 보상 전이면 보상 단계부터 다시 시작합니다.",
           "verbatim": false
         },
-        "sectionPath": ["6. 죽어도 이어지는 방과 체크포인트", "6.2 적 전멸과 보상 완료를 따로 기억하는 복귀"],
+        "sectionPath": ["6. 죽어도 이어지는 방과 체크포인트", "6.2 적 전멸과 보상 완료를 따로 저장하는 복귀"],
         "points": [
           {
             "label": "",
@@ -1686,12 +1688,15 @@
         "chapter": "checkpoint",
         "layout": "visual",
         "tab": "구현",
-        "title": {"text": "6.3 부활할 때 다시 맞추는 체력과 카드", "verbatim": true},
-        "lead": {"text": "따라서 위치만 옮기는 복귀가 아니라 플레이어의 전투 상태도 함께 정리합니다.", "verbatim": true},
-        "sectionPath": ["6. 죽어도 이어지는 방과 체크포인트", "6.3 부활할 때 다시 맞추는 체력과 카드"],
+        "title": {"text": "6.3 부활할 때 전투 상태까지 되돌리는 리스폰", "verbatim": true},
+        "lead": {"text": "체크포인트로 부활할 때는 위치만 옮기지 않고 플레이어의 전투 상태도 함께 정리합니다(§6.1).", "verbatim": true},
+        "sectionPath": ["6. 죽어도 이어지는 방과 체크포인트", "6.3 부활할 때 전투 상태까지 되돌리는 리스폰"],
         "points": [
-          {"label": "", "text": "사망·피격·스킬·패링 플래그를 초기화하고 이동 런타임의 복귀 초기화를 호출합니다.", "verbatim": true},
-          {"label": "", "text": "Animator를 재바인딩하고 체력을 복원합니다.", "verbatim": true},
+          {
+            "label": "",
+            "text": "`PlayerController.Respawn()`은 사망·피격·스킬·패링 플래그를 초기화하고 이동 런타임의 복귀 초기화를 호출하며, Animator를 재바인딩하고 체력을 복원합니다.",
+            "verbatim": true
+          },
           {"label": "", "text": "카드 시스템은 대기 스킬과 손패·드로우·버림 목록을 지우고 편성 덱으로 재구성합니다.", "verbatim": true}
         ],
         "visuals": [
@@ -1796,6 +1801,6 @@
         "visuals": []
       }
     ],
-    "applied": "f2358476f0a93b14"
+    "applied": "757c72281525e409"
   }
 }
