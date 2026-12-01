@@ -36,7 +36,11 @@
   const style = document.createElement('style');
   // 처리한 그림은 이미 화면 픽셀 크기 — 그림 자리가 소수점(예: 왼쪽 62.375px)이어도 다시 섞지 않고 픽셀 그대로(섞으면 같은 1px 선이 어떤 곳은 옅은 2px로 보임)
   // data-pf-lk-wait: 처리 결과를 기다리는 그림(opacity 속성은 배치·전환이 쓰므로 filter로 비움)
-  style.textContent = '@media screen { img[data-pf-lk] { content: var(--pf-lk); image-rendering: pixelated; } img[data-pf-lk-wait] { filter: opacity(0) !important; } }';
+  // 직접 고침(2026-12-01): 그림 자리가 소수점 크기(예: 520.89 화면 px)면 픽셀 그대로 옮길 때 1px 선이 놓인 줄이 경계에 걸려 군데군데 빠짐(점선처럼 보임)
+  //   → data-pf-lk-snap: 처리한 그림을 화면 픽셀 격자에 정확히 맞춤(크기 1:1·정수 위치, transform — 배치에는 영향 없음)
+  //   → data-pf-lk-stale: 칸 크기가 처리한 크기와 1.5 화면 px 넘게 다르면(확대·축소 중 등) 다시 처리할 때까지 부드럽게 그림
+  //   data-pf-lk-raw: 잴 때만 잠깐 transform을 뺌
+  style.textContent = '@media screen { img[data-pf-lk] { content: var(--pf-lk); image-rendering: pixelated; } @supports (content: image-set(url(x.png) 1x)) { img[data-pf-lk] { content: image-set(var(--pf-lk) var(--pf-lk-d, 1x)); } } img[data-pf-lk][data-pf-lk-snap] { transform: var(--pf-lk-t); transform-origin: var(--pf-lk-o); } img[data-pf-lk][data-pf-lk-stale] { image-rendering: auto; transform: none; } img[data-pf-lk-raw] { transform: none !important; } img[data-pf-lk-wait] { filter: opacity(0) !important; } }';
   document.head.appendChild(style);
 
   const reveal = (img) => img.removeAttribute('data-pf-lk-wait');
@@ -59,13 +63,16 @@
     if (s && s.url) URL.revokeObjectURL(s.url);
     state.delete(img);
     img.removeAttribute('data-pf-lk');
-    img.style.removeProperty('--pf-lk');
+    img.style.removeProperty('--pf-lk'); img.style.removeProperty('--pf-lk-d');
+    unsnap(img);
     reveal(img);
   }
 
-  // 그림이 실제로 그려지는 상자(object-fit: contain이면 안쪽 그림 크기)
+  // 그림이 실제로 그려지는 상자(object-fit: contain이면 안쪽 그림 크기, 가운데 기준 ox·oy) — 격자 맞춤 transform을 뺀 크기·자리
   function drawBox(img) {
+    img.setAttribute('data-pf-lk-raw', '');
     const r = img.getBoundingClientRect();
+    img.removeAttribute('data-pf-lk-raw');
     let w = r.width, h = r.height;
     if (!w || !h) return null;
     const fit = getComputedStyle(img).objectFit;
@@ -74,7 +81,36 @@
       if (fit === 'contain' || fit === 'scale-down') { if (br > nr) w = h * nr; else h = w / nr; }
       else if (fit === 'cover' || fit === 'none') return null;   // 잘려 보이는 그림은 건너뜀
     }
-    return { w, h };
+    return { w, h, r, ox: (r.width - w) / 2, oy: (r.height - h) / 2 };
+  }
+
+  function unsnap(img) {
+    img.removeAttribute('data-pf-lk-snap'); img.removeAttribute('data-pf-lk-stale');
+    img.style.removeProperty('--pf-lk-t'); img.style.removeProperty('--pf-lk-o');
+  }
+  // 처리한 그림(w×h 화면 px)을 화면 픽셀 격자에 정확히 맞춤. 칸 크기가 달라졌으면 false(부드럽게 그리고 다시 처리)
+  function snap(img, w, h) {
+    const b = drawBox(img), dpr = window.devicePixelRatio || 1;
+    if (!b) { unsnap(img); return true; }
+    const Wd = b.w * dpr, Hd = b.h * dpr;
+    if (Math.abs(Wd - w) > 1.5 || Math.abs(Hd - h) > 1.5) { img.removeAttribute('data-pf-lk-snap'); img.setAttribute('data-pf-lk-stale', ''); return false; }
+    img.removeAttribute('data-pf-lk-stale');
+    // 다른 transform이 이미 걸린 그림·회전된 그림은 손대지 않음
+    if (!img.hasAttribute('data-pf-lk-snap') && getComputedStyle(img).transform !== 'none') return true;
+    const Z = img.offsetWidth ? b.r.width / img.offsetWidth : 0;   // 그림 안 좌표 1px = 화면 css px(조상 zoom·scale)
+    if (!(Z > 0)) { unsnap(img); return true; }
+    const l = (b.r.left + b.ox) * dpr, t = (b.r.top + b.oy) * dpr;
+    const tx = (Math.round(l) - l) / dpr / Z, ty = (Math.round(t) - t) / dpr / Z;
+    img.style.setProperty('--pf-lk-o', `${b.ox / Z}px ${b.oy / Z}px`);
+    img.style.setProperty('--pf-lk-t', `translate(${tx}px, ${ty}px) scale(${w / Wd}, ${h / Hd})`);
+    img.setAttribute('data-pf-lk-snap', '');
+    return true;
+  }
+  // 칸이 움직이거나(장면 넘김·스크롤) 크기가 바뀌면 다시 맞춤 — 크기가 달라졌으면 다시 처리
+  function resnap(img) {
+    const s = state.get(img);
+    if (!s || !s.w || !img.hasAttribute('data-pf-lk')) return;
+    if (!snap(img, s.w, s.h)) schedule(img);
   }
 
   // 원본에서 "길게 곧은 가는 밝은 선"(굵기 1~MAXK px)만 고름 — 가로 선: 띠(위에서 아래로 k줄)의 모든 픽셀이 띠 바로 위·아래보다
@@ -217,7 +253,7 @@
     if (Math.abs(w / img.naturalWidth - 1) < SAME_SCALE) { clear(img); return; }   // 원래 크기 그대로 그려지면 손대지 않음(줄일 때도 늘릴 때도 처리 — Retina에서는 대개 늘림)
     const key = `${img.currentSrc || img.src}|${w}x${h}`;
     const s = state.get(img);
-    if (s && s.key === key) { revealSoon(img); return; }
+    if (s && s.key === key) { snap(img, w, h); revealSoon(img); return; }
     const t0 = performance.now();
     try {
       const blob = await lineKeep(img, w, h);
@@ -226,9 +262,11 @@
       const pre = new Image(); pre.src = url;
       await pre.decode().catch(() => {});                    // 미리 풀어 두어 바꾸는 순간 빈칸이 보이지 않게
       if (s && s.url) URL.revokeObjectURL(s.url);
-      state.set(img, { key, url });
+      state.set(img, { key, url, w, h });
       img.style.setProperty('--pf-lk', `url("${url}")`);
+      img.style.setProperty('--pf-lk-d', `${w / box.w}x`);   // 처리한 그림은 화면 px × dpr 크기 → 해상도를 알려 줘야 그림 자리가 커지지 않음(원래 크기 332px 이미지가 Retina에서 664px로, 다시 본문 폭까지 늘어나던 문제)
       img.setAttribute('data-pf-lk', '');
+      snap(img, w, h);
       stats.done++; stats.ms += performance.now() - t0;
       // 처리하는 동안 칸 크기가 바뀌었으면 맞는 크기가 나온 뒤에 보임
       const now = drawBox(img);
@@ -259,7 +297,11 @@
       if (e.target.hasAttribute('data-pf-lk-wait')) setTimeout(() => { if (e.target.hasAttribute('data-pf-lk-wait')) { stats.late++; reveal(e.target); } }, REVEAL_MAX);
     } else visible.delete(e.target);
   }), { rootMargin: '100% 0px' });
-  const ro = new ResizeObserver((es) => es.forEach((e) => { if (visible.has(e.target)) schedule(e.target); }));
+  const ro = new ResizeObserver((es) => es.forEach((e) => { if (visible.has(e.target)) { resnap(e.target); schedule(e.target); } }));
+  // 자리만 움직일 때(장면 넘김 transform·스크롤·창 크기)는 ResizeObserver가 안 알려 줌 → 끝난 뒤 보이는 그림을 다시 맞춤
+  let snapT = 0;
+  const resnapSoon = () => { clearTimeout(snapT); snapT = setTimeout(() => document.querySelectorAll('img[data-pf-lk]').forEach((i) => visible.has(i) && resnap(i)), 120); };
+  ['transitionend', 'animationend', 'scroll', 'resize'].forEach((t) => addEventListener(t, resnapSoon, { capture: true, passive: true }));
   const watched = new WeakSet();
 
   function watch(img) {
