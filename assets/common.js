@@ -804,11 +804,15 @@ img.pf-vid-under{opacity:0}
       max = sc.scrollHeight - sc.clientHeight;
       bar.classList.toggle('on', max > 1);
       if (max <= 1) return;
-      const track = sc.clientHeight - pad - 6;                          // 보이는 막대 영역 − 위아래 3px(예전 막대 손잡이 테두리와 같은 자리)
-      h = Math.max(26, Math.round(track * (sc.clientHeight - pad) / (sc.scrollHeight - pad)));
+      // 직접 수정(2026-12-01): 보이는 영역을 정수(clientHeight − pad)가 아니라 실제 화면 위치(소수 포함)로 재고 반올림하지 않음 — 손잡이 위 끝 = 첫 항목 윗변, 아래 끝 = 마지막 항목 아랫변(간격 0 — 예전 3px 여백을 없앰)
+      //   (칸이 띠에 밀려 소수 픽셀 위치에 있을 때 반올림 오차가 위·아래에 반대로 쌓여 한쪽이 1px쯤 어긋나 보였음). 맨 끝에서 1.5px 이내면 끝으로 붙임
+      const bt = bar.getBoundingClientRect().top, vis = Math.max(0, sc.getBoundingClientRect().bottom - bt);
+      const track = vis;                                                // 보이는 막대 영역 전체(위아래 여백 없음)
+      h = Math.max(26, track * vis / (sc.scrollHeight - pad));
       room = Math.max(0, track - h);
+      const ratio = sc.scrollTop <= 1.5 ? 0 : max - sc.scrollTop <= 1.5 ? 1 : Math.min(1, Math.max(0, sc.scrollTop / max));
       thumb.style.height = `${h}px`;
-      thumb.style.transform = `translateY(${3 + Math.round(room * Math.min(1, Math.max(0, sc.scrollTop / max)))}px)`;
+      thumb.style.transform = `translateY(${room * ratio}px)`;
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
     addEventListener('scroll', () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); }, { passive: true });   // 페이지 스크롤 때는 바로(띠에 밀린 높이가 바뀜)

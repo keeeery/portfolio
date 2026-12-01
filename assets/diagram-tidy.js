@@ -1069,7 +1069,7 @@
       const fs = parseFloat(cs?.fontSize) || parseFloat(tv.fontSize) || 16, ff = cs?.fontFamily || tv.fontFamily || 'sans-serif', lh = fs * 1.5;
       const ctx = document.createElement('canvas').getContext('2d');
       ctx.font = `${fs}px ${ff}`;
-      const w = Math.max(...lines.map((t) => ctx.measureText(t).width)) + 30, h = lines.length * lh + 30;
+      let w = Math.max(...lines.map((t) => ctx.measureText(t).width)) + 30, h = lines.length * lh + 30;
       let ax, ay;
       const lab = e.p.id && svg.querySelector(`.edgeLabels [data-id="${CSS.escape(e.p.id)}"]`)?.closest('g.edgeLabel');
       try {
@@ -1086,6 +1086,7 @@
         }
       }
       const memos = boxes.filter((b) => b.memo && (leftSide ? b.r < ax : b.l > ax));                 // 같은 쪽 메모 칸 열에 맞춤
+      if (memos.length) w = Math.max(w, ...memos.map((b) => b.r - b.l));   // 직접 추가(2026-12-01): 같은 쪽 메모 칸이 있으면 그 칸 너비까지 넓혀 같은 열의 메모 상자 너비를 맞춤(오른쪽 끝은 이미 같은 열)
       let l = leftSide ? Math.min(ax - 40, memos.length ? Math.max(...memos.map((b) => b.r)) : Infinity) - w
         : Math.max(ax + 40, memos.length ? Math.min(...memos.map((b) => b.l)) : -Infinity);
       let top = ay - h / 2;
