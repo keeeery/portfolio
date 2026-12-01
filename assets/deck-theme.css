@@ -35,7 +35,7 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
 .pf-scene :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, dt, figure, blockquote, pre, table) { margin: 0; padding: 0; }
 /* 직접 추가(2026-11-24): 코드 글꼴(JetBrains Mono)의 합자 끔 — ==·!=·=>가 한 글자처럼 붙어 보이지 않게(상세 문서와 같음) */
 .pf-scene :is(pre, code) { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
-.pf-scene code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft); color: var(--accent-ink); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.pf-scene code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft); color: var(--accent-ink); padding: 1px 6px; margin-inline: .11em; border-radius: 6px; overflow-wrap: anywhere; }
 .pf-scene a { color: var(--accent-ink); text-underline-offset: 3px; }
 .pf-scene a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .pf-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -289,7 +289,7 @@ html .pf-scene :is(.vmedia, .media).pf-edge { outline: 1px solid var(--line); ou
 html .pf-scene table.md-table img.pf-edge { box-shadow: 0 0 0 1px var(--line); }   /* relative: 겹쳐 그리는 영상(.pf-vid)이 칸의 둥근 모서리 안에서 잘리게 */
 .fit-in { transform-origin: 0 0; }
 .fit-in pre { margin: 0 !important; padding: 14px 18px !important; background: transparent !important; }
-.fit-in pre code, .fit-in pre code.hljs { display: block; padding: 0; background: transparent; color: #E6E8F5; font-family: var(--mono); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; tab-size: 4;   /* 직접 고침(2026-11-25): 글자 크기 고정(배율 없음), 칸 폭을 넘는 줄은 상세 문서처럼 줄바꿈 */   /* 직접 고침(2026-11-24): JetBrains Mono(글자 폭 0.6em, D2Coding 0.5em)는 12px가 예전 D2Coding 14px와 글자 폭이 비슷하고 글자 높이는 더 큼 */ border-radius: 0; overflow: visible; }
+.fit-in pre code, .fit-in pre code.hljs { display: block; padding: 0; margin: 0; background: transparent; color: #E6E8F5; font-family: var(--mono); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; tab-size: 4;   /* 직접 고침(2026-11-25): 글자 크기 고정(배율 없음), 칸 폭을 넘는 줄은 상세 문서처럼 줄바꿈 */   /* 직접 고침(2026-11-24): JetBrains Mono(글자 폭 0.6em, D2Coding 0.5em)는 12px가 예전 D2Coding 14px와 글자 폭이 비슷하고 글자 높이는 더 큼 */ border-radius: 0; overflow: visible; }
 /* 코드 색: Rider 구성표 "Visual Studio Dark"와 비슷하게(메서드는 VS 2019 이후 색) — 이름 종류는 PF.hlMore가 글자 모양으로 나눔(common.js) */
 pre code.hljs { color: #DCDCDC; }
 pre code.hljs :is(.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-type) { color: #569CD6; }

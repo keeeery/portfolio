@@ -45,6 +45,7 @@ a { color: inherit; }
 img { max-width: 100%; }
 code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft); color: var(--accent-ink);
        padding: 1px 6px; border-radius: 5px; word-break: break-all; }
+:not(pre) > code { margin-inline: .11em; }   /* 직접 수정(2026-12-01): 좌우 안쪽 여백은 같게(글꼴 글자 여백이 양쪽 약 1px로 같음 — 재서 확인), 앞뒤 글자와는 .11em씩 띄움 */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }   /* 직접 수정(2026-11-26): Apple 포커스 링(2px #0071E3 · 간격 3px) — 포트폴리오 페이지와 같게. 글자 강조색(--accent-ink)을 따라가지 않음 */
 .sr-only, .pf-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
            clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
