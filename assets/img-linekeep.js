@@ -31,6 +31,7 @@
   const state = new WeakMap();      // img → { key, url }
   const queue = new Set();
   const stats = { done: 0, skipped: 0, errors: 0, late: 0, ms: 0 };
+  const seeThrough = new Set();   // 바탕이 투명해 건너뛴 그림 주소
   let timer = 0, running = false;
 
   const style = document.createElement('style');
@@ -50,7 +51,9 @@
     const src = img.currentSrc || img.src || '';
     if (!src || src.startsWith('data:') || src.startsWith('blob:') || SKIP_EXT.test(src)) return true;
     if (img.closest('[data-pf-linekeep="off"], .pf-ov-thumb, .pf-lightbox, [class*="lightbox"]')) return true;
+    if (getComputedStyle(img).getPropertyValue('--pf-linekeep').trim() === 'off') return true;   // 직접 고침(2026-12-01): theme CSS로 장면·그림마다 끄기(--pf-linekeep: off)
     if (img.naturalWidth && Math.max(img.naturalWidth, img.naturalHeight) < MIN_SIDE) return true;
+    if (seeThrough.has(src)) return true;
     return false;
   }
 
@@ -132,6 +135,8 @@
     const cx = cv.getContext('2d', { willReadFrequently: true });
     cx.drawImage(img, 0, 0);
     const s = cx.getImageData(0, 0, W, H).data;              // 다른 출처 그림이면 여기서 예외 → 건너뜀
+    // 직접 고침(2026-12-01): 바탕이 투명한 그림(도표 등)은 스크린샷이 아니라 건너뜀 — 막대 테두리를 선으로 잡아 막대가 끊겨 보였음
+    for (let i = 3; i < s.length; i += 4) if (s[i] < 250) { seeThrough.add(img.currentSrc || img.src); return Promise.resolve(null); }
     const { hk, vk, rep } = lineMask(s, W, H);
     const out = new ImageData(w, h), o = out.data;
     // ① 바탕: 선 픽셀을 선 바로 바깥(가로 선은 위, 세로 선은 왼쪽) 바탕 색으로 바꾼 그림을 면적 평균으로 줄이거나 늘림
@@ -280,6 +285,14 @@
     .observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => scan(document.body));
   else scan(document.body);
+
+  // 직접 고침(2026-12-01): 창 크기·장면 넘김 효과(transform·애니메이션)로 그려지는 크기가 바뀌면 다시 — ResizeObserver는 transform 배율 변화를 모름.
+  //   넘김 효과 도중에 잰 크기로 만든 결과가 끝난 뒤에도 남아 pixelated로 늘거나 줄어 선이 이상해 보였음(Arcanist 22장). 크기가 같으면 processOne이 바로 돌아감
+  let rt = 0;
+  const recheck = () => { clearTimeout(rt); rt = setTimeout(() => document.querySelectorAll('img[data-pf-lk], img[data-pf-lk-wait]').forEach((i) => visible.has(i) && schedule(i)), 150); };
+  window.addEventListener('resize', recheck);
+  document.addEventListener('transitionend', recheck, true);
+  document.addEventListener('animationend', recheck, true);
 
   // 화면 배율이 바뀌면(다른 모니터로 옮김·브라우저 확대) 다시
   (function dprWatch() {

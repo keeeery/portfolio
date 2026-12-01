@@ -334,7 +334,13 @@
   const DIAG_MAX_PX = 15;
   function natOf(box) {
     const k = box.dataset.kind, media = box.querySelector(':scope > .vmedia');
-    if (k === 'image') { const w = +box.dataset.w || 0, h = +box.dataset.h || 0; return { k, ar: w && h ? w / h : 16 / 9, max: w ? 1.25 : Infinity, nw: w || 1600 }; }
+    if (k === 'image') {
+      const w = +box.dataset.w || 0, h = +box.dataset.h || 0, o = { k, ar: w && h ? w / h : 16 / 9, max: w ? 1.25 : Infinity, nw: w || 1600 };
+      // 직접 고침(2026-12-01): 안쪽 여백이 있는 이미지 칸(도표 판 12px, theme) — 다이어그램처럼 판 = 이미지 + 여백·테두리. 빼먹으면 칸 비율이 어긋나 cover가 이미지 위아래를 자름
+      const cs = media && getComputedStyle(media), n = (v) => parseFloat(cs[v]) || 0;
+      if (cs && (n('paddingLeft') || n('paddingTop'))) Object.assign(o, { px: n('paddingLeft') + n('paddingRight') + n('borderLeftWidth') + n('borderRightWidth'), py: n('paddingTop') + n('paddingBottom') + n('borderTopWidth') + n('borderBottomWidth') });
+      return o;
+    }
     // 직접 고침(2026-11-27): 다이어그램 판 안쪽 여백(px·py) — 판 크기를 그림 비율 그대로 잡으면 여백만큼 칸 비율이 어긋나 한쪽에 빈칸이 생김.
     //   contain이 여백을 뺀 칸에서 그림 비율을 맞추고 판 = 그림 + 여백으로 돌려줌(값은 CSS에서 읽음)
     const pads = () => { const cs = getComputedStyle(media); return { px: (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0), py: (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) }; };

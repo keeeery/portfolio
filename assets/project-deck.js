@@ -430,6 +430,34 @@
         }
         return;
       }
+      // 직접 고침(2026-12-01): 이미지·이미지 2칸 — 비율이 다른 두 이미지(예: 4:3 화면 + 가로로 긴 도표)를 같은 높이 H로, 두 칸 합 = 본문 폭에서 시작해
+      //   장면에 들어갈 때까지 H를 줄임. 그대로 두면 두 칸이 같은 폭이라 가로로 긴 이미지가 작게 그려짐(Arcanist d-reward-draw)
+      const ib = boxes.filter((b) => b.dataset.kind === 'image');
+      if (ib.length === 2 && boxes.length === 2 && body && fill) {
+        const ms = ib.map((b) => b.querySelector(':scope > .vmedia'));
+        if (ms.every((m) => m && m.offsetHeight)) {
+          // 이미지 비율은 원본 크기로, 칸의 안쪽 여백·테두리(도표 판 12px 등)는 따로 더함 — 칸 = 이미지 + 여백
+          const ars = ib.map((b, k) => (+b.dataset.w && +b.dataset.h) ? b.dataset.w / b.dataset.h : ms[k].offsetWidth / ms[k].offsetHeight);
+          const ext = ms.map((m) => { const c = getComputedStyle(m), n = (v) => parseFloat(c[v]) || 0;
+            return { x: n('paddingLeft') + n('paddingRight') + n('borderLeftWidth') + n('borderRightWidth'),
+                     y: n('paddingTop') + n('paddingBottom') + n('borderTopWidth') + n('borderBottomWidth') }; });
+          dk.style.gridTemplateColumns = ''; dk.style.justifyContent = '';
+          const gap = parseFloat(getComputedStyle(dk).columnGap) || 0, W = dk.clientWidth;
+          const cards = dk.querySelector(':scope > .cards');
+          if (cards) Object.assign(cards.style, { width: `${W}px`, justifySelf: 'center' });   // 카드 줄은 본문 폭 그대로 — 위 줄을 따라 좁아지면 카드 글이 꺾여 높아지고 그만큼 이미지가 작아짐
+          const setI = (H) => {                                              // H = 칸 바깥 높이(두 칸 같음)
+            const ws = ars.map((a, k) => Math.round((H - ext[k].y) * a + ext[k].x));
+            dk.style.gridTemplateColumns = ws.map((w) => `${w}px`).join(' '); dk.style.justifyContent = 'center';
+            ib.forEach((b, k) => { b.style.width = `${ws[k]}px`; Object.assign(ms[k].style, { width: `${ws[k]}px`, height: `${H}px` }); });
+          };
+          const H0 = (W - gap - ext[0].x - ext[1].x + ars[0] * ext[0].y + ars[1] * ext[1].y) / (ars[0] + ars[1]);
+          for (let H = Math.floor(H0); H > 120; H -= 2) {
+            setI(H);
+            if (fill.offsetHeight <= body.clientHeight - 6) return;       // 아래 6px 여유 — 카드 아래 모서리가 잘리지 않게
+          }
+        }
+        return;
+      }
       if (!im || !table || !im.offsetHeight || !body || !fill) return;
       const ar = im.offsetWidth / im.offsetHeight;
       const gap = parseFloat(getComputedStyle(dk).columnGap) || 0;
