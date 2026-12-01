@@ -170,10 +170,10 @@
   ],
   "retro": {
     "achieved": [
-      "여러 시스템을 직접 구현하고 하나의 게임으로 연결하면서 Unity의 오브젝트 생명주기와 시스템 간 연결 구조를 이해하게 된 점",
-      "파티클 시스템·조명, Shader Graph 화면 흑백 반전으로 만든 스킬 연출과 시스템 완성도에 대해 플레이어들에게 호평을 받음",
-      "공격 판정과 피해 전달의 공통 경로: HitBox → HitResolver → CombatSystem → CombatEntity",
-      "카드 사용과 효과 실행 시점 분리: CardSkillExecutor, 애니메이션 콜백"
+      "여러 시스템의 직접 구현과 하나의 게임으로 연결 — Unity의 오브젝트 생명주기, 시스템 간 연결 구조 이해",
+      "스킬 연출과 시스템 완성도 — 파티클 시스템·조명, Shader Graph 화면 흑백 반전, 플레이어 호평",
+      "공격 판정과 피해 전달의 공통 경로 — HitBox, HitResolver, CombatSystem, CombatEntity",
+      "카드 사용과 효과 실행 시점 분리 — CardSkillExecutor, 애니메이션 콜백"
     ],
     "regrets": [
       "처음부터 구현 범위를 너무 넓게 잡아 실제 플레이 콘텐츠를 충분히 늘리지 못함",
