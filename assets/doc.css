@@ -305,7 +305,7 @@ code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft
 .md .pf-figure { margin: 20px 0; }
 /* 테두리는 폭을 차지하지 않는 box-shadow로 — 본문 폭(720px)과 같은 그림이 1:1로 그려져 1px 선·디더링이 뭉개지지 않게(직접 고친 부분) */
 .md .pf-figure img { display: block; max-width: 100%; height: auto; border-radius: calc(var(--r) * .5); cursor: zoom-in; }
-.md .pf-figure img:is([src$="reward-grade-weights.png"]) { box-sizing: border-box; padding: 16px; background: var(--diagram-bg); border-radius: calc(var(--r) * .7); box-shadow: none; }   /* 직접 수정(2026-12-01): 도표(바탕 투명 그래프)는 다이어그램(.mmd .mermaid)과 같은 판 — 판 색 바탕, 안쪽 여백 16px. 슬라이드는 theme/deck-keynote.css(12px). 새 도표는 :is()에 파일 이름 추가 */
+.md .pf-figure img:is([src$="reward-grade-weights.png"], [src$="star-rating-time.png"]) { box-sizing: border-box; padding: 16px; background: var(--diagram-bg); border-radius: calc(var(--r) * .7); box-shadow: none; }   /* 직접 수정(2026-12-01): 도표(바탕 투명 그래프)는 다이어그램(.mmd .mermaid)과 같은 판 — 판 색 바탕, 안쪽 여백 16px. 슬라이드는 theme/deck-keynote.css(12px). 새 도표는 :is()에 파일 이름 추가 */
 .md img { cursor: zoom-in; }
 /* 직접 고침(2026-11-25): 이미지·영상(포스터 이미지) 외곽선은 가장자리 색이 바탕과 대비가 낮을 때만(.pf-edge, common.js setupEdges) */
 .md img.pf-edge { box-shadow: 0 0 0 1px var(--line); }

@@ -221,35 +221,6 @@
         "edited": true
       },
       {
-        "key": "why",
-        "chapter": "overview",
-        "layout": "visual",
-        "tab": "개요",
-        "title": {"text": "1.2 기획 의도", "verbatim": true},
-        "lead": null,
-        "sectionPath": ["1. 프로젝트 개요", "1.2 기획 의도"],
-        "points": [
-          {"label": "", "text": "목표한 경험은 시작부터 클리어(또는 시간 초과)와 재도전까지, 플레이어가 반복해서 즐길 수 있는 한 판이었습니다.", "verbatim": true},
-          {
-            "label": "",
-            "text": "원작의 콤보 시스템(N콤보를 채우면 다음 쌍을 확정 제거)과 힌트·한 쌍 제거·재배치 같은 아이템은 넣지 않고, 핵심 연결 규칙과 한 판의 흐름에 집중했습니다.",
-            "verbatim": true
-          }
-        ],
-        "visuals": [{"kind": "mermaid", "n": 1, "fp": "flowchart TB", "sectionPath": ["1. 프로젝트 개요", "1.1 게임 소개"]}]
-      },
-      {
-        "key": "env",
-        "chapter": "overview",
-        "layout": "full",
-        "tab": "개요",
-        "title": {"text": "1.3 개발 환경", "verbatim": true},
-        "lead": null,
-        "sectionPath": ["1. 프로젝트 개요", "1.3 개발 환경"],
-        "points": [],
-        "visuals": [{"kind": "table", "n": 1, "fp": "항목|내용"}]
-      },
-      {
         "key": "arch",
         "chapter": "overview",
         "layout": "visual",
@@ -434,9 +405,16 @@
         "sectionPath": ["5. 게임 진행·결과·최고 기록 저장", "5.1 개요 — 진행·결과·최고 기록"],
         "points": [],
         "visuals": [
-          {"kind": "table", "n": 1, "fp": "경과 시간|평가"},
+          {
+            "kind": "image",
+            "src": "images/star-rating-time.png",
+            "w": 1372,
+            "h": 380,
+            "caption": {"text": "남은 시간에 따른 별 평가 구간 — 게임 타이머 바와 같은 방향", "verbatim": true}
+          },
           {"kind": "code", "n": 1, "fp": "// GameManager.SaveBestRecord() — 기록이 없거나 더 빠를 때만 최고 기록 갱신"}
-        ]
+        ],
+        "edited": true
       },
       {
         "key": "progress-screens",
@@ -787,6 +765,6 @@
         "visuals": [{"kind": "mermaid", "n": 1, "fp": "stateDiagram-v2"}]
       }
     ],
-    "applied": "70df9e036392eac3"
+    "applied": "e1c4c757ac519e6c"
   }
 }

@@ -427,7 +427,7 @@
 /* 다이어그램 판 안쪽 여백 — 슬라이드만 16px → 12px(상세 문서는 doc.css 16px 그대로, 2026-11-27) */
 .pf-scene .vbox[data-kind="mermaid"] .vmedia { padding: 12px; }
 /* 도표(바탕이 투명한 그래프 이미지) — 다이어그램과 같은 판: 판 색 바탕, 안쪽 여백 12px, 둥근 모서리, 외곽선 없음 (2026-12-01). 새 도표는 :is() 안에 파일 이름을 더함 */
-.pf-scene .vbox[data-kind="image"] .vmedia:has(> img:is([src$="reward-grade-weights.png"])) { background: var(--diagram-bg); box-sizing: border-box; padding: 12px; border-radius: calc(var(--radius) * .7); outline: none !important; }
+.pf-scene .vbox[data-kind="image"] .vmedia:has(> img:is([src$="reward-grade-weights.png"], [src$="star-rating-time.png"])) { background: var(--diagram-bg); box-sizing: border-box; padding: 12px; border-radius: calc(var(--radius) * .7); outline: none !important; }
 /* Arcanist 슬라이드(장면 id가 다른 프로젝트와 겹칠 수 있어 [data-pf-project="3-Arcanist"]로 이 프로젝트에만, deck-rules.md) */
 /* 2.1 기본 공격과 패링 판정 — 다이어그램 위, 카드 2장을 그 아래 한 장씩 세로로(다이어그램·카드 같은 폭) (2026-11-28) */
 [data-pf-project="3-Arcanist"] #d-combat-overview { --pf-layout: stack; }
