@@ -1056,38 +1056,25 @@ Unity에서 코루틴은 실행 주체의 생명주기 영향을 받으므로, �
 
 소스: [OverlayController.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/05.%20Overlay/OverlayController.cs), [ScreenFadeManager.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/11.%20Save/ScreenFadeManager.cs).
 
-### 7.3 클리어한 방의 적이 다시 나오던 문제
+### 7.3 그 밖에 해결한 문제
 
-적을 모두 처치한 방의 체크포인트로 다른 씬에서 복귀할 때 적이 다시 생성되는 문제를 보완했습니다.
-적 전멸 여부를 저장하고 복귀 시 적 생성 조건에 반영했습니다.
-`OnTriggerStay2D()`에서 플레이어가 체크포인트 안에 있는 동안 방이 클리어되면, 보상 획득 전까지 갱신 저장합니다.
+#### 클리어한 방의 적이 다시 나오던 문제
 
-```csharp
-// Checkpoint.OnTriggerStay2D() — 보상 획득 전까지 방이 클리어되면 갱신 저장
-if (savedRewardObtained)
-    return;
+- **증상:** 적을 모두 처치한 방의 체크포인트로 다른 씬에서 복귀할 때 적이 다시 생성되었습니다.
+- **원인:** 체크포인트에 처음 접촉한 시점의 상태와 전투가 끝난 뒤 상태가 다를 수 있었습니다.
+- **해결:** 적 전멸 여부를 저장하고 복귀 시 적 생성 조건에 반영했습니다. `Checkpoint.OnTriggerStay2D()`에서 플레이어가 체크포인트 안에 있는 동안 방이 클리어되면, 보상 획득 전까지 갱신 저장합니다.
+- **결과:** 저장된 적 전멸 여부가 복귀할 때 적 생성을 건너뛰는 판단으로 이어집니다(§6.2).
 
-if (!IsCurrentRoomCleared())
-    return;
+소스: [CheckPoint.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/11.%20Save/CheckPoint.cs).
 
-if (!other.TryGetComponent(out PlayerController player))
-    return;
-
-Save(player);
-```
-
-이 변경은 **처음 접촉한 시점의 상태와 전투가 끝난 뒤 상태가 다를 수 있다**는 문제를 저장 정책에 반영합니다.
-
-**이어서 생긴 문제 — 클리어한 방으로 복귀할 때 오벨리스크가 켜지지 않음**
+#### 클리어한 방으로 복귀할 때 오벨리스크가 켜지지 않던 문제
 
 - **증상:** 클리어한 방으로 복귀할 때 오벨리스크가 켜지지 않았습니다.
 - **원인:** 로그로 추적해 보니, `RoomFactory`가 적 컨트롤러 GameObject를 끄면서, 같은 오브젝트에 있는 `RoomController`까지 `Start()` 전에 꺼져 `StartRoom()`이 실행되지 않았습니다.
 - **해결:** 적 컨트롤러 컴포넌트만 끄도록 고쳤습니다.
 - **결과:** 클리어한 방으로 돌아오면 오벨리스크가 켜지고 보상·출구 흐름이 이어지는 것을 확인했습니다.
 
-소스: [CheckPoint.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/11.%20Save/CheckPoint.cs), [RoomFactory.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/09.%20Room/RoomFactory.cs).
-
-### 7.4 그 밖에 해결한 문제
+소스: [RoomFactory.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/09.%20Room/RoomFactory.cs).
 
 #### 죽은 적이 카드 타겟으로 지정되던 문제
 
