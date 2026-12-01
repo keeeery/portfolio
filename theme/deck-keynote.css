@@ -323,6 +323,8 @@
 [data-pf-project="2-Folk-Sack"] :is(#d-what, #d-gen-pipeline, #d-multi-chunk, #d-burial-states) { --pf-cards: plain; }   /* R8 번호 없음 — 1.1 개요·2.1 생성 순서·3.4 동시 낙하·4.1 매몰 상태(구현과 이유, 차례가 아닌 카드) */
 [data-pf-project="2-Folk-Sack"] #d-burial-states { --pf-layout: trio; }   /* 4.1 매몰 상태 — 이미지 | 다이어그램 | 카드 3장 세로(세 칸 배치) */
 [data-pf-project="2-Folk-Sack"] #d-vision-layers { --pf-layout: side; }   /* 6.1 개요 — 왼쪽 이미지 최대 크기·오른쪽 카드 462px 세로(2026-11-27, 사용자 요청: 캡션 빼고 이미지 최대한 크게) */
+[data-pf-project="2-Folk-Sack"] #d-chain-overwrite { --pf-layout: side; }   /* 8.4 연쇄 제한 — 앞 문제 해결 장면(8.1~8.3)처럼 카드를 세로 줄로(글만 있는 장면은 가로 카드 줄이 기본) (2026-12-01) */
+[data-pf-project="2-Folk-Sack"] #d-chain-overwrite .fstep > p { white-space: pre-line; }   /* 원인 카드의 두 문장(\n으로 이음)을 줄로 나눔 */
 [data-pf-project="2-Folk-Sack"] #d-vision-layers .vbox[data-kind=image] .cap { display: none; }   /* 6.1 개요 — 캡션 숨김(이미지 설명 alt는 그대로) */
 [data-pf-project="2-Folk-Sack"] #d-vision-refresh .vbox[data-kind="code"], [data-pf-project="2-Folk-Sack"] #d-vision-refresh .vbox[data-kind="code"] .fit-in { width: 100% !important; }   /* 6.2 — 첫 줄 주석을 줄여(slideText) 한 줄로 만든 뒤 좁아진 코드 칸을 아래 표 폭에 맞춤(2026-11-27) */
 [data-pf-project="2-Folk-Sack"] #d-fog-map { --pf-layout: side-split; --pf-split-vw: .85; }   /* R9 6.3 안개와 지도 — 왼쪽 전체 지도 이미지, 오른쪽 카드 2장 + 비교표(오른쪽 칸을 넓혀 표 칸 이름이 꺾이지 않게)(2026-11-27 두 장면을 하나로 합침) */

@@ -123,11 +123,11 @@
     {
       "title": "클리어한 방으로 복귀할 때 적이 다시 생성되는 문제",
       "problem": "적을 모두 처치한 방의 체크포인트로 다른 씬에서 복귀할 때 적이 다시 생성되었습니다.",
-      "cause": "`saveOnce && isSaved`이면 추가 저장을 막아, 처음 접촉한 시점의 상태와 전투가 끝난 뒤 상태가 다를 수 있었습니다.",
-      "solution": "추가 저장 차단 조건에 `savedRoomCleared`(현재는 `savedRewardObtained`까지)를 확인하고, `OnTriggerStay2D`에서 플레이어가 체크포인트 안에 있는 동안 방이 클리어되면 갱신 저장합니다.",
-      "result": "저장된 `roomCleared`가 복귀 루틴의 `skipEnemySpawn` 판단으로 이어집니다.",
+      "cause": "체크포인트에 처음 접촉한 시점의 상태와 전투가 끝난 뒤 상태가 다를 수 있었습니다.",
+      "solution": "적 전멸 여부를 저장하고 복귀 시 적 생성 조건에 반영하며, `OnTriggerStay2D()`에서 플레이어가 체크포인트 안에 있는 동안 방이 클리어되면 보상 획득 전까지 갱신 저장합니다.",
+      "result": "저장된 적 전멸 여부가 복귀할 때 적 생성을 건너뛰는 판단으로 이어집니다.",
       "lesson": "",
-      "section": "7.3 클리어한 방의 적이 다시 나오던 문제"
+      "section": "클리어한 방의 적이 다시 나오던 문제"
     }
   ],
   "screenshots": [
@@ -330,7 +330,7 @@
             "h": 465,
             "caption": {"text": "패링 성공 순간의 이펙트", "verbatim": true}
           },
-          {"kind": "code", "n": 1, "fp": "// HitResolver.Resolve() — 패링 인정 구간이면 피해 전달 전에 패링으로 처리", "slideText": "// HitResolver.Resolve() — 패링 인정 구간이면 피해 전달 전에 패링으로 처리\nPlayerController playerController =\n    receiver.GetComponent<PlayerController>();\nif (playerController != null && playerController.IsParryWindowOpen)\n{\n    playerController.SuccessParry();\n    return new HitResolution(HitResolutionStatus.Parried);\n}"}
+          {"kind": "code", "n": 1, "fp": "// HitResolver.Resolve() — 패링 인정 구간이면 피해 전달 전에 패링으로 처리"}
         ],
         "edited": true
       },
@@ -629,7 +629,7 @@
         "points": [
           {"label": "구현", "text": "이미 보유한 카드는 후보에서 빼고, 뽑은 카드는 `HashSet`에 담아 같은 화면에 다시 나오지 않게 합니다.", "verbatim": true},
           {"label": "", "text": "보스 방 클리어 보상은 최소 등급을 Rare로 합니다.", "verbatim": true},
-          {"label": "", "text": "등급별 가중치는 Common 42, Rare 25, Epic 19, Legendary 14입니다.", "verbatim": false},
+          {"label": "", "text": "게임에서 사용하는 값은 Common 42, Rare 25, Epic 19, Legendary 14입니다.", "verbatim": false},
           {
             "label": "",
             "text": "이 값은 등급 자체의 고정 확률이 아니라 카드 한 장당 가중치입니다.\n예를 들어 Common 2장과 Rare 1장만 남으면 Rare 확률은 `25 / (42 + 42 + 25) ≈ 0.23`입니다.",
@@ -957,51 +957,6 @@
           {"label": "결과", "text": "고친 뒤에는 보스 씬에서 죽어도 이전 씬의 체크포인트 위치·체력으로 이어지는 것을 확인했습니다.", "verbatim": true}
         ],
         "visuals": [{"kind": "table", "n": 1, "fp": "변경 전|변경 후|의미"}],
-        "edited": true
-      },
-      {
-        "key": "clear-save",
-        "chapter": "lifecycle",
-        "layout": "problem",
-        "tab": "문제 해결",
-        "title": {"text": "7.3 클리어한 방의 적이 다시 나오던 문제", "verbatim": true},
-        "lead": null,
-        "sectionPath": ["7. 트러블슈팅", "7.3 클리어한 방의 적이 다시 나오던 문제"],
-        "points": [
-          {
-            "label": "문제",
-            "text": "적을 모두 처치한 방의 체크포인트로 다른 씬에서 복귀할 때 적이 다시 생성되었습니다.\n이어서, 클리어한 방으로 복귀할 때 오벨리스크가 켜지지 않았습니다.",
-            "verbatim": false
-          },
-          {
-            "label": "해결",
-            "text": "적 전멸 여부를 저장하고 복귀 시 적 생성 조건에 반영했습니다.\n오벨리스크는 `RoomFactory`가 적 컨트롤러 GameObject 대신 컴포넌트만 끄도록 고쳤습니다.",
-            "verbatim": false
-          },
-          {"label": "결과", "text": "클리어한 방으로 돌아오면 오벨리스크가 켜지고 보상·출구 흐름이 이어지는 것을 확인했습니다.", "verbatim": true}
-        ],
-        "visuals": [{"kind": "code", "n": 1, "fp": "// Checkpoint.OnTriggerStay2D() — 보상 획득 전까지 방이 클리어되면 갱신 저장"}],
-        "edited": true
-      },
-      {
-        "key": "dead-target",
-        "chapter": "lifecycle",
-        "layout": "problem",
-        "tab": "문제 해결",
-        "title": {"text": "죽은 적이 카드 타겟으로 지정되던 문제", "verbatim": true},
-        "lead": null,
-        "sectionPath": ["7. 트러블슈팅", "7.4 그 밖에 해결한 문제", "죽은 적이 카드 타겟으로 지정되던 문제"],
-        "points": [
-          {"label": "증상", "text": "카드 효과의 타겟을 고르는 `EnemyManager`가 이미 사망한 적을 후보로 지정했습니다.", "verbatim": true},
-          {"label": "원인", "text": "후보 조건이 객체가 없는지와 활성 여부만 확인해, 사망했어도 오브젝트가 활성이면 후보에 남았습니다.", "verbatim": true},
-          {
-            "label": "해결",
-            "text": "후보 조건에 `IsDead`를 추가하고, 사망 처리에서 `EnemyManager.Unregister()`를 호출해 목록에서 직접 제거했습니다.",
-            "verbatim": true
-          },
-          {"label": "결과", "text": "사망한 적은 타겟 후보에서 빠집니다.", "verbatim": true}
-        ],
-        "visuals": [],
         "edited": true
       }
     ],
@@ -1762,23 +1717,40 @@
         "chapter": "lifecycle",
         "layout": "problem",
         "tab": "문제 해결",
-        "title": {"text": "7.3 클리어한 방의 적이 다시 나오던 문제", "verbatim": true},
+        "title": {"text": "클리어한 방의 적이 다시 나오던 문제", "verbatim": true},
         "lead": null,
-        "sectionPath": ["7. 트러블슈팅", "7.3 클리어한 방의 적이 다시 나오던 문제"],
+        "sectionPath": ["7. 트러블슈팅", "7.3 그 밖에 해결한 문제", "클리어한 방의 적이 다시 나오던 문제"],
         "points": [
-          {
-            "label": "문제",
-            "text": "적을 모두 처치한 방의 체크포인트로 다른 씬에서 복귀할 때 적이 다시 생성되었습니다.\n이어서, 클리어한 방으로 복귀할 때 오벨리스크가 켜지지 않았습니다.",
-            "verbatim": false
-          },
+          {"label": "증상", "text": "적을 모두 처치한 방의 체크포인트로 다른 씬에서 복귀할 때 적이 다시 생성되었습니다.", "verbatim": true},
+          {"label": "원인", "text": "체크포인트에 처음 접촉한 시점의 상태와 전투가 끝난 뒤 상태가 다를 수 있었습니다.", "verbatim": true},
           {
             "label": "해결",
-            "text": "적 전멸 여부를 저장하고 복귀 시 적 생성 조건에 반영했습니다.\n오벨리스크는 `RoomFactory`가 적 컨트롤러 GameObject 대신 컴포넌트만 끄도록 고쳤습니다.",
-            "verbatim": false
+            "text": "적 전멸 여부를 저장하고 복귀 시 적 생성 조건에 반영했습니다. `Checkpoint.OnTriggerStay2D()`에서 플레이어가 체크포인트 안에 있는 동안 방이 클리어되면, 보상 획득 전까지 갱신 저장합니다.",
+            "verbatim": true
           },
+          {"label": "결과", "text": "저장된 적 전멸 여부가 복귀할 때 적 생성을 건너뛰는 판단으로 이어집니다(§6.2).", "verbatim": true}
+        ],
+        "visuals": []
+      },
+      {
+        "key": "obelisk-start",
+        "chapter": "lifecycle",
+        "layout": "problem",
+        "tab": "문제 해결",
+        "title": {"text": "클리어한 방으로 복귀할 때 오벨리스크가 켜지지 않던 문제", "verbatim": true},
+        "lead": null,
+        "sectionPath": ["7. 트러블슈팅", "7.3 그 밖에 해결한 문제", "클리어한 방으로 복귀할 때 오벨리스크가 켜지지 않던 문제"],
+        "points": [
+          {"label": "증상", "text": "클리어한 방으로 복귀할 때 오벨리스크가 켜지지 않았습니다.", "verbatim": true},
+          {
+            "label": "원인",
+            "text": "로그로 추적해 보니, `RoomFactory`가 적 컨트롤러 GameObject를 끄면서, 같은 오브젝트에 있는 `RoomController`까지 `Start()` 전에 꺼져 `StartRoom()`이 실행되지 않았습니다.",
+            "verbatim": true
+          },
+          {"label": "해결", "text": "적 컨트롤러 컴포넌트만 끄도록 고쳤습니다.", "verbatim": true},
           {"label": "결과", "text": "클리어한 방으로 돌아오면 오벨리스크가 켜지고 보상·출구 흐름이 이어지는 것을 확인했습니다.", "verbatim": true}
         ],
-        "visuals": [{"kind": "code", "n": 1, "fp": "// Checkpoint.OnTriggerStay2D() — 보상 획득 전까지 방이 클리어되면 갱신 저장"}]
+        "visuals": []
       },
       {
         "key": "dead-target",
@@ -1787,7 +1759,7 @@
         "tab": "문제 해결",
         "title": {"text": "죽은 적이 카드 타겟으로 지정되던 문제", "verbatim": true},
         "lead": null,
-        "sectionPath": ["7. 트러블슈팅", "7.4 그 밖에 해결한 문제", "죽은 적이 카드 타겟으로 지정되던 문제"],
+        "sectionPath": ["7. 트러블슈팅", "7.3 그 밖에 해결한 문제", "죽은 적이 카드 타겟으로 지정되던 문제"],
         "points": [
           {"label": "증상", "text": "카드 효과의 타겟을 고르는 `EnemyManager`가 이미 사망한 적을 후보로 지정했습니다.", "verbatim": true},
           {"label": "원인", "text": "후보 조건이 객체가 없는지와 활성 여부만 확인해, 사망했어도 오브젝트가 활성이면 후보에 남았습니다.", "verbatim": true},
@@ -1801,6 +1773,6 @@
         "visuals": []
       }
     ],
-    "applied": "757c72281525e409"
+    "applied": "ca8945a7cd491b9c"
   }
 }

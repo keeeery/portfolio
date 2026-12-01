@@ -260,27 +260,6 @@
       ]
     },
     {
-      "key": "dead-target",
-      "after": "clear-save",
-      "chapter": "lifecycle",
-      "layout": "problem",
-      "tab": "문제 해결",
-      "title": {"text": "죽은 적이 카드 타겟으로 지정되던 문제", "verbatim": true},
-      "lead": null,
-      "sectionPath": ["7. 트러블슈팅", "7.4 그 밖에 해결한 문제", "죽은 적이 카드 타겟으로 지정되던 문제"],
-      "points": [
-        {"label": "증상", "text": "카드 효과의 타겟을 고르는 `EnemyManager`가 이미 사망한 적을 후보로 지정했습니다.", "verbatim": true},
-        {"label": "원인", "text": "후보 조건이 객체가 없는지와 활성 여부만 확인해, 사망했어도 오브젝트가 활성이면 후보에 남았습니다.", "verbatim": true},
-        {
-          "label": "해결",
-          "text": "후보 조건에 `IsDead`를 추가하고, 사망 처리에서 `EnemyManager.Unregister()`를 호출해 목록에서 직접 제거했습니다.",
-          "verbatim": true
-        },
-        {"label": "결과", "text": "사망한 적은 타겟 후보에서 빠집니다.", "verbatim": true}
-      ],
-      "visuals": []
-    },
-    {
       "key": "what",
       "chapter": "overview",
       "layout": "visual",
@@ -525,34 +504,6 @@
         "key": "checkpoint-owner",
         "sectionPath": ["7. 트러블슈팅", "7.2 씬을 넘어 복귀하면 첫 방부터 다시 시작되던 문제"],
         "sig": ["7.2 씬을 넘어 복귀하면 첫 방부터 다시 시작되던 문제|table|1|변경 전|변경 후|의미"]
-      }
-    },
-    {
-      "key": "clear-save",
-      "chapter": "lifecycle",
-      "layout": "problem",
-      "tab": "문제 해결",
-      "title": {"text": "7.3 클리어한 방의 적이 다시 나오던 문제", "verbatim": true},
-      "lead": null,
-      "sectionPath": ["7. 트러블슈팅", "7.3 클리어한 방의 적이 다시 나오던 문제"],
-      "points": [
-        {
-          "label": "문제",
-          "text": "적을 모두 처치한 방의 체크포인트로 다른 씬에서 복귀할 때 적이 다시 생성되었습니다.\n이어서, 클리어한 방으로 복귀할 때 오벨리스크가 켜지지 않았습니다.",
-          "verbatim": false
-        },
-        {
-          "label": "해결",
-          "text": "적 전멸 여부를 저장하고 복귀 시 적 생성 조건에 반영했습니다.\n오벨리스크는 `RoomFactory`가 적 컨트롤러 GameObject 대신 컴포넌트만 끄도록 고쳤습니다.",
-          "verbatim": false
-        },
-        {"label": "결과", "text": "클리어한 방으로 돌아오면 오벨리스크가 켜지고 보상·출구 흐름이 이어지는 것을 확인했습니다.", "verbatim": true}
-      ],
-      "visuals": [{"kind": "code", "n": 1, "fp": "// Checkpoint.OnTriggerStay2D() — 보상 획득 전까지 방이 클리어되면 갱신 저장"}],
-      "from": {
-        "key": "clear-save",
-        "sectionPath": ["7. 트러블슈팅", "7.3 클리어한 방의 적이 다시 나오던 문제"],
-        "sig": ["7.3 클리어한 방의 적이 다시 나오던 문제|code|1|// Checkpoint.OnTriggerStay2D() — 보상 획득 전까지 방이 클리어되면 갱신 저장"]
       }
     },
     {
@@ -848,6 +799,22 @@
         "sig": ["3.3 조건을 확인하고 모션에 맞춰 발동하는 카드|image|images/card-combat-zoom.png|1"]
       },
       "group": "merge-card-structure"
+    },
+    {
+      "key": "clear-save",
+      "from": {"key": "clear-save", "sectionPath": ["7. 트러블슈팅", "7.3 그 밖에 해결한 문제", "클리어한 방의 적이 다시 나오던 문제"], "sig": []}
+    },
+    {
+      "key": "obelisk-start",
+      "from": {
+        "key": "obelisk-start",
+        "sectionPath": ["7. 트러블슈팅", "7.3 그 밖에 해결한 문제", "클리어한 방으로 복귀할 때 오벨리스크가 켜지지 않던 문제"],
+        "sig": []
+      }
+    },
+    {
+      "key": "dead-target",
+      "from": {"key": "dead-target", "sectionPath": ["7. 트러블슈팅", "7.3 그 밖에 해결한 문제", "죽은 적이 카드 타겟으로 지정되던 문제"], "sig": []}
     }
   ],
   "deckText": [
