@@ -289,8 +289,7 @@
 #d-crosshair { --pf-layout: quad; }   /* ODDITY 7.2 조준점 — 이미지·표 위, 카드 2장 아래 2×2 */
 #d-camera-shake { --pf-layout: quad; }   /* ODDITY 8.4 카메라 흔들림 — 영상·코드 위, 카드 3장 아래 */
 #d-boss-finish { --pf-layout: quad; }   /* ODDITY 8.5 마무리 일격 — 영상·다이어그램 위(카드와 같은 폭, 같은 높이), 번호 없는 카드 하나 아래 */
-#d-boss-finish .ncard { padding-inline: 18px; }
-#d-boss-occlusion { --pf-layout: row3; }   /* ODDITY 8.6 서로 가리는 보스와 플레이어 — 이미지·이미지·다이어그램 위 줄 세 칸, 카드 2장 아래 줄 (2026-11-26) */
+#d-boss-finish .ncard { padding-inline: 18px; }#d-boss-occlusion { --pf-layout: row3; }   /* ODDITY 8.6 서로 가리는 보스와 플레이어 — 이미지·이미지·다이어그램 위 줄 세 칸, 카드 2장 아래 줄 (2026-11-26) */
 #d-crosshair table.md-table :is(td, th) { white-space: nowrap; }   /* 표 칸은 자동으로 꺾지 않고, 슬라이드 전용 줄바꿈(slideBreakParen·slideBreakAfter)만 */
 #d-boss-intent { --pf-layout: side; }   /* ODDITY 4.1 보스 패턴 구조 — 표 왼쪽, 카드 오른쪽 세로로 */
 #d-boss-intent .dk-side.tfit { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }   /* 칸 글이 길어 내용 폭 대신 비율로, 칸 안에서 줄바꿈 */
@@ -362,7 +361,7 @@
 [data-pf-project="3-Arcanist"] #d-card-structure .dk-split { position: relative; padding-bottom: 87px; }   /* 아래 카드3 자리 */
 [data-pf-project="3-Arcanist"] #d-card-structure .dk-split > .rcol > .cards > .ncard:nth-child(3) { position: absolute; left: 0; right: 0; bottom: 0; }
 [data-pf-project="3-Arcanist"] #d-projectile-effect .dk-stack > .cards.row { grid-template-columns: minmax(0, 1fr); }   /* 3.4 카드 두 장 위아래로 — 문장마다 한 줄(가로 전체 폭) */
-[data-pf-project="3-Arcanist"] #d-reward-draw { --pf-layout: side; --pf-cards: plain; }   /* 4.2 보상 추첨 — 코드를 빼고 왼쪽 이미지를 편성 규칙 장면(d-deck-rules)과 같은 크기로, 오른쪽 번호 없는 카드(R8) 세로(2026-11-29) */
+[data-pf-project="3-Arcanist"] #d-reward-draw { --pf-layout: quad; --pf-cards: plain; --pf-vis-scale: .75; }   /* 4.2 보상 추첨 — R10 보상 화면·가중치 막대 위 두 칸, 번호 없는 카드(R8) 3장 아래 (2026-12-01, 전: side 왼쪽 이미지·오른쪽 카드 2026-11-29) */
 [data-pf-project="3-Arcanist"] #d-reward-draw .ncard code { white-space: nowrap; }   /* 확률 식이 중간에서 꺾이지 않게 */
 
 /* ── 사천성 장면별(2026-11-26) ── */

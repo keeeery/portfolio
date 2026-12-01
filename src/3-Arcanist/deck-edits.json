@@ -377,7 +377,6 @@
       "points": [
         {"label": "구현", "text": "이미 보유한 카드는 후보에서 빼고, 뽑은 카드는 `HashSet`에 담아 같은 화면에 다시 나오지 않게 합니다.", "verbatim": true},
         {"label": "", "text": "보스 방 클리어 보상은 최소 등급을 Rare로 합니다.", "verbatim": true},
-        {"label": "", "text": "게임에서 사용하는 값은 Common 42, Rare 25, Epic 19, Legendary 14입니다.", "verbatim": false},
         {
           "label": "",
           "text": "이 값은 등급 자체의 고정 확률이 아니라 카드 한 장당 가중치입니다.\n예를 들어 Common 2장과 Rare 1장만 남으면 Rare 확률은 `25 / (42 + 42 + 25) ≈ 0.23`입니다.",
@@ -391,6 +390,13 @@
           "w": 1032,
           "h": 774,
           "caption": {"text": "방 클리어 후 가중치에 의해 무작위로 추첨된 3장 중 하나를 고르는 보상 선택 화면", "verbatim": true}
+        },
+        {
+          "kind": "image",
+          "src": "images/reward-grade-weights.png",
+          "w": 1440,
+          "h": 680,
+          "caption": {"text": "카드 한 장당 등급 가중치 — 코드 기본값과 게임에서 사용하는 값", "verbatim": true}
         }
       ],
       "from": {
@@ -457,36 +463,68 @@
       "chapter": "lifecycle",
       "layout": "problem",
       "tab": "문제 해결",
-      "title": {"text": "7.1 보스 씬에서 전투가 작동하지 않던 문제", "verbatim": true},
-      "lead": {"text": "싱글톤으로 구현한 전투 시스템이 씬 전환 후 작동하지 않는 문제를 겪었습니다.", "verbatim": true},
-      "sectionPath": ["7. 트러블슈팅", "7.1 보스 씬에서 전투가 작동하지 않던 문제"],
+      "title": {
+        "text": "7.1 보스 씬에서 전투가 작동하지 않던 문제",
+        "verbatim": true
+      },
+      "lead": {
+        "text": "보스 씬으로 넘어가면 플레이어와 보스 사이의 전투가 작동하지 않았습니다.",
+        "verbatim": true
+      },
+      "sectionPath": [
+        "7. 트러블슈팅",
+        "7.1 보스 씬에서 전투가 작동하지 않던 문제"
+      ],
       "points": [
-        {"label": "증상", "text": "보스 씬으로 넘어가면 플레이어와 보스 사이의 전투가 작동하지 않았습니다.", "verbatim": true},
         {
           "label": "원인",
           "text": "보스 씬의 `CombatSystem`은 중복 인스턴스로 파괴되고, 이전 씬의 `CombatSystem`만 남아 있었습니다.",
           "verbatim": true
         },
-        {"label": "해결", "text": "일반 인스턴스 파괴와 애플리케이션 종료 상태를 분리했습니다.", "verbatim": false},
-        {"label": "결과", "text": "그 뒤로 보스 씬에서 플레이어와 보스의 전투가 정상 동작합니다.", "verbatim": true}
+        {
+          "label": "해결",
+          "text": "일반 인스턴스 파괴와 애플리케이션 종료 상태를 분리했습니다.",
+          "verbatim": false
+        },
+        {
+          "label": "결과",
+          "text": "그 뒤로 보스 씬에서 플레이어와 보스의 전투가 정상 동작합니다.",
+          "verbatim": true
+        },
+        {
+          "label": "배운 점",
+          "text": "싱글톤은 `DontDestroyOnLoad`만으로 끝나지 않고, 씬 전환 때 중복 인스턴스가 어떻게 처리되는지와 일반 파괴·애플리케이션 종료 상태까지 확인해야 합니다.",
+          "verbatim": true
+        }
       ],
       "visuals": [],
-      "from": {"key": "singleton-fix", "sectionPath": ["7. 트러블슈팅", "7.1 보스 씬에서 전투가 작동하지 않던 문제"], "sig": []}
+      "from": {
+        "key": "singleton-fix",
+        "sectionPath": [
+          "7. 트러블슈팅",
+          "7.1 보스 씬에서 전투가 작동하지 않던 문제"
+        ],
+        "sig": []
+      }
     },
     {
       "key": "checkpoint-owner",
       "chapter": "lifecycle",
       "layout": "problem",
       "tab": "문제 해결",
-      "title": {"text": "7.2 씬을 넘어 복귀하면 첫 방부터 다시 시작되던 문제", "verbatim": true},
-      "lead": null,
-      "sectionPath": ["7. 트러블슈팅", "7.2 씬을 넘어 복귀하면 첫 방부터 다시 시작되던 문제"],
+      "title": {
+        "text": "7.2 씬을 넘어 복귀하면 첫 방부터 다시 시작되던 문제",
+        "verbatim": true
+      },
+      "lead": {
+        "text": "같은 씬 안의 복귀는 동작했지만, 보스 씬에서 죽어 이전 씬의 체크포인트로 돌아가면 그 씬이 첫 방부터 다시 시작되어 체크포인트 위치·체력이 이어지지 않았습니다.",
+        "verbatim": true
+      },
+      "sectionPath": [
+        "7. 트러블슈팅",
+        "7.2 씬을 넘어 복귀하면 첫 방부터 다시 시작되던 문제"
+      ],
       "points": [
-        {
-          "label": "증상",
-          "text": "보스 씬에서 죽어 이전 씬의 체크포인트로 돌아가면 그 씬이 첫 방부터 다시 시작되어 체크포인트 위치·체력이 이어지지 않았습니다.",
-          "verbatim": false
-        },
         {
           "label": "원인",
           "text": "1차 시연 시점에는 씬에 속한 `OverlayController`가 복귀 코루틴을 실행했고, 방을 ID로 불러오는 경로도 없었습니다.",
@@ -497,13 +535,33 @@
           "text": "복귀를 씬이 바뀌어도 유지되는 `CheckPointManager`로 옮기고, 방을 ID로 불러온 뒤 플레이어·카메라를 다시 찾게 했습니다.",
           "verbatim": false
         },
-        {"label": "결과", "text": "고친 뒤에는 보스 씬에서 죽어도 이전 씬의 체크포인트 위치·체력으로 이어지는 것을 확인했습니다.", "verbatim": true}
+        {
+          "label": "결과",
+          "text": "고친 뒤에는 보스 씬에서 죽어도 이전 씬의 체크포인트 위치·체력으로 이어지는 것을 확인했습니다.",
+          "verbatim": true
+        },
+        {
+          "label": "배운 점",
+          "text": "씬이 바뀌어도 끝나야 하는 코루틴은 씬에 속한 UI가 아니라 유지되는 객체가 맡아야 합니다.",
+          "verbatim": true
+        }
       ],
-      "visuals": [{"kind": "table", "n": 1, "fp": "변경 전|변경 후|의미"}],
+      "visuals": [
+        {
+          "kind": "table",
+          "n": 1,
+          "fp": "변경 전|변경 후|의미"
+        }
+      ],
       "from": {
         "key": "checkpoint-owner",
-        "sectionPath": ["7. 트러블슈팅", "7.2 씬을 넘어 복귀하면 첫 방부터 다시 시작되던 문제"],
-        "sig": ["7.2 씬을 넘어 복귀하면 첫 방부터 다시 시작되던 문제|table|1|변경 전|변경 후|의미"]
+        "sectionPath": [
+          "7. 트러블슈팅",
+          "7.2 씬을 넘어 복귀하면 첫 방부터 다시 시작되던 문제"
+        ],
+        "sig": [
+          "7.2 씬을 넘어 복귀하면 첫 방부터 다시 시작되던 문제|table|1|변경 전|변경 후|의미"
+        ]
       }
     },
     {
@@ -824,13 +882,6 @@
       "n": 2,
       "value": "// HitResolver.Resolve() — 패링 인정 구간이면 피해 전달 전에 패링으로 처리\nPlayerController playerController =\n    receiver.GetComponent<PlayerController>();\nif (playerController != null && playerController.IsParryWindowOpen)\n{\n    playerController.SuccessParry();\n    return new HitResolution(HitResolutionStatus.Parried);\n}",
       "from": "// HitResolver.Resolve() — 패링 인정 구간이면 피해 전달 전에 패링으로 처리\nPlayerController playerController = receiver.GetComponent<PlayerController>();\nif (playerController != null && playerController.IsParryWindowOpen)\n{\n    playerController.SuccessParry();\n    return new HitResolution(HitResolutionStatus.Parried);\n}"
-    },
-    {
-      "slide": "reward-draw",
-      "field": "point",
-      "n": 3,
-      "value": "등급별 가중치는 Common 42, Rare 25, Epic 19, Legendary 14입니다.",
-      "from": "게임에서 사용하는 값은 Common 42, Rare 25, Epic 19, Legendary 14입니다."
     }
   ]
 }

@@ -641,6 +641,8 @@ return pool.Get();
 </tbody>
 </table>
 
+![카드 한 장당 등급 가중치 — 코드 기본값과 게임에서 사용하는 값](images/reward-grade-weights.png)
+
 값을 조정한 이유는 §4.4에서 설명합니다.
 
 ```csharp
@@ -1004,6 +1006,7 @@ ID 기반 복원은 실행 중 GameObject 참조를 파일에 직접 저장하�
 - **해결:** 일반 인스턴스 파괴와 애플리케이션 종료 상태를 분리했습니다(아래).
 - **함께 고친 것:** 같은 커밋에서 보스 씬에 따로 두었던 `CombatSystem` 오브젝트를 없애고, HurtBox 등록이 늦어도 다시 시도하도록(`RegisterWhenReadyRoutine()`) 하며, `GetHurtBoxOrNull()`이 부모·자식에서도 HurtBox를 찾도록 보강했습니다.
 - **결과:** 그 뒤로 보스 씬에서 플레이어와 보스의 전투가 정상 동작합니다.
+- **배운 점:** 싱글톤은 `DontDestroyOnLoad`만으로 끝나지 않고, 씬 전환 때 중복 인스턴스가 어떻게 처리되는지와 일반 파괴·애플리케이션 종료 상태까지 확인해야 합니다.
 
 코드에서 확인한 구조 문제는 다음과 같습니다. 당시 `SingletonBase<T>`는 현재 인스턴스의 `OnDestroy()`에서 `applicationIsQuitting = true`를 설정했습니다.
 `Instance`는 이 값이 true이면 객체 검색·생성에 앞서 null을 반환하므로, 인스턴스가 한 번 파괴되면 애플리케이션이 실행 중이어도 이후 접근이 차단되는 구조였습니다.
@@ -1039,6 +1042,7 @@ protected virtual void OnDestroy()
 - **원인:** 1차 시연 시점에는 씬에 속한 `OverlayController`가 복귀 코루틴을 실행했고, 방을 ID로 불러오는 경로도 없었습니다.
 - **해결:** 복귀를 씬이 바뀌어도 유지되는 `CheckPointManager`로 옮기고, 방을 ID로 불러온 뒤 플레이어·카메라를 다시 찾게 했습니다(아래 표).
 - **결과:** 고친 뒤에는 보스 씬에서 죽어도 이전 씬의 체크포인트 위치·체력으로 이어지는 것을 확인했습니다.
+- **배운 점:** 씬이 바뀌어도 끝나야 하는 코루틴은 씬에 속한 UI가 아니라 유지되는 객체가 맡아야 합니다.
 
 체크포인트 복귀에서도 씬 전환을 넘어 실행할 작업과 새 씬에서 사용할 참조를 구분해야 했습니다. 복귀 흐름은 **작업의 소유자와 참조 갱신 방식**을 다음과 같이 분리했습니다.
 
@@ -1064,6 +1068,7 @@ Unity에서 코루틴은 실행 주체의 생명주기 영향을 받으므로, �
 - **원인:** 체크포인트에 처음 접촉한 시점의 상태와 전투가 끝난 뒤 상태가 다를 수 있었습니다.
 - **해결:** 적 전멸 여부를 저장하고 복귀 시 적 생성 조건에 반영했습니다. `Checkpoint.OnTriggerStay2D()`에서 플레이어가 체크포인트 안에 있는 동안 방이 클리어되면, 보상 획득 전까지 갱신 저장합니다.
 - **결과:** 저장된 적 전멸 여부가 복귀할 때 적 생성을 건너뛰는 판단으로 이어집니다(§6.2).
+- **배운 점:** 저장 시점 뒤에 바뀐 상태는 다시 저장해야 복귀했을 때 맞게 이어집니다.
 
 소스: [CheckPoint.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/11.%20Save/CheckPoint.cs).
 
@@ -1073,6 +1078,7 @@ Unity에서 코루틴은 실행 주체의 생명주기 영향을 받으므로, �
 - **원인:** 로그로 추적해 보니, `RoomFactory`가 적 컨트롤러 GameObject를 끄면서, 같은 오브젝트에 있는 `RoomController`까지 `Start()` 전에 꺼져 `StartRoom()`이 실행되지 않았습니다.
 - **해결:** 적 컨트롤러 컴포넌트만 끄도록 고쳤습니다.
 - **결과:** 클리어한 방으로 돌아오면 오벨리스크가 켜지고 보상·출구 흐름이 이어지는 것을 확인했습니다.
+- **배운 점:** GameObject를 끄면 같은 오브젝트의 다른 컴포넌트도 `Start()` 전에 꺼지므로, 끌 대상은 컴포넌트로 좁혀야 합니다.
 
 소스: [RoomFactory.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/09.%20Room/RoomFactory.cs).
 
@@ -1082,6 +1088,7 @@ Unity에서 코루틴은 실행 주체의 생명주기 영향을 받으므로, �
 - **원인:** 후보 조건이 객체가 없는지와 활성 여부만 확인해, 사망했어도 오브젝트가 활성이면 후보에 남았습니다. 사망 처리에도 목록 등록 해제가 없었습니다.
 - **해결:** 후보 조건에 `IsDead`를 추가하고, 사망 처리에서 `EnemyManager.Unregister()`를 호출해 목록에서 직접 제거했습니다. 이 검사는 현재 §3.5의 `IsTargetable`·`IsDead` 확인으로 이어집니다.
 - **결과:** 사망한 적은 타겟 후보에서 빠집니다. 당시 증상의 재현 기록이 남아 있지 않아, 이 사례는 커밋의 코드 변경을 기준으로 정리했습니다.
+- **배운 점:** 오브젝트가 활성이라고 살아 있는 것은 아니므로, 후보 조건에 생존 여부를 넣고 사망 때 목록에서 해제해야 합니다.
 
 소스: [EnemyManager.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/EnemyManager.cs), [EnemyController.cs](https://github.com/keeeery/Arcanist/blob/main/Assets/02.%20Scripts/02.%20Enemy/EnemyController.cs).
 
