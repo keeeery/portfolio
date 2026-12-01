@@ -1150,6 +1150,26 @@
         if (svg.style.maxWidth && !svg.style.maxWidth.endsWith('%')) svg.style.maxWidth = `${r - l}px`;
       }
     }
+    // 직접 추가(2026-12-01): 칸 위 메모(note for)를 붙인 클래스 그림은 칸·선을 내려 자리를 만들 뿐 그림 영역을 다시 맞추지 않아 위만 넓고 왼쪽 메모 상자는 가장자리(0)에 붙음
+    //   → 놓인 내용(칸·선·글자·메모)을 재서 사방 8px로 그림 영역을 다시 맞춤(%% 격자 그림의 여백과 같음). 숨긴 상자에서 재지 못하면(폭 0) 그대로 둠
+    if (noteBoxes.length) {
+      const vbN = svg.viewBox?.baseVal, rN = svg.getBoundingClientRect();
+      if (vbN && vbN.width && rN.width) {
+        const kN = vbN.width / rN.width;
+        let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+        svg.querySelectorAll('rect, path, text, polygon, circle, ellipse, foreignObject').forEach((e) => {
+          if (e.closest('defs, marker')) return;
+          const q = e.getBoundingClientRect();
+          if (!q.width && !q.height) return;
+          l = Math.min(l, q.left); r = Math.max(r, q.right); t = Math.min(t, q.top); b = Math.max(b, q.bottom);
+        });
+        if (isFinite(l)) {
+          const nx = vbN.x + (l - rN.left) * kN - 8, ny = vbN.y + (t - rN.top) * kN - 8, nw = (r - l) * kN + 16, nh = (b - t) * kN + 16;
+          svg.setAttribute('viewBox', `${nx} ${ny} ${nw} ${nh}`);
+          if (svg.style.maxWidth && !svg.style.maxWidth.endsWith('%')) svg.style.maxWidth = `${nw}px`;
+        }
+      }
+    }
     // %% 좌우 맞춤: 칸 — 그림 영역의 좌우 여백을 칸 묶음 가운데 기준으로 같게(한쪽으로 튀어나온 선 글자만큼 반대쪽도 비움)
     if (/^\s*%%\s*(?:좌우\s*맞춤|center-x)\s*:\s*(?:칸|nodes)\s*$/im.test(src)) {
       const vb2 = svg.viewBox?.baseVal;

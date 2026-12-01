@@ -270,6 +270,7 @@ table.kv td.role { color: var(--accent-ink); font-weight: 800; }
 .vis[data-arr="row"] { flex-direction: row; align-items: flex-start; }
 .vbox { margin: 0; display: flex; flex-direction: column; gap: 6px; flex: none; max-width: 100%; min-width: 0; }
 .vmedia { border-radius: calc(var(--radius) * .6); overflow: hidden; background: var(--card); border: 1px solid transparent; display: flex; align-items: center; justify-content: center; }
+.vbox[data-kind="mermaid"] .vmedia svg { line-height: normal; overflow: visible; }   /* overflow: visible — 칸·메모 상자 테두리가 그림 가장자리(viewBox 0)에 걸쳐 왼쪽 1px쯤 잘림(사천성 d-arch 2026-12-01). 판 안쪽 여백이 있어 밖으로 나가도 판 안 */   /* 직접 수정(2026-12-01): Mermaid는 숨긴 자리(body, line-height: normal)에서 칸 글자 높이를 재는데 장면은 line-height 1.6이라 두 줄 이상 칸 글자가 칸 밖으로 잘림(사천성 d-flow-choice) — 잰 때와 같게 normal로. /portfolio-update 뒤 다시 확인 */
 .vbox[data-kind="mermaid"] .vmedia { background: var(--diagram-bg); box-sizing: border-box; padding: 16px; }   /* 직접 고친 기능: 상세 문서(.mmd .mermaid)와 같은 안쪽 여백 16px */      /* 다이어그램 판 = 카드 색(그림 색은 PF.mermaidConfig가 이 판 기준으로 뽑음) */
 .vbox[data-kind="image"] .vmedia img { width: 100%; height: 100%; object-fit: cover; display: block; }   /* 직접 고침: contain → cover. 칸은 이미 이미지 비율(deck-common.js fitVisuals)이라 px 반올림만큼(1px 안쪽)만 잘리고, 윤곽선과 이미지 사이 틈이 사라짐. 영상(.pf-vid)도 이 값을 따름 */
 .vbox[data-kind="mermaid"] .vmedia svg { width: 100% !important; height: 100% !important; max-width: none !important; display: block; }
