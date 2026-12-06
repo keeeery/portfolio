@@ -75,6 +75,8 @@ UI·연출처럼 눈에 띄는 부분부터 입력 타이밍·시인성처럼 �
   <!-- 주력 프로젝트와 따로, "기타 프로젝트" 절에 카드 하나로 짧게 소개할 폴더(쉼표로 여러 개). 기능 소개 쪽 없이 소개만 나오고, 발표 덱·상세 문서는 그대로 열립니다. 비워 두면 그 절이 없습니다 -->
 - 발표 덱 빼기: 101-Nutrifit
   <!-- 기타 프로젝트 카드에서 "발표 덱" 링크를 뺄 폴더(쉼표로 여러 개). 상세 기술문서 링크는 남습니다. 페이지가 직접 읽으므로 새로고침만 하면 됩니다 -->
+- 기타 프로젝트 순서: 내 방 부수기, Nutrifit, 3D Maze Escape Game, NAKO: 나만의 코치
+  <!-- 기타 프로젝트 카드의 보이는 순서(카드 제목 또는 폴더 이름, 쉼표로). 적지 않은 카드는 뒤에 원래 순서대로. 페이지가 직접 읽으므로 새로고침만 하면 됩니다 -->
 
 ## 기타 프로젝트 (링크만)
 
@@ -100,3 +102,13 @@ UI·연출처럼 눈에 띄는 부분부터 입력 타이밍·시인성처럼 �
 - 링크: https://github.com/juwonleee/3-1-MobileProgramming-Termproject
 - 시연 영상: https://youtube.com/shorts/QjFfrwAhbwE
 - 이미지: images/others/nako.png
+
+### 내 방 부수기
+- 장르: VR 스트레스 해소 게임
+- 소개: 망치로 벽과 가구를 부수고, 스프레이·도장·화염방사기로 마음껏 어지르는 VR 스트레스 해소 게임
+- 정보: 2026.11 · 1인
+- 기술: Meta Quest 3S, OpenXR, XR Interaction Toolkit
+- 맡은 역할: 부서지는 방(150칸·가구 9개), 손 속도로 판정하는 망치 휘두르기, 스프레이·도장·화염방사기 자국과 물총 세척, 결과 화면
+- 링크: https://github.com/KooHoo-Dev/3rd-xr-project-keeeery
+- 시연 영상: https://youtu.be/i_lOCzWWD9o
+- 이미지: images/others/break-my-room.jpg
