@@ -480,8 +480,53 @@
     .lc-shot { margin: -1.75rem -1.75rem 1.5rem; border-bottom: 1px solid var(--line); }   /* 기타 프로젝트 카드 위의 대표 이미지(4:3): 카드 안쪽 여백(p-7)을 넘어 위쪽을 끝까지 채움, 모서리는 카드가 자름 */
     /* 기타 프로젝트 카드, Apple 스토어 카드 방식(직접 수정 2026-11-27, 화면에서만 — 인쇄 배치는 그대로): 테두리 없이 바탕색 차이만 · 모서리 28px · 카드 사이 12px · 제목 600 ·
        기술 태그는 칩 대신 옅은 글자 한 줄 · 링크는 모두 같은 글자 링크 · 밝은 화면은 Apple 카드 그림자(rgba(0,0,0,.08) 2px 4px 12px) */
+    /* 기타 프로젝트 카드 줄: 한 화면 3장(760px 미만 1장 + 다음 카드 조금 · 760~1023px 2장), 넘치면 옆으로 넘김(직접 수정 2026-12-07).
+       그림자·떠오름이 잘리지 않게 줄 위아래·좌우에 여백을 두고 그만큼 바깥 여백을 당김(카드 왼쪽 끝은 제목과 같은 줄) */
+    .oc { position: relative; }
+    .oc-track { display: flex; gap: 20px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+                padding: 16px 20px 24px; margin: -16px -20px -24px; scroll-padding-inline: 20px; }
+    .oc-track::-webkit-scrollbar { display: none; }
+    .oc-item { flex: 0 0 86%; min-width: 0; scroll-snap-align: start; }
+    @media (min-width: 760px) { .oc-item { flex-basis: calc((100% - 20px) / 2); } }
+    /* 보이는 장 수 밖의 카드는 숨기지 않고 반투명으로(.dim — 카드가 줄 안쪽 폭 안에 다 들어오지 않으면), 넓은 화면은 줄을 화면 양 끝까지 늘려 옆 카드가 바깥 여백에 비침.
+       카드 왼쪽 끝은 그대로 제목과 같은 줄(늘린 만큼 안쪽 여백) · 화면 밖으로 나간 만큼은 절에서 잘라 가로 스크롤이 생기지 않음 */
+    .oc-item { transition: opacity .35s ease; }
+    .oc-item.dim { opacity: .35; }
+    #others { overflow-x: clip; }
+    @media (min-width: 760px) {
+      .oc-track { --oc-bleed: max(32px, calc(50vw - 488px));   /* 화면 끝까지 = (100vw − 내용 폭 976px) / 2, 좁으면 .wrap 안쪽 여백 32px · %는 scroll-padding에서 기준이 달라 쓰지 않음 */ margin-inline: calc(-1 * var(--oc-bleed)); padding-inline: var(--oc-bleed); scroll-padding-inline: var(--oc-bleed); }
+    }
+    @media (min-width: 1024px) { .oc-item { flex-basis: calc((100% - 40px) / 3); } }
+    .oc-btn { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; cursor: pointer;
+              color: #F5F5F7; background: rgba(66, 66, 69, .72); border: 0;   /* Apple 넘김 단추 색(어두운 화면) */
+              -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+              opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s, background-color .2s; }
+    .oc-btn.on { opacity: 1; visibility: visible; }
+    .oc-btn.on:hover { background: rgba(80, 80, 84, .82); }
+    :root[data-pf-mode="light"] .oc-btn { color: rgba(0, 0, 0, .56); background: rgba(210, 210, 215, .64); }   /* 밝은 화면 */
+    :root[data-pf-mode="light"] .oc-btn.on:hover { color: rgba(0, 0, 0, .64); background: rgba(223, 223, 227, .7); }
+    .oc-btn:focus-visible { outline: 2px solid var(--accent-ink, var(--accent)); outline-offset: 2px; }
+    /* 단추는 보이는 카드를 가리지 않게(2026-12-07 사용자 요청): 옆 여백이 넉넉한 넓은 화면(1104px~)은 카드 줄 바깥 양옆(반투명 카드 위) 세로 가운데,
+       그보다 좁으면 카드 줄 아래 오른쪽에 [<] [>] 나란히 — 이때는 쓸 수 없는 쪽도 흐리게 자리를 지킴(넘칠 것이 없으면 둘 다 없음) */
+    .oc-nav { display: none; }
+    .oc-nav.over { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .oc-nav .oc-btn { position: static; opacity: .4; visibility: visible; cursor: default; }
+    .oc-nav .oc-btn.on { opacity: 1; cursor: pointer; }
+    @media (min-width: 1104px) {
+      .oc-nav.over { display: block; margin: 0; }
+      .oc-nav .oc-btn { position: absolute; opacity: 0; visibility: hidden; }
+      .oc-nav .oc-btn.on { opacity: 1; visibility: visible; }
+      .oc-next { right: 0; transform: translate(calc(100% + 16px), -50%); }
+      .oc-prev { left: 0; transform: translate(calc(-100% - 16px), -50%); }
+    }
+    @media print {
+      .oc-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; overflow: visible; padding: 0; margin: 0; }
+      .oc-item { break-inside: avoid; opacity: 1 !important; }
+    }
     @media screen {
-      #others .grid { gap: 12px; }
+      #others .oc-track { gap: 12px; }
+      @media (min-width: 760px) { #others .oc-item { flex-basis: calc((100% - 12px) / 2); } }
+      @media (min-width: 1024px) { #others .oc-item { flex-basis: calc((100% - 24px) / 3); } }
       #others .card-print { border-width: 0; border-radius: 28px; }
       #others .card-print .lc-shot { border-bottom: 0; }
       #others .card-print h3 { font-weight: 600; }
@@ -2097,7 +2142,7 @@
     // 기타 프로젝트 카드 한 장(링크만 있는 카드와 data/의 기타 프로젝트가 같은 형식). c: { id?, title, info, intro, role, tech[], links: [[이름, 주소]] }
     function LinkCard({ c }) {
       return (
-        <article id={c.id ? `p-${c.id}` : undefined} className="card-print reveal flex flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--card)] p-7">
+        <article id={c.id ? `p-${c.id}` : undefined} className="card-print oc-item flex flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--card)] p-7">
           {c.image && <div className="lc-shot"><Shot src={c.image} alt={`${c.title} 대표 화면`} /></div>}   {/* 대표 이미지(4:3): data/의 cover · profile.md의 "- 이미지:" */}
           <h3 className="text-xl font-bold tracking-tight">{c.title}</h3>
           {c.info && <p className="mt-2 text-xs text-[var(--sub)]">{c.info}</p>}
@@ -2117,6 +2162,12 @@
     // data/의 기타 프로젝트 → 카드 형식(정보 = 기간 · 인원 팀)
     // profile.md 페이지 설정 "- 발표 덱 빼기: 폴더, 폴더" → 그 기타 프로젝트 카드에서 슬라이드 링크를 뺌(슬라이드 페이지는 그대로 있음)
     let noDeck = new Set();
+    // profile.md 페이지 설정 "- 기타 프로젝트 순서: 이름, 이름" → 기타 프로젝트 카드(data/ 쪽·링크만 있는 카드 섞어서)를 이 순서로(직접 추가 2026-12-07). 이름 = 카드 제목 또는 폴더 이름, 적지 않은 카드는 뒤에 원래 순서대로
+    let otherOrder = [];
+    function parseOtherOrder(md) {
+      const l = md.replace(new RegExp('<' + '!--[\\s\\S]*?--' + '>', 'g'), '').split(/\r?\n/).map((x) => x.trim()).find((x) => /^-\s*기타 프로젝트 순서\s*[:：]/.test(x));
+      return l ? l.replace(/^-\s*기타 프로젝트 순서\s*[:：]/, '').split(',').map((x) => x.trim()).filter(Boolean) : [];
+    }
     function parseNoDeck(md) {
       const l = md.replace(new RegExp('<' + '!--[\\s\\S]*?--' + '>', 'g'), '').split(/\r?\n/).map((x) => x.trim()).find((x) => /^-\s*발표 덱 빼기\s*[:：]/.test(x));
       return new Set(l ? l.replace(/^-\s*발표 덱 빼기\s*[:：]/, '').split(',').map((x) => x.trim()).filter(Boolean) : []);
@@ -2131,16 +2182,46 @@
     // ⑦ 기타 프로젝트(layout.json에 없는 절) — data/의 기타 프로젝트 + profile.md의 링크만 있는 카드를 같은 형식으로, 넓은 화면에서 가로 3장
     // 기타 프로젝트 카드 목록(카드 절과 연락처 LINK가 같은 순서로 씀). data/ 쪽 카드는 p에 원래 프로젝트를 둠
     function otherCards(others, links = []) {
-      return [...others.map((p) => ({ ...otherCard(p), p })), ...links.map((c) => ({ ...c, image: c.image ? encodePath(c.image) : '', links: [c.video && [videoName(c.genre), c.video], c.url && [linkHost(c.url), c.url]].filter(Boolean) }))]   // 캡슐 바와 같게 시연 영상('시연 영상', 문구 표 name.video)이 먼저, 그다음 링크
-        // 순서 = data/의 기타 프로젝트(profile.md "기타 프로젝트" 순서) 다음에 링크만 있는 카드(적은 순서)
+      const all = [...others.map((p) => ({ ...otherCard(p), p })), ...links.map((c) => ({ ...c, image: c.image ? encodePath(c.image) : '', links: [c.video && [videoName(c.genre), c.video], c.url && [linkHost(c.url), c.url]].filter(Boolean) }))]   // 캡슐 바와 같게 시연 영상('시연 영상', 문구 표 name.video)이 먼저, 그다음 링크
+        // 순서 = data/의 기타 프로젝트(profile.md "기타 프로젝트" 순서) 다음에 링크만 있는 카드(적은 순서) — "- 기타 프로젝트 순서:"가 있으면 그 순서가 먼저
+      const rank = (c) => { const i = otherOrder.findIndex((n) => n === c.title || (c.id && n === c.id)); return i < 0 ? otherOrder.length : i; };
+      return all.map((c, k) => [c, k]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([c]) => c);
     }
+    // 넓은 화면은 한 번에 3장(가운데 폭 2장 · 휴대폰 1장), 더 있으면 옆으로 넘김(직접 수정 2026-12-07): 카드 줄은 가로 스크롤(끌기·트랙패드·휴대폰 밀기),
+    //   넘칠 때만 오른쪽 끝에 [>] · 넘긴 뒤에는 왼쪽 끝에 [<] — 누르면 한 화면(보이는 장 수)만큼 넘어가고 카드 왼쪽 끝에 맞춰 멈춤. 인쇄는 넘기지 않고 3열 격자로 모두
     function Others({ cards }) {
-      if (!cards.length) return null;
+      const track = useRef(null);
+      const [nav, setNav] = useState({ l: false, r: false });
+      useEffect(() => {
+        const el = track.current; if (!el) return;
+        const upd = () => {
+          setNav({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+          const cs = getComputedStyle(el), r = el.getBoundingClientRect(), L = r.left + parseFloat(cs.paddingLeft) - 2, R = r.right - parseFloat(cs.paddingRight) + 2;
+          [...el.children].forEach((it) => { const b = it.getBoundingClientRect(); it.classList.toggle('dim', b.left < L || b.right > R); });   // 줄 안쪽 폭에 다 들어오지 않은 카드는 반투명
+        };
+        upd(); el.addEventListener('scroll', upd, { passive: true });
+        const ro = new ResizeObserver(upd); ro.observe(el);
+        return () => { el.removeEventListener('scroll', upd); ro.disconnect(); };
+      }, [cards.length]);
+      const go = (d) => {
+        const el = track.current, it = el?.querySelector('.oc-item'); if (!it) return;
+        const cs = getComputedStyle(el), gap = parseFloat(cs.columnGap) || 0;
+        const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const step = it.getBoundingClientRect().width + gap, n = Math.max(1, Math.round((inner + gap) / step));
+        el.scrollBy({ left: d * n * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      };
+      const chev = (d) => <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
       return (
         <section id="others" className="sec pb-24 md:pb-32 pt-[calc(6rem_-_5mm)] md:pt-[calc(8rem_-_5mm)]">
           <div className="wrap">
             <SecHead en={t('en.others')} title={t('page.others')} />
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{cards.map((c) => <LinkCard key={c.id || c.title} c={c} />)}</div>
+            <div className="oc reveal">
+              <div ref={track} className="oc-track">{cards.map((c) => <LinkCard key={c.id || c.title} c={c} />)}</div>
+              <div className={`oc-nav no-print${nav.l || nav.r ? ' over' : ''}`}>
+                <button type="button" className={`oc-btn oc-prev${nav.l ? ' on' : ''}`} aria-label="이전 프로젝트" disabled={!nav.l} onClick={() => go(-1)}>{chev(-1)}</button>
+                <button type="button" className={`oc-btn oc-next${nav.r ? ' on' : ''}`} aria-label="다음 프로젝트" disabled={!nav.r} onClick={() => go(1)}>{chev(1)}</button>
+              </div>
+            </div>
           </div>
         </section>
       );
@@ -2277,7 +2358,7 @@
             const load = (id) => fetch(`data/projects/${encodeURIComponent(id)}.json`, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).catch(() => null);
             const [projects, others] = await Promise.all([Promise.all((pf.projects || []).map(load)), Promise.all((pf.others || []).map(load))]).then((a) => a.map((x) => x.filter(Boolean)));
             let links = [], tools = [];
-            try { const r = await fetch('profile.md', { cache: 'no-cache' }); if (r.ok) { const md = await r.text(); links = parseLinkCards(md); tools = parseToolRows(md); noDeck = parseNoDeck(md); } } catch { /* 링크 카드·태그 줄 없음 */ }
+            try { const r = await fetch('profile.md', { cache: 'no-cache' }); if (r.ok) { const md = await r.text(); links = parseLinkCards(md); tools = parseToolRows(md); noDeck = parseNoDeck(md); otherOrder = parseOtherOrder(md); } } catch { /* 링크 카드·태그 줄 없음 */ }
             if (/^#[0-9a-fA-F]{6}$/.test(pf.settings?.accent || '')) html.style.setProperty('--accent-profile', pf.settings.accent);
             const name = pf.profile?.name;
             document.title = `${name ? name + ' · ' : ''}${t('name.portfolio')}`;
