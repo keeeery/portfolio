@@ -28,6 +28,9 @@
   html[data-view="scroll"] { scroll-padding-bottom: var(--pf-hud-h); }
   html[data-view="scroll"] .pf-deck { padding-bottom: calc(var(--pf-gap) + var(--pf-hud-h)); }
   html[data-view="scroll"] .pf-deck > .pf-scene { box-shadow: 0 0 0 1px var(--th, #1C1C24), 0 10px 30px -16px var(--shadow, rgba(0, 0, 0, .9)); }
+  /* 직접 추가(2026-12-09): 화면 밖 장면은 배치·그리기를 건너뜀(장면은 1280×720 고정·overflow: hidden이라 자리와 모양은 그대로).
+     보기 전환 때 49장 전체를 다시 배치하던 일(26~100ms)과 확대·축소 애니메이션의 매 프레임 재배치가 화면 근처 장면만으로 줄어 버벅임이 사라짐 */
+  html[data-view="scroll"] .pf-deck > .pf-scene { content-visibility: auto; }
 
   /* 불러오는 동안 보이는 글자(mount 때 지움) */
   .pf-loading { position: fixed; left: 0; right: 0; top: 40%; margin: 0; text-align: center; font: 600 15px/1.5 'Pretendard', system-ui, sans-serif; color: var(--muted, #9A9AA6); }

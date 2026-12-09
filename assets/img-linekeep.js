@@ -241,11 +241,21 @@
     } catch (e) { stats.errors++; clear(img); if (window.console) console.warn('[img-linekeep]', img.currentSrc || img.src, e); }
   }
 
+  // 직접 추가(2026-12-09): 슬라이드의 보기 전환·확대/축소 애니메이션 동안(html.pf-motion, deck-kit.js)은 처리를 미룸 — 한 장에 40~65ms라 애니메이션이 끊겼음.
+  //   끝나면('pf-motion-end') 이어서 처리. 신호를 놓쳐도 1.5초 뒤에는 이어감
+  const moving = () => document.documentElement.classList.contains('pf-motion');
+  const afterMotion = () => new Promise((r) => {
+    const done = () => { removeEventListener('pf-motion-end', done); clearTimeout(t); r(); };
+    const t = setTimeout(done, 1500);
+    addEventListener('pf-motion-end', done);
+  });
+
   async function run() {
     if (running) return;
     running = true;
     try {
       while (queue.size) {
+        while (moving()) await afterMotion();
         const onScreen = (i) => { const r = i.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
         const img = [...queue].find(onScreen) || queue.values().next().value; queue.delete(img);   // 지금 보이는 그림 먼저
         await processOne(img);

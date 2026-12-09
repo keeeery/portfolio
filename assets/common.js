@@ -136,13 +136,18 @@ img.pf-vid-under{opacity:0}
     }
     let raf = 0;
     const tick = () => { raf = 0; live.forEach(place); if (live.size) raf = requestAnimationFrame(tick); };
+    // 직접 추가(2026-12-09): 슬라이드의 보기 전환·확대/축소 애니메이션 동안(html.pf-motion, deck-kit.js)은 새로 보이게 된 영상의 재생 시작을 미룸
+    //   (세로로 보기로 바꾸면 여러 영상이 한꺼번에 받고 풀기 시작해 애니메이션이 끊겼음). 멈춤은 바로, 재생은 끝난 뒤('pf-motion-end')
+    const waitPlay = new Set();
+    addEventListener('pf-motion-end', () => { const vs = [...waitPlay]; waitPlay.clear(); vs.forEach(sync); });
     function sync(v) {
       const btn = v.box.querySelector('.pf-vid-btn');
       const paused = v.user || !v.vis || !v.shown;
       v.box.classList.toggle('is-paused', !!v.user);
       btn.innerHTML = videoIcon(!!v.user);
       btn.setAttribute('aria-label', v.user ? PFStr.t('ui.video-play') : PFStr.t('ui.video-pause'));
-      if (paused) v.video.pause();
+      if (paused) { waitPlay.delete(v); v.video.pause(); }
+      else if (v.video.paused && document.documentElement.classList.contains('pf-motion')) waitPlay.add(v);
       else { const pr = v.video.play(); if (pr && pr.catch) pr.catch((e) => { if (e && e.name === 'NotAllowedError') { v.user = true; sync(v); } }); }   // 자동 재생이 막힌 브라우저면 ▶로 두고 누르면 재생
     }
     function attach(img) {
@@ -1107,7 +1112,8 @@ img.pf-vid-under{opacity:0}
   let edgeTimer = 0;
   const edgeScan = () => {   // 바뀜이 이어져도 80ms마다 한 번은 판정(타이머를 미루지 않음)
     if (edgeTimer) return;
-    edgeTimer = setTimeout(() => { edgeTimer = 0; document.querySelectorAll(`${EDGE_IMG}, ${EDGE_BOX}`).forEach(edgeOne); }, 80);
+    // 직접 고침(2026-12-09): 슬라이드 애니메이션 동안(html.pf-motion)은 건너뜀 — 끝날 때 class가 바뀌어 다시 불림
+    edgeTimer = setTimeout(() => { edgeTimer = 0; if (document.documentElement.classList.contains('pf-motion')) return; document.querySelectorAll(`${EDGE_IMG}, ${EDGE_BOX}`).forEach(edgeOne); }, 80);
   };
   function setupEdges() {
     if (!document.body) { document.addEventListener('DOMContentLoaded', setupEdges, { once: true }); return; }

@@ -232,8 +232,12 @@ void main() {
 
   // 새 프레임·크기 변화가 있을 때만 그림(key가 같으면 건너뜀)
   let raf = 0;
+  // 직접 추가(2026-12-09): 슬라이드의 보기 전환·확대/축소 애니메이션 동안(html.pf-motion, deck-kit.js)은 새로 그리지 않음 — 처음 그릴 때 한 프레임 40ms 안팎으로
+  //   애니메이션이 끊겼음. 그동안은 마지막으로 그린 그림(또는 원래 영상)이 칸 크기대로 보이고, 끝나면 다음 프레임부터 다시 그림
+  const moving = () => document.documentElement.classList.contains('pf-motion');
   function tick() {
     raf = 0;
+    if (moving()) { raf = requestAnimationFrame(tick); return; }
     items.forEach((it) => {
       if (!it.box.isConnected) { items.delete(it); return; }
       if (!it.dead) draw(it);

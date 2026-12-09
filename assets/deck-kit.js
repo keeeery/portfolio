@@ -78,6 +78,11 @@
   const WHEEL = Q.get('wheel') !== '0';                       // 휠·트랙패드 넘기기 기본 켬
   root.dataset.view = view;                                   // CSS가 mount 전부터 보기를 알도록(head에서 동기 실행)
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 직접 추가(2026-12-09): 움직이는 동안 표시 — 보기 전환·확대/축소 애니메이션 동안 html.pf-motion, 끝나면 window에 'pf-motion-end'.
+  //   무거운 뒷일(img-linekeep 선 보존 처리·video-linekeep 그리기·영상 재생 시작·common.js 외곽선 판정)이 이 동안 기다려 애니메이션 프레임을 막지 않음
+  let motionN = 0;
+  const motionOn = () => { if (motionN++ === 0) root.classList.add('pf-motion'); };
+  const motionOff = () => { if (motionN > 0 && --motionN === 0) { root.classList.remove('pf-motion'); dispatchEvent(new Event('pf-motion-end')); } };
   const isPrint = () => matchMedia('print').matches;
   const pad2 = (n) => String(n).padStart(2, '0');
   // 화면 조작 문구: 문구 표(assets/strings.js의 PFStr — 이 파일보다 늦게 싣지만 mount 때는 있음). L = 글자, LH = HTML에 넣는 글자
@@ -121,11 +126,12 @@
     if (reduced()) { fit(); hudSync(); keep(); return; }
     // 애니메이션: CSS 전환 대신 매 프레임 배율을 직접 정하고(fit(k)), 같은 프레임에서 스크롤 자리도 맞춤 → 크기와 자리가 한 박자씩 어긋나 계단처럼 보이지 않음
     const k1 = (fit(), K), t0 = performance.now(), ease = (t) => 1 - Math.pow(1 - t, 3);
+    if (!root.classList.contains('pf-zooming')) motionOn();   // 이어 누르면 앞 애니메이션은 끝을 못 보므로 처음 한 번만 켜고 마지막 끝에서 끔
     root.classList.add('pf-zooming'); hudSync();
     const step = () => {
       const t = Math.max(0, Math.min(1, (performance.now() - t0) / ZOOM_MS));   // 같은 시계(performance.now)로, 0~1 밖으로 나가지 않게
       fit(k0 + (k1 - k0) * ease(t)); keep();
-      if (t < 1) zoomRaf = requestAnimationFrame(step); else root.classList.remove('pf-zooming');
+      if (t < 1) zoomRaf = requestAnimationFrame(step); else { root.classList.remove('pf-zooming'); motionOff(); }
     };
     fit(k0); keep();
     zoomRaf = requestAnimationFrame(step);
@@ -458,12 +464,12 @@
     if (document.startViewTransition && !reduced() && s) {
       // 직접 추가(2026-11-25): 방향 표시 — 세로로 보기 → 하나씩 보기면 나머지 슬라이드가 페이드아웃, 반대면 페이드인(deck-kit.css pf-vt-to-*)
       const html = document.documentElement, dir = v === 'deck' ? 'pf-vt-to-deck' : 'pf-vt-to-scroll';
-      html.classList.remove('pf-vt-to-deck', 'pf-vt-to-scroll'); html.classList.add(dir);
+      html.classList.remove('pf-vt-to-deck', 'pf-vt-to-scroll'); html.classList.add(dir); motionOn();
       s.style.viewTransitionName = 'pf-vt-scene';
       const vt = document.startViewTransition(doSwitch);
       viewBusy = true;
       vt.ready.catch(() => { /* 건너뛴 전환(빠르게 또 누름 등) — 바뀌는 것은 그대로 */ });
-      vt.finished.finally(() => { s.style.viewTransitionName = ''; html.classList.remove(dir); viewBusy = false; });
+      vt.finished.finally(() => { s.style.viewTransitionName = ''; html.classList.remove(dir); viewBusy = false; motionOff(); });
     } else doSwitch();
     say(cur, v === 'deck' ? '슬라이드 보기로 바꿨습니다.' : '한 번에 보기로 바꿨습니다.');
   }
