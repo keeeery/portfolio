@@ -158,9 +158,25 @@ void main() {
 
   function render(video, w, h) {
     const g = initGL(); if (!g) return null;
-    const { gl } = g, W = video.videoWidth, H = video.videoHeight;
+    const { gl } = g;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, g.src);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, video);
+    return passes(g, video.videoWidth, video.videoHeight, w, h);
+  }
+  // 직접 추가(2026-12-09): 그래픽 준비(셰이더 만들기·첫 그리기)를 미리, 한가할 때 4×4 빈 그림으로 한 번 — 전에는 첫 영상 장면으로 넘어가는 순간
+  //   한 프레임에 40ms 안팎이 걸려 넘김 효과가 끊겼음
+  let warmAsked = false;
+  function warm() {
+    if (warmAsked || broken) return; warmAsked = true;
+    const go = () => {
+      if (document.documentElement.classList.contains('pf-motion')) { setTimeout(go, 300); return; }   // 슬라이드 애니메이션 중이면 끝난 뒤
+      const g = initGL(); if (!g) return;
+      try { const { gl } = g; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, g.src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 4, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); passes(g, 4, 4, 2, 2); } catch (e) { /* 실제로 그릴 때 다시 */ }
+    };
+    (window.requestIdleCallback || ((f) => setTimeout(f, 500)))(go, { timeout: 3000 });
+  }
+  function passes(g, W, H, w, h) {
+    const { gl } = g;
     if (g.size !== `${W}x${H}`) {
       g.maps.forEach((t) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); });
       g.size = `${W}x${H}`;
@@ -256,6 +272,7 @@ void main() {
     const ctx = canvas.getContext('2d', { alpha: false });
     items.add({ box, video, canvas, ctx, key: '', dead: false });
     if (!raf) raf = requestAnimationFrame(tick);
+    warm();
   }
 
   const scan = (n) => {

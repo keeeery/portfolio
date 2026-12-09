@@ -83,6 +83,29 @@
   let motionN = 0;
   const motionOn = () => { if (motionN++ === 0) root.classList.add('pf-motion'); };
   const motionOff = () => { if (motionN > 0 && --motionN === 0) { root.classList.remove('pf-motion'); dispatchEvent(new Event('pf-motion-end')); } };
+  // 직접 추가(2026-12-09): 세로로 보기 → 한 장씩 보기로 바꿀 때 나머지 장면의 배치를 잠시 건너뜀(deck-kit.css .pf-cv-skip).
+  //   한 장씩 보기는 모든 장면을 겹쳐 두고 지금 장면만 보이므로, 바꾸는 순간 49장 전체를 새 크기로 다시 배치하느라 전환 시작 전 한 프레임이 80~120ms 멈췄음.
+  //   전환이 끝난 뒤 지금 장면에 가까운 것부터 한 프레임에 한 장씩 풀어 원래 상태(모든 장면 배치)로 돌아감 — 이미지 받기·선 보존 처리도 그때 이어짐
+  let skipGen = 0;
+  function skipOthers() {
+    const gen = ++skipGen;
+    root.classList.add('pf-cv-skipping');                         // 푸는 동안 표시 — common.js 외곽선 판정(edgeScan)이 기다렸다가 다 풀린 뒤 한 번에
+    scenes.forEach((s, i) => { if (i !== cur) s.classList.add('pf-cv-skip'); });
+    const release = () => {
+      if (gen !== skipGen) return;
+      if (root.classList.contains('pf-motion')) { addEventListener('pf-motion-end', release, { once: true }); return; }
+      const rest = scenes.filter((s) => s.classList.contains('pf-cv-skip'))
+        .sort((a, b) => Math.abs(scenes.indexOf(a) - cur) - Math.abs(scenes.indexOf(b) - cur));
+      const step = () => {
+        if (gen !== skipGen) return;
+        const s = rest.shift(); if (!s) { root.classList.remove('pf-cv-skipping'); return; }
+        s.classList.remove('pf-cv-skip');
+        setTimeout(step, 16);                                       // 한 프레임쯤에 한 장(rAF는 가려진 창에서 멈춰 쓰지 않음)
+      };
+      step();
+    };
+    setTimeout(release, 0);
+  }
   const isPrint = () => matchMedia('print').matches;
   const pad2 = (n) => String(n).padStart(2, '0');
   // 화면 조작 문구: 문구 표(assets/strings.js의 PFStr — 이 파일보다 늦게 싣지만 mount 때는 있음). L = 글자, LH = HTML에 넣는 글자
@@ -452,6 +475,7 @@
     nextView = v;                                              // 전환이 다음 프레임에 일어나는 동안 또 누르면 그 목표 기준으로 뒤집음
     const doSwitch = () => {
       nextView = null;
+      if (v === 'deck' && view === 'scroll') skipOthers();          // 직접 추가(2026-12-09): 위 skipOthers
       view = v; root.dataset.view = v; holdPick = false;
       try { const u = new URL(location.href); u.searchParams.delete('view'); u.hash = ''; history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch { /* */ }
       fit(); paint(); observe();

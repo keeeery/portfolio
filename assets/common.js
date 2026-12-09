@@ -1112,8 +1112,9 @@ img.pf-vid-under{opacity:0}
   let edgeTimer = 0;
   const edgeScan = () => {   // 바뀜이 이어져도 80ms마다 한 번은 판정(타이머를 미루지 않음)
     if (edgeTimer) return;
-    // 직접 고침(2026-12-09): 슬라이드 애니메이션 동안(html.pf-motion)은 건너뜀 — 끝날 때 class가 바뀌어 다시 불림
-    edgeTimer = setTimeout(() => { edgeTimer = 0; if (document.documentElement.classList.contains('pf-motion')) return; document.querySelectorAll(`${EDGE_IMG}, ${EDGE_BOX}`).forEach(edgeOne); }, 80);
+    // 직접 고침(2026-12-09): 슬라이드 애니메이션 동안(html.pf-motion)과 한 장씩 보기로 바꾼 뒤 장면을 푸는 동안(html.pf-cv-skipping, deck-kit.js skipOthers)은 건너뜀
+    //   — 끝날 때 class가 바뀌어 다시 불림. 푸는 중에 판정하면 아직 배치를 건너뛴 장면까지 한꺼번에 계산하느라 40ms 넘게 멈췄음
+    edgeTimer = setTimeout(() => { edgeTimer = 0; if (document.documentElement.matches('.pf-motion, .pf-cv-skipping')) return; document.querySelectorAll(`${EDGE_IMG}, ${EDGE_BOX}`).forEach(edgeOne); }, 80);
   };
   function setupEdges() {
     if (!document.body) { document.addEventListener('DOMContentLoaded', setupEdges, { once: true }); return; }

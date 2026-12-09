@@ -31,6 +31,8 @@
   /* 직접 추가(2026-12-09): 화면 밖 장면은 배치·그리기를 건너뜀(장면은 1280×720 고정·overflow: hidden이라 자리와 모양은 그대로).
      보기 전환 때 49장 전체를 다시 배치하던 일(26~100ms)과 확대·축소 애니메이션의 매 프레임 재배치가 화면 근처 장면만으로 줄어 버벅임이 사라짐 */
   html[data-view="scroll"] .pf-deck > .pf-scene { content-visibility: auto; }
+  /* 직접 추가(2026-12-09): 세로로 보기 → 한 장씩 보기 전환 순간에만 나머지 장면 배치를 건너뜀 — 전환이 끝나면 deck-kit.js skipOthers가 한 장씩 풂 */
+  html[data-view="deck"] .pf-deck > .pf-scene.pf-cv-skip:not(.pf-cur) { content-visibility: hidden; }
 
   /* 불러오는 동안 보이는 글자(mount 때 지움) */
   .pf-loading { position: fixed; left: 0; right: 0; top: 40%; margin: 0; text-align: center; font: 600 15px/1.5 'Pretendard', system-ui, sans-serif; color: var(--muted, #9A9AA6); }
@@ -117,7 +119,8 @@
   .pf-ov-item { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: calc(var(--radius, 20px) * .5); min-width: 0; }
   .pf-ov-item:hover { background: var(--accent-soft, #101A31); }
   .pf-ov-item:focus-visible { outline: 2px solid var(--accent-ink, #6D9AF1); outline-offset: 1px; background: var(--accent-soft, #101A31); }
-  .pf-ov-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: var(--bg, #0A0A0D);
+  /* 직접 고침(2026-12-09): content-visibility: auto — 개요 창을 열 때 49장 미리보기를 모두 배치·그리느라 한 프레임이 150ms 넘게 멈췄음. 창 안에 보이는 것만 그림(칸 크기는 폭·비율로 정해져 그대로) */
+  .pf-ov-thumb { content-visibility: auto; position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: var(--bg, #0A0A0D);
     box-shadow: 0 0 0 1px var(--line, #24242C); }
   .pf-ov-item[aria-current="true"] .pf-ov-thumb { outline: 3px solid var(--accent, #2F6FEB); outline-offset: 2px; }
   .pf-ov-thumb > .pf-scene { position: absolute; left: 0; top: 0; margin: 0; transform: scale(var(--ov-k, .16)); transform-origin: 0 0; pointer-events: none; box-shadow: none; }

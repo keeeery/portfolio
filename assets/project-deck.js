@@ -117,6 +117,7 @@
   const mmdIdx = new Map();                                              // 원문 블록 → 번호(SVG id dk-mmd-n · 장면 그림의 data-mmd)
   // 색은 PF.mermaidConfig(테마 손잡이 · 밝은/어두운 화면). again = 화면 모드를 바꿔 같은 블록을 새 색으로 다시 그림
   let mmdPass = 0;                                                       // 다시 그릴 때마다 새 id(같은 id의 SVG가 장면·축소 미리보기에 남아 있으면 mermaid가 엉뚱한 곳에 그림)
+  const mmdModeNow = () => (document.documentElement.dataset.pfMode === 'light' ? 'light' : 'dark');
   async function renderMermaid(els, { again = false } = {}) {
     if (!els.length) return;
     if (!window.mermaid) { els.forEach((el) => svgCache.set(el, { error: 'Mermaid를 불러오지 못했습니다' })); return; }
@@ -140,23 +141,52 @@
           svg = mmdHost.innerHTML;
           mmdHost.replaceChildren();
         }
-        svgCache.set(el, { svg });
+        svgCache.set(el, { svg, mode: mmdModeNow() });                   // mode: 이 SVG를 그린 화면 모드(아래 모드 전환에서 바꿔 끼울 때 씀)
       }
       catch (err) { if (again) { console.warn('[deck] 다이어그램 다시 그리기 오류:', err); continue; } svgCache.set(el, { error: String(err?.message || err).split('\n')[0].slice(0, 120) }); info.errors.push('mermaid: ' + (err?.message || err)); }
     }
     mmdHost.replaceChildren();
   }
   // 화면 모드(☀/☾)를 바꾸면 다이어그램을 새 색으로 다시 그려 장면·축소 미리보기의 그림만 바꿔 끼움(크기·배치는 그대로)
+  // 직접 고침(2026-12-09): 전에는 모든 그림을 한 번에 다시 그려 버튼을 누른 뒤 0.2~0.3초 동안 화면이 멈췄음(색도 그동안 안 바뀜).
+  //   새 색이 먼저 화면에 그려진 뒤, 보이는 장면의 그림부터 한 개씩(사이마다 쉼) 바꿈. 모드마다 그린 SVG를 기억해 두 번째부터는 바꿔 끼우기만 함
   let mmdQueue = Promise.resolve();
+  const mmdByMode = new Map();                                           // 원문 블록 → { dark: svg, light: svg }
+  const mmdFar = (n) => {                                                // 그 그림이 화면에서 떨어진 거리(숨은 장면은 맨 뒤)
+    let d = Infinity;
+    document.querySelectorAll(`.pf-deck .vbox[data-kind="mermaid"][data-mmd="${n}"]`).forEach((f) => {
+      const sc = f.closest('.pf-scene'); if (sc && getComputedStyle(sc).visibility === 'hidden') return;
+      const r = f.getBoundingClientRect(); d = Math.min(d, r.bottom < 0 ? -r.bottom : Math.max(0, r.top - innerHeight));
+    });
+    return d;
+  };
   window.addEventListener('pf-mode', () => {
     mmdQueue = mmdQueue.then(async () => {
       const els = [...mmdIdx.keys()];
       if (!els.length) return;
-      await renderMermaid(els, { again: true });
-      document.querySelectorAll('.vbox[data-kind="mermaid"][data-mmd]').forEach((f) => {
-        const r = svgCache.get(els[+f.dataset.mmd]), m = f.querySelector('.vmedia');
-        if (r?.svg && m) { m.innerHTML = r.svg; if (f.dataset.split) PF.splitDiagram?.(f, JSON.parse(f.dataset.split)); }   // 직접 추가: 두 도막으로 나눈 그림은 같은 자리에서 다시 나눔
-      });
+      const want = mmdModeNow();
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));   // 바뀐 색부터 화면에 그림
+      const order = els.map((el) => [mmdFar(mmdIdx.get(el)), el]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      for (const el of order) {
+        if (mmdModeNow() !== want) return;                               // 그새 또 바꿈 → 다음 차례가 맡음
+        const had = svgCache.get(el);
+        if (!had?.svg || had.mode === want) continue;
+        const keep = mmdByMode.get(el) || {}; mmdByMode.set(el, keep);
+        if (had.mode) keep[had.mode] ??= had.svg;
+        if (keep[want]) svgCache.set(el, { svg: keep[want], mode: want });
+        else { await renderMermaid([el], { again: true }); const r = svgCache.get(el); if (r?.mode !== want) continue; keep[want] = r.svg; }
+        const svg = svgCache.get(el).svg, n = mmdIdx.get(el);
+        document.querySelectorAll(`.vbox[data-kind="mermaid"][data-mmd="${n}"]`).forEach((f) => {
+          const m = f.querySelector('.vmedia'); if (!m) return;
+          // 직접 고침(2026-12-09): 장면을 짤 때 그림에 준 크기(style 폭·높이)·자른 viewBox를 새 색 그림에도 — 전에는 모드를 바꾸면 이 크기가 빠져 그림 크기가 달라졌음(색만 다르고 모양은 같음)
+          const old = f.dataset.split ? null : m.querySelector('svg'), keep = old ? ['style', 'width', 'height', 'viewBox'].map((k) => [k, old.getAttribute(k)]) : null;
+          m.innerHTML = svg;
+          const now = keep && m.querySelector('svg');
+          if (now) keep.forEach(([k, v]) => (v == null ? now.removeAttribute(k) : now.setAttribute(k, v)));
+          if (f.dataset.split) PF.splitDiagram?.(f, JSON.parse(f.dataset.split));   // 직접 추가: 두 도막으로 나눈 그림은 같은 자리에서 다시 나눔
+        });
+        await new Promise((r) => setTimeout(r, 0));                      // 그림 하나마다 쉼(화면이 멈추지 않게)
+      }
     }).catch((err) => console.warn('[deck] 다이어그램 다시 그리기 오류:', err));
   });
   async function resolveVisuals(model, P, p) {

@@ -38,6 +38,9 @@ try { window.mermaid?.initialize({ startOnLoad: false }); } catch (_) { /* */ }
   const { esc, inline, link, markNewTab } = PF;
   const T = (k, v) => esc(PF.t(k, v));                                 // HTML에 넣는 문구
   const Q = new URLSearchParams(location.search);
+  // 직접 추가(2026-12-09): 글꼴 조각(Pretendard dynamic subset)은 처음 보는 글자가 화면에 들어올 때마다 받아져 loadingdone이 스크롤·확대 창 여는 중에도 옴.
+  //   그때마다 표 전체를 바로 다시 재면(복제·측정) 움직임이 끊겼으므로, 이어서 와도 한가할 때 한 번만
+  const whenIdle = (fn) => { let asked = false; return () => { if (asked) return; asked = true; (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => { asked = false; fn(); }, { timeout: 1500 }); }; };
   const id = Q.get('p');
   const srcPath = (rel) => PF.srcPath(id, rel);
   const deckUrl = (sid = '') => PF.projectUrl(id, sid);
@@ -207,7 +210,7 @@ try { window.mermaid?.initialize({ startOnLoad: false }); } catch (_) { /* */ }
       document.documentElement.dataset.pfTableFit = 'done'; performance.mark?.('pf-table-fit-done');
     };
     run();
-    document.fonts?.addEventListener('loadingdone', run);             // 글꼴이 늦게 들어오면 다시 잼
+    document.fonts?.addEventListener('loadingdone', whenIdle(run));   // 글꼴이 늦게 들어오면 다시 잼(직접 고침 2026-12-09: 한가할 때 한 번 — 위 whenIdle)
   }
 
   if (!id) { errors.push('no-project: 주소에 ?p=<폴더 이름>이 없습니다'); PF.notice(root, '프로젝트를 고르세요', `<p>주소 끝에 <code>?p=폴더이름</code>을 붙여 주세요.</p>${back}`); return done(); }
@@ -446,7 +449,7 @@ try { window.mermaid?.initialize({ startOnLoad: false }); } catch (_) { /* */ }
       probe.remove();
     };
     markPrintWide();
-    document.fonts?.addEventListener('loadingdone', markPrintWide);
+    document.fonts?.addEventListener('loadingdone', whenIdle(markPrintWide));
     fitTables(doc);
     const finishSvg = (fig, box) => {
       const svg = box.querySelector('svg');
@@ -475,7 +478,7 @@ try { window.mermaid?.initialize({ startOnLoad: false }); } catch (_) { /* */ }
     const mmdCfg = (o) => (typeof PF.mermaidConfig === 'function' ? PF.mermaidConfig(o) : { startOnLoad: false, theme: 'default', securityLevel: 'loose', fontFamily: 'Pretendard, sans-serif' });
     const runMermaid = async (sel, cfg) => {
       mermaid.initialize(cfg);
-      try { await mermaid.run({ nodes: doc.querySelectorAll(sel) }); }
+      try { await mermaid.run({ nodes: typeof sel === 'string' ? doc.querySelectorAll(sel) : sel }); }
       catch (err) { console.warn('[doc] Mermaid 렌더 오류:', err); errors.push(`mermaid: ${String(err?.message || err).split('\n')[0].slice(0, 160)}`); }
     };
     if (!window.mermaid && figs.length) errors.push('mermaid: 다이어그램 라이브러리(Mermaid)를 불러오지 못했습니다');
@@ -490,16 +493,33 @@ try { window.mermaid?.initialize({ startOnLoad: false }); } catch (_) { /* */ }
     }
     figs.forEach((fig) => fig.querySelectorAll('.mermaid').forEach((box) => finishSvg(fig, box)));
     // 화면 모드(☀/☾)를 바꾸면 화면용 그림만 새 색으로 다시 그림(인쇄용은 그대로)
+    // 직접 고침(2026-12-09): 전에는 모든 그림을 한 번에 다시 그려 버튼을 누른 뒤 0.2~0.3초 동안 화면이 멈췄음(색도 그동안 안 바뀜).
+    //   새 색이 먼저 화면에 그려진 뒤, 화면에 가까운 그림부터 한 개씩(사이마다 쉼) 바꿈. 모드마다 그린 그림을 기억해 두 번째부터는 바꿔 끼우기만 함
     let mmdQueue = Promise.resolve();
+    const modeNow = () => (document.documentElement.dataset.pfMode === 'light' ? 'light' : 'dark');
+    const shownMode = new Map(figs.map((fig) => [fig, modeNow()])), byMode = new Map();
+    const far = (fig) => { const r = fig.getBoundingClientRect(); return r.bottom < 0 ? -r.bottom : Math.max(0, r.top - innerHeight); };
     if (window.mermaid && figs.length) window.addEventListener('pf-mode', () => {
       mmdQueue = mmdQueue.then(async () => {
-        figs.forEach((fig) => {
-          const box = fig.querySelector('.mmd-screen');
-          box.removeAttribute('data-processed'); box.classList.remove('pf-mmd-error');
-          box.textContent = PF.mmdText ? PF.mmdText(fig._mmdSrc) : fig._mmdSrc;
-        });
-        await runMermaid('.mmd-screen', mmdCfg());
-        figs.forEach((fig) => finishSvg(fig, fig.querySelector('.mmd-screen')));
+        const want = modeNow();
+        await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));   // 바뀐 색부터 화면에 그림
+        let cfg = null;                                                  // 색 설정은 이번 차례에 한 번만 읽음(읽을 때마다 페이지 색을 다시 계산)
+        for (const fig of [...figs].sort((a, b) => far(a) - far(b))) {
+          if (modeNow() !== want) return;                                // 그새 또 바꿈 → 다음 차례가 맡음
+          const was = shownMode.get(fig); if (was === want) continue;
+          const box = fig.querySelector('.mmd-screen'), keep = byMode.get(fig) || {}; byMode.set(fig, keep);
+          if (was && box.querySelector('svg') && !box.classList.contains('pf-mmd-error')) keep[was] ??= box.innerHTML;
+          if (keep[want]) box.innerHTML = keep[want];
+          else {
+            box.removeAttribute('data-processed'); box.classList.remove('pf-mmd-error');
+            box.textContent = PF.mmdText ? PF.mmdText(fig._mmdSrc) : fig._mmdSrc;
+            await runMermaid([box], cfg ??= mmdCfg());
+            finishSvg(fig, box);
+            if (box.querySelector('svg')) keep[want] = box.innerHTML;
+          }
+          shownMode.set(fig, want);
+          await new Promise((r) => setTimeout(r, 0));                    // 그림 하나마다 쉼(화면이 멈추지 않게)
+        }
       });
     });
 

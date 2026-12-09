@@ -129,14 +129,11 @@
     return { hk, vk, rep };
   }
 
-  function lineKeep(img, w, h) {
-    const W = img.naturalWidth, H = img.naturalHeight;
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const cx = cv.getContext('2d', { willReadFrequently: true });
-    cx.drawImage(img, 0, 0);
-    const s = cx.getImageData(0, 0, W, H).data;              // 다른 출처 그림이면 여기서 예외 → 건너뜀
+  // 원본 픽셀 s(W×H) → 화면 픽셀 크기(w×h) 결과 ImageData. 바탕이 투명한 그림이면 null.
+  //   직접 고침(2026-12-09): 픽셀 계산만 따로 떼어 Worker에서도 그대로 씀(이 함수와 lineMask는 바깥 상수 말고는 다른 것을 쓰지 않음)
+  function lkCompute(s, W, H, w, h) {
     // 직접 고침(2026-12-01): 바탕이 투명한 그림(도표 등)은 스크린샷이 아니라 건너뜀 — 막대 테두리를 선으로 잡아 막대가 끊겨 보였음
-    for (let i = 3; i < s.length; i += 4) if (s[i] < 250) { seeThrough.add(img.currentSrc || img.src); return Promise.resolve(null); }
+    for (let i = 3; i < s.length; i += 4) if (s[i] < 250) return null;
     const { hk, vk, rep } = lineMask(s, W, H);
     const out = new ImageData(w, h), o = out.data;
     // ① 바탕: 선 픽셀을 선 바로 바깥(가로 선은 위, 세로 선은 왼쪽) 바탕 색으로 바꾼 그림을 면적 평균으로 줄이거나 늘림
@@ -206,9 +203,63 @@
       if (lineL[q] <= bL) continue;
       o[j] += (lineC[q * 3] - o[j]) * k; o[j + 1] += (lineC[q * 3 + 1] - o[j + 1]) * k; o[j + 2] += (lineC[q * 3 + 2] - o[j + 2]) * k;
     }
+    return out;
+  }
+
+  // 화면 스레드에서 처리(Worker를 쓸 수 없는 브라우저)
+  function lineKeepHere(img, w, h) {
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(img, 0, 0);
+    const out = lkCompute(cx.getImageData(0, 0, W, H).data, W, H, w, h);   // 다른 출처 그림이면 getImageData에서 예외 → 건너뜀
+    if (!out) { seeThrough.add(img.currentSrc || img.src); return Promise.resolve(null); }
     const oc = document.createElement('canvas'); oc.width = w; oc.height = h;
     oc.getContext('2d').putImageData(out, 0, 0);
     return new Promise((res) => oc.toBlob(res));
+  }
+
+  // 직접 추가(2026-12-09): 픽셀 계산은 Worker(다른 스레드)에서 — 한 장에 40~100ms라 화면 스레드에서 돌면 스크롤·넘김·전환 애니메이션이 그만큼 멈췄음.
+  //   화면 스레드는 그림을 ImageBitmap으로 넘기고 결과(PNG blob)만 받음. Worker·OffscreenCanvas가 없거나 시작하지 못하면 예전처럼 화면 스레드에서
+  function lkWorkerMain() {
+    self.onmessage = async (e) => {
+      const { id, bmp, w, h } = e.data;
+      try {
+        const W = bmp.width, H = bmp.height, cv = new OffscreenCanvas(W, H), cx = cv.getContext('2d', { willReadFrequently: true });
+        if (!cx) { bmp.close(); self.postMessage({ id, fatal: true }); return; }
+        cx.drawImage(bmp, 0, 0); bmp.close();
+        const out = lkCompute(cx.getImageData(0, 0, W, H).data, W, H, w, h);
+        if (!out) { self.postMessage({ id, see: true }); return; }
+        const oc = new OffscreenCanvas(w, h), ox = oc.getContext('2d');
+        if (!ox) { self.postMessage({ id, fatal: true }); return; }
+        ox.putImageData(out, 0, 0);
+        self.postMessage({ id, blob: await oc.convertToBlob({ type: 'image/png' }) });
+      } catch (err) { self.postMessage({ id, error: String((err && err.message) || err) }); }
+    };
+  }
+  let worker = null, wid = 0;                                 // worker: null = 아직 안 만듦, false = 쓸 수 없음
+  const waiting = new Map();
+  function getWorker() {
+    if (worker === null) {
+      try {
+        if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) throw new Error('no worker');
+        const src = `'use strict';const K=${K},LINE_DIFF=${LINE_DIFF},RUN=${RUN},MAXK=${MAXK},EVEN=${EVEN};\n${lineMask}\n${lkCompute}\n(${lkWorkerMain})();`;
+        worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+        worker.onmessage = (e) => { const f = waiting.get(e.data.id); if (f) { waiting.delete(e.data.id); f(e.data); } };
+        worker.onerror = () => { worker = false; waiting.forEach((f) => f({ fatal: true })); waiting.clear(); };
+      } catch (e) { worker = false; }
+    }
+    return worker || null;
+  }
+  async function lineKeep(img, w, h) {
+    const wk = getWorker();
+    if (!wk) return lineKeepHere(img, w, h);
+    const bmp = await createImageBitmap(img);
+    const r = await new Promise((res) => { const id = ++wid; waiting.set(id, res); wk.postMessage({ id, bmp, w, h }, [bmp]); });
+    if (r.fatal) { if (worker) { worker.terminate(); worker = false; } return lineKeepHere(img, w, h); }
+    if (r.error) throw new Error(r.error);
+    if (r.see) { seeThrough.add(img.currentSrc || img.src); return null; }
+    return r.blob;
   }
 
   async function processOne(img) {
