@@ -284,7 +284,7 @@ ${KEYS}
     const docHtml = () => {
       const crumb = `<header class="doc-head"><div class="doc-head-in"><p class="crumb"><a>${b('5.6em')}</a><span>${b('.5em')}</span><b>${b(isLetter ? '5em' : '13em')}</b></p></div></header>`;
       let toc = '';
-      if (isLetter) toc = [[92, 58], [88, 44], [95, 66], [84, 52], [90, 70], [96, 48], [86, 62], [93, 40]].map(([x, y]) => `<a class="h2">${lines(x + '%', y + '%')}</a>`).join('');
+      if (isLetter) toc = [38, 46, 36, 56, 34, 44, 36, 42].map((x) => `<a class="h2">${b(x + '%')}</a>`).join('');   // 직접 수정: 목차는 항목 이름만 한 줄(letter.js 두 단 제목)
       else {
         const h2 = [64, 82, 71, 58, 77, 68], h3 = [52, 66, 44, 78, 58, 70, 47, 62, 84, 55, 40, 73], n = [5, 6, 3, 5, 4, 6];
         let k = 0;
@@ -294,8 +294,9 @@ ${KEYS}
       const P = (...ws) => `<p>${lines(...ws.map((w) => w + '%'))}</p>`;
       let main;
       if (isLetter) {
+        const H2 = (l, t) => `<h2><span class="lt-label">${b(l)}</span><span class="lt-title">${b(t)}</span></h2>`;   // 직접 수정: 두 단 제목(위 작은 항목 이름 · 아래 큰 문구)
         main = `<div class="doc-intro"><p class="eyebrow">${b('3em')}</p><h1>${b('5em')}</h1></div><article class="md">`
-          + `<h2>${b('82%')}</h2>${P(97, 93, 96, 90, 95, 62)}${P(95, 97, 91, 94, 48)}${P(96, 92, 58)}<h2>${b('74%')}</h2>${P(94, 97, 90, 96, 56)}${P(97, 92, 95, 66)}</article>`;
+          + `${H2('5em', '62%')}${P(97, 93, 96, 90, 95, 62)}${P(95, 97, 91, 94, 48)}${P(96, 92, 58)}${H2('6.5em', '54%')}${P(94, 97, 90, 96, 56)}${P(97, 92, 95, 66)}</article>`;
       } else {
         const meta = [['2.2em', '6.6em'], ['2.2em', '11.6em'], ['2.2em', '1.4em'], ['2.2em', '30em']].map(([x, y]) => `<div><dt>${b(x)}</dt><dd>${b(y)}</dd></div>`).join('')
           + `<div class="role"><dt>${b('4.4em')}</dt><dd>${b('88%')}</dd></div>`;

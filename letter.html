@@ -15,6 +15,36 @@
 <link rel="stylesheet" href="theme/theme.css" />
 <link rel="stylesheet" href="theme/theme-light.css" />
 <style>:root { --measure: 40rem; }
+/* 직접 추가(가독성): 문단 사이를 한 줄 높이 가까이(12px → 1.4em ≈ 22px) — 긴 문단이 한 덩어리로 보이지 않게. 인쇄는 줄 간격 1.6에 맞춰 1em */
+.md p { margin: 1.4em 0; }
+@media print { .md p { margin: 1em 0; } }
+/* 직접 추가(가독성): 본문 글자 — 16px·줄 간격 1.65·#C7C7CC → 17px·1.8·제목 쪽으로 35% 밝게(한 줄 약 56자 → 52자, 줄 사이 숨 쉴 틈). 밝은 모드는 같은 식으로 한 단계 진하게 */
+.md p { font-size: 17px; line-height: 1.8; color: color-mix(in srgb, var(--body) 65%, var(--ink)); }
+@media print {
+  @page { margin: 16mm 20mm 18mm; }   /* 좌우 15 → 20mm: 한 줄 약 58자 → 50자 */
+  .md p { font-size: 11pt; line-height: 1.7; }   /* 1.75면 5쪽째에 3줄만 남아 1.7로 — 4쪽 */
+}
+/* 직접 추가(가독성): 두 단 제목 — 위 작은 줄 = 번호·항목 이름(목차와 같은 글), 아래 큰 줄 = 문구. letter.js가 "문구 — 항목"을 나눔(md는 그대로) */
+.md h2 .lt-label { display: block; font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--accent-ink); margin-bottom: 6px; }
+.md h2 .lt-title { display: block; }
+/* 직접 추가(가독성): 본문 속 프로젝트 이름 → 그 프로젝트 상세 문서(절마다 처음 나올 때만). 글자색만 강조, 밑줄은 마우스를 올릴 때 */
+.md a.lt-proj { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent-ink) 55%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.md a.lt-proj:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
+@media print {
+  .md h2 { break-inside: avoid; }   /* 두 단 제목의 위 줄(항목 이름)만 쪽 끝에 남지 않게 */
+  .md h2 .lt-label { font-size: 9.5pt; margin-bottom: 3pt; }
+  .md a.lt-proj { color: inherit; text-decoration: none; }
+}
+/* 직접 추가(가독성): 형광펜 — 본문 문단의 **굵게**(md 그대로)를 글자 아래 1/3(60~94%)만 칠한 밑줄형으로. 인용(모토)의 굵게는 그대로.
+   색(--hl): 밝은 모드 = 목차 선택 칸과 같은 --accent-soft(#CEE0F4). 어두운 모드의 --accent-soft(#001224)는 검은 바탕에서 거의 안 보여 강조색 30%(#002244 근처).
+   인쇄 = 밝은 모드와 비슷한 강조색 19% + 흰색. 절마다 한 구절 정도만 — 많아지면 어느 것도 눈에 띄지 않음 */
+.md > p strong { --hl: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--ink); font-weight: 600; padding: 0 .1em; margin: 0 -.1em;
+  background: linear-gradient(transparent 60%, var(--hl) 60%, var(--hl) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+:root[data-pf-mode="light"] .md > p strong { --hl: var(--accent-soft); }
+@media print { .md > p strong, :root[data-pf-mode="light"] .md > p strong { --hl: color-mix(in srgb, var(--accent) 19%, #fff);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style><!-- 글만 있는 문서라 글줄을 템플릿 기본 40rem(640px)으로 — 기술문서는 표·그림 때문에 45rem -->
 <script>try { const m = localStorage.getItem('pf-mode'); if (m ? m === 'light' : matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.pfMode = 'light'; } catch (e) {}</script>
 <script src="assets/page-anchor.js"></script><!-- 직접 추가: 같은 페이지 안 이동은 주소를 바꾸지 않고, 새로고침하면 보던 위치 그대로 + 로딩 그레이박스. <head>에서 외부 스크립트보다 먼저(그레이박스가 "불러오는 중…"보다 먼저 보이게) -->

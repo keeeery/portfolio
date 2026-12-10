@@ -27,6 +27,45 @@
   const title = h1?.text || '자기소개서';
   h1?.el.remove();
   const headings = hs.filter((h) => h !== h1);
+  // 직접 추가(가독성): 두 단 제목 — "1. 문구 — 항목" → 위 작은 줄 "1. 항목", 아래 큰 줄 "문구". 목차에는 "1. 항목"만(짧게). md·제목 id는 그대로
+  headings.forEach((h) => {
+    const m = h.level === 2 && h.text.match(/^(\d+\.\s*)?(.+?)\s+—\s+(.+)$/);
+    if (!m) return;
+    h.label = `${m[1] || ''}${m[3]}`;
+    h.el.innerHTML = `<span class="lt-label">${esc(h.label)}</span><span class="lt-title">${esc(m[2])}</span>`;
+  });
+  // 직접 추가(가독성): 본문 속 '프로젝트 이름'(작은따옴표) → 그 프로젝트 상세 문서. 절(h2)마다 처음 나올 때만, 따옴표는 글로 남김
+  const projIds = [...(pf.projects || []), ...(pf.others || [])];
+  const projs = (await Promise.all(projIds.map((id) => PF.loadJSON(`data/projects/${encodeURIComponent(id)}.json`).then((p) => p?.title && { id, title: p.title }).catch(() => null)))).filter(Boolean);
+  if (projs.length) {
+    const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`'(${projs.map((p) => reEsc(p.title)).join('|')})'`, 'g');
+    const byTitle = new Map(projs.map((p) => [p.title, p]));
+    let seen = new Set();
+    for (const el of frag.children) {
+      if (el.tagName === 'H2') { seen = new Set(); continue; }
+      if (el.tagName !== 'P') continue;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('a, code') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+      const nodes = []; for (let n; (n = walker.nextNode());) nodes.push(n);
+      for (const n of nodes) {
+        const s = n.nodeValue; let last = 0, out = null;
+        re.lastIndex = 0;
+        for (let mm; (mm = re.exec(s));) {
+          const p = byTitle.get(mm[1]);
+          if (seen.has(p.id)) continue;
+          seen.add(p.id);
+          out ??= document.createDocumentFragment();
+          out.append(s.slice(last, mm.index + 1));
+          const a = document.createElement('a');
+          a.className = 'lt-proj'; a.href = `doc.html?p=${encodeURIComponent(p.id)}`; a.textContent = p.title;
+          a.title = `${p.title} 프로젝트 문서`;
+          out.append(a);
+          last = mm.index + 1 + p.title.length;
+        }
+        if (out) { out.append(s.slice(last)); n.replaceWith(out); }
+      }
+    }
+  }
   document.title = `${title}${name ? ' · ' + name : ''}`;
 
   root.innerHTML = `
@@ -77,7 +116,7 @@
   document.getElementById('doc').replaceChildren(frag);
 
   const toc = headings.filter((h) => h.level === 2 || h.level === 3);
-  const tocHtml = toc.map((h) => `<a class="h${h.level}" href="#${esc(h.id)}">${esc(h.text)}</a>`).join('');
+  const tocHtml = toc.map((h) => `<a class="h${h.level}" href="#${esc(h.id)}">${esc(h.label || h.text)}</a>`).join('');
   document.querySelectorAll('.toc-links').forEach((el) => { el.innerHTML = tocHtml; });
   PF.fitSides?.();                                                      // 페이지 끝에서 목차·오른쪽 칸이 머리 줄과 겹치지 않게
 

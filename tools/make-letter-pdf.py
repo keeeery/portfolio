@@ -69,6 +69,10 @@ def main():
         if font_css:
             cdp.eval(sid, "(async()=>{const s=document.createElement('style');s.textContent=" + json.dumps(font_css) + ";document.head.appendChild(s);"
                           "try{await Promise.race([Promise.all([document.fonts.load('400 16px Pretendard','한A'),document.fonts.load('700 16px Pretendard','한A')]),new Promise(r=>setTimeout(r,15000))]);}catch(e){} await new Promise(r=>setTimeout(r,300));})()")
+        base = mp.guess_base()   # 본문 속 프로젝트 이름 링크(doc.html?p=…)가 PDF에서 localhost로 남지 않게 GitHub Pages 주소로 — 포트폴리오 PDF(make-pdf.py)와 같은 방식
+        if base:
+            cdp.eval(sid, "(()=>{const b=" + json.dumps(base) + ";document.querySelectorAll('a[href]').forEach((a)=>{const h=a.getAttribute('href');"
+                          "if(h&&!h.startsWith('#')&&!/^[a-z][a-z0-9+.-]*:/i.test(h))a.setAttribute('href',new URL(h,b).href);});})()")
         cdp.send("Emulation.setEmulatedMedia", {"media": "print"}, sid)
         pdf = cdp.send("Page.printToPDF", {"printBackground": True, "preferCSSPageSize": True,
                                            "displayHeaderFooter": False, "generateTaggedPDF": True}, sid)
