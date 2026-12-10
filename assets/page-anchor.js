@@ -98,10 +98,15 @@
     const cut = (r, c) => ({ l: Math.max(r.left, c.l), t: Math.max(r.top, c.t), r: Math.min(r.right, c.r), b: Math.min(r.bottom, c.b) });
     const add = (r, k, c) => { const x = cut(r, c); if (x.r - x.l > 1 && x.b - x.t > 1 && out.length < 600) out.push([Math.round(x.l), Math.round(x.t), Math.round(x.r - x.l), Math.round(x.b - x.t), k]); };
     const walk = (el, c) => {
-      if (out.length >= 600 || el.matches('script, style, noscript, template, .pf-sb, .pf-skel, dialog:not([open]), svg, .fe-shot:not(.on), .cap, .cap-pill, .hero-pill, .tcap, .cv-screens, .mmd-src, .site-head, header.top, .glance, .pdf-menu, html.pf-rail-open .rail')) return;   // 아이콘(svg)·기능 소개의 위아래로 흐리게 비치는 장(지금 보이는 한 장 .on만 그림)·캡슐 바·표지 대표 화면·다이어그램 원문 접는 상자·포트폴리오 페이지 상단 바·한눈에·링크 상자,
+      if (out.length >= 600 || el.matches('script, style, noscript, template, .pf-sb, .pf-skel, dialog:not([open]), svg, .fe-shot:not(.on), .cap, .cap-pill, .hero-pill, .tcap, .mmd-src, .site-head, header.top, .glance, .pdf-menu, html.pf-rail-open .rail')) return;   // 아이콘(svg)·기능 소개의 위아래로 흐리게 비치는 장(지금 보이는 한 장 .on만 그림)·캡슐 바·표지 대표 화면·다이어그램 원문 접는 상자·포트폴리오 페이지 상단 바·한눈에·링크 상자,
       //   열어 둔 채 떠나도 다시 열면 닫혀 있는 것(포트폴리오 페이지 [PDF] 메뉴·좁은 화면에서 단추로 연 오른쪽 카드 칸)은 빼기
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return;
+      if (el.matches('.cv-screens')) {                             // 직접 수정(2026-12-10): 표지 대표 화면 줄은 가운데(지금) 카드 한 장만 그림 자리로 — 옆 카드 · 진행도 캡슐은 빼기
+        const cur = el.querySelector('.cv-row > li:not(.side) .cv-shot');
+        if (cur) add(cur.getBoundingClientRect(), 1, c);
+        return;
+      }
       if (/blur\(/.test(cs.filter)) return;                       // 흐리게 깐 배경 그림(프로젝트 소개 배경·표지 번짐)
       const r = el.getBoundingClientRect();
       if (cs.display !== 'contents') {
@@ -213,33 +218,30 @@ ${SHINE('.pf-skel i')}
 .pf-skel .sk-bars { position: absolute; inset: 0; }
 .pf-skel i.sk-s { position: absolute; margin: 0; border-radius: 5px; }       /* 떠나기 전 화면 모양(글 줄) */
 .pf-skel i.sk-s.sk-m { border-radius: 10px; }                                 /* 그림 자리 */
-/* 포트폴리오 페이지 표지 — index.html #cover와 같은 규칙: 머리 막대 아래(56px)에서 위 여백, 머리말·이름·영문 이름·한 줄 정체성 두 줄,
-   대표 화면 줄(넓은 화면 4칸 · 휴대폰은 가운데 한 장 + 양옆이 살짝). 캡슐 바는 그리지 않고 자리만 둠(대표 화면 줄 크기가 실제와 같게) */
-.pf-skel .sk-cv { position: absolute; top: 56px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; padding: 64px 20px 0; box-sizing: border-box; }
-.pf-skel .sk-ln { display: flex; align-items: center; justify-content: center; width: 100%; }
+/* 포트폴리오 페이지 표지 — index.html #cover.cv-fit과 같은 규칙(직접 수정 2026-12-10, 사용자 요청: 가운데 카드 하나를 그림).
+   화면 맨 위부터 위 여백(휴대폰 103 · 넓은 화면 142) · 아래 32, 창이 더 길면 세로 가운데. 머리말 · 이름(16) · 한 줄 정체성 두 줄(32) · 가운데 카드(48) ·
+   진행도 캡슐(32) · 연락처 캡슐 바(32) — 두 캡슐은 그리지 않고 자리만. 영문 이름은 화면에 없으므로 그리지 않음 */
+.pf-skel .sk-cv { position: absolute; top: 0; left: 0; right: 0; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 103px 20px 32px; box-sizing: border-box; }
+.pf-skel .sk-ln { display: flex; align-items: center; justify-content: center; width: 100%; flex: none; }
 .pf-skel .sk-cv i { margin: 0; max-width: 100%; }
 .pf-skel .sk-l1 { height: 18px; } .pf-skel .sk-l1 i { width: 84px; height: 12px; }
-.pf-skel .sk-l2 { height: 60px; margin-top: 24px; } .pf-skel .sk-l2 i { width: 151px; height: 50px; border-radius: 10px; }
-.pf-skel .sk-l3 { height: 20px; margin-top: 16px; } .pf-skel .sk-l3 i { width: 122px; height: 12px; }
-.pf-skel .sk-l4 { height: 33px; margin-top: 40px; } .pf-skel .sk-l4 i { width: 328px; height: 22px; }
+.pf-skel .sk-l2 { height: 60px; margin-top: 16px; } .pf-skel .sk-l2 i { width: 151px; height: 50px; border-radius: 10px; }
+.pf-skel .sk-l4 { height: 33px; margin-top: 32px; } .pf-skel .sk-l4 i { width: 328px; height: 22px; }
 .pf-skel .sk-l5 { height: 33px; } .pf-skel .sk-l5 i { width: 343px; height: 22px; }
-.pf-skel .sk-stage { width: 100%; margin-top: 96px; }
-.pf-skel .sk-shots { display: flex; justify-content: center; gap: 12px; }
-.pf-skel .sk-shots i { flex: 0 0 304px; height: 228px; border-radius: 12px; }
-.pf-skel .sk-shots i:nth-child(4) { display: none; }
-.pf-skel .sk-shots i { visibility: hidden; }                  /* 대표 화면 4장은 그리지 않고 자리만(실제 떠오름이 걷힌 뒤 보이게) */
-.pf-skel .sk-pill { height: 56px; margin-top: 134px; }        /* 캡슐 바 자리(그리지 않음) */
+.pf-skel .sk-stage { flex: none; margin-top: 48px; width: min(480px, 78vw); }
+.pf-skel .sk-stage i { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; }   /* 가운데 카드(대표 화면 한 장) */
+.pf-skel .sk-ctrl { flex: none; height: 48px; margin-top: 32px; }   /* 진행도 캡슐 자리(그리지 않음) */
+.pf-skel .sk-pill { flex: none; height: 56px; margin-top: 32px; }   /* 연락처 캡슐 바 자리(그리지 않음) */
 @media (min-width: 760px) {
-  .pf-skel .sk-cv { height: calc(100svh - 56px); min-height: 560px;
-    padding: clamp(48px, calc(47.5svh - 375.5px), 138px) clamp(32px, 5vw, 120px) clamp(20px, 4.5svh, 48px); }
+  .pf-skel .sk-cv { padding: 142px clamp(32px, 5vw, 120px) 32px; }
   .pf-skel .sk-l2 { height: 96px; } .pf-skel .sk-l2 i { width: 242px; height: 80px; border-radius: 14px; }
-  .pf-skel .sk-l3 { height: 24px; } .pf-skel .sk-l3 i { width: 139px; height: 14px; }
   .pf-skel .sk-l4 { height: 40px; } .pf-skel .sk-l4 i { width: 689px; height: 28px; }
   .pf-skel .sk-l5 { height: 40px; } .pf-skel .sk-l5 i { width: 317px; height: 28px; }
-  .pf-skel .sk-stage { margin-top: 0; flex: 1 1 0; min-height: 0; container-type: size; display: grid; place-items: center; --cv-pad: clamp(48px, 8svh, 96px); }
-  .pf-skel .sk-shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; width: min(100%, max(400px, calc((100cqh - 2 * var(--cv-pad)) * 16 / 3 + 54px))); }
-  .pf-skel .sk-shots i, .pf-skel .sk-shots i:nth-child(4) { display: block; height: auto; aspect-ratio: 4 / 3; }
-  .pf-skel .sk-pill { height: 64px; margin-top: 0; }
+  .pf-skel .sk-stage { width: min(576px, calc(100vw - 2 * (20px + clamp(48px, 6vw, 120px)))); }
+  .pf-skel .sk-stage i { border-radius: 14px; }
+  .pf-skel .sk-ctrl { height: 56px; }
+  .pf-skel .sk-pill { height: 64px; }
 }
 .pf-skel .sk-t { height: 30px; width: 58%; margin-bottom: 28px; }
 /* 슬라이드 — deck-kit.js fit()·deck-kit.css와 같은 규칙: 장면은 하단 바(54px)를 뺀 자리에 16:9로 꽉 맞춰 가운데, 모서리 없음.
@@ -363,7 +365,7 @@ ${KEYS}
         sr.innerHTML = `<style>${pageCss()}\n${DOC_CSS}</style>${docHtml()}`;
       } else {                                                   // 포트폴리오 페이지: 맨 위 표지 모양
         const ln = (n) => `<div class="sk-ln sk-l${n}"><i></i></div>`;
-        el.innerHTML = `<div class="sk-cv sk-breathe">${ln(1)}${ln(2)}${ln(3)}${ln(4)}${ln(5)}<div class="sk-stage"><div class="sk-shots"><i></i><i></i><i></i><i></i></div></div><div class="sk-pill"></div></div>`;
+        el.innerHTML = `<div class="sk-cv sk-breathe">${ln(1)}${ln(2)}${ln(4)}${ln(5)}<div class="sk-stage"><i></i></div><div class="sk-ctrl"></div><div class="sk-pill"></div></div>`;
       }
       const glow = document.createElement('div'); glow.className = 'sk-glow'; glow.innerHTML = '<div class="sk-band"></div>';
       (el.shadowRoot || el).append(glow);                          // 막대들 위(마지막 자식) — 상세 문서는 shadow 안
