@@ -44,7 +44,7 @@
   /* 프로젝트 요약: [대표 그림 200 | 프로젝트명 220 | 본문] → 프로젝트명 칸을 줄이고 본문 칸을 넓힘 */
   .gl-row { grid-template-columns: 200px 150px minmax(0, 1fr) !important; }
   /* 기타 프로젝트: 카드 2열(2+1) → 세로 1열(카드 안 배치는 아래 「가로 카드」 묶음) */
-  #others .grid { grid-template-columns: 1fr !important; gap: 20px !important; }
+  #others .oc-track { grid-template-columns: 1fr !important; gap: 20px !important; }
   #others .card-print .mt-auto { margin-top: 0 !important; padding-top: 16px !important; }
   /* 연락처: PROJECT를 CONTACT 아래로, LINK를 오른쪽 넓은 칸으로 — 링크 이름과 주소를 한 줄에 */
   #contact .cols3 { grid-template-columns: 35fr 65fr !important; column-gap: 48px !important; row-gap: 40px !important; }
@@ -109,7 +109,7 @@
 }
 @media print {
   /* 기타 프로젝트: 카드 오른쪽 외곽선이 절 끝에 붙어 잘려 보임 → 카드 묶음 양옆에 2px 여유 */
-  #others .grid { padding: 0 2px !important; }
+  #others .oc-track { padding: 0 2px !important; }
 }
 @media print {
   /* 기타 프로젝트: 카드 본문 글씨를 조금 줄여(소개 15 → 13px · 구현 범위 14 → 12px) 카드 높이를 그림(4:3, 352×264) 높이에 맞춤 */
@@ -118,7 +118,7 @@
 }
 @media print {
   /* 기타 프로젝트: 세 카드 높이를 같게(가장 높은 카드에 맞춤) */
-  #others .grid { grid-auto-rows: 1fr !important; }
+  #others .oc-track { grid-auto-rows: 1fr !important; }
 }
 @media print {
   /* 기타 프로젝트 카드 안: 제목~구현 범위는 위에, 기술 태그·링크는 아래에 붙임(사이의 남는 높이는 빈 줄 하나가 가져감) */
@@ -132,4 +132,15 @@
   .gl-row { padding: 18px 0 !important; }
   .gl-row:first-child { padding-top: 0 !important; }
   .gl-row:last-child { padding-bottom: 0 !important; }
+}
+@media print {
+  /* 기타 프로젝트: 카드가 4장 — 모든 카드를 같은 크기로 한 쪽에. 칩 좌우 여백 11 → 8·칩 사이 8 → 6(Nutrifit 태그를 한 줄로), 카드 안 간격을 줄임(카드 사이 24·절 머리 아래 28), 그림 칸 352 → 300px */
+  #others .oc-track { gap: 24px !important; grid-auto-rows: 1fr !important; }
+  #others .card-print .mt-5 { gap: 6px !important; margin-top: 10px !important; }
+  #others .card-print .chip { padding-left: 8px !important; padding-right: 8px !important; }
+  #others .card-print > .mt-4 { margin-top: 8px !important; }
+  #others .card-print > .mt-3 { margin-top: 6px !important; }
+  #others .card-print .mt-auto { padding-top: 8px !important; }
+  #others .card-print { grid-template-columns: 300px minmax(0, 1fr); min-height: 225px; padding: 12px 22px 12px 0 !important; }
+  #others .card-print > .lc-shot { margin: -12px 0 !important; }
 }
