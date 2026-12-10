@@ -491,7 +491,9 @@
     /* 보이는 장 수 밖의 카드는 숨기지 않고 반투명으로(.dim — 카드가 줄 안쪽 폭 안에 다 들어오지 않으면), 넓은 화면은 줄을 화면 양 끝까지 늘려 옆 카드가 바깥 여백에 비침.
        카드 왼쪽 끝은 그대로 제목과 같은 줄(늘린 만큼 안쪽 여백) · 화면 밖으로 나간 만큼은 절에서 잘라 가로 스크롤이 생기지 않음 */
     .oc-item { transition: opacity .35s ease; }
-    .oc-item.dim { opacity: .35; }
+    .oc-item.dim { opacity: .35; cursor: pointer; }
+    .oc-item.dim:hover { opacity: .5; }   /* 누르면 그 카드로 넘어감 */
+    .oc-item.dim a { cursor: pointer; }
     #others { overflow-x: clip; }
     @media (min-width: 760px) {
       .oc-track { --oc-bleed: max(32px, calc(50vw - 488px));   /* 화면 끝까지 = (100vw − 내용 폭 976px) / 2, 좁으면 .wrap 안쪽 여백 32px · %는 scroll-padding에서 기준이 달라 쓰지 않음 */ margin-inline: calc(-1 * var(--oc-bleed)); padding-inline: var(--oc-bleed); scroll-padding-inline: var(--oc-bleed); }
@@ -2210,13 +2212,23 @@
         const step = it.getBoundingClientRect().width + gap, n = Math.max(1, Math.round((inner + gap) / step));
         el.scrollBy({ left: d * n * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       };
+      // 반투명(보이는 장 밖) 카드를 누르면 링크를 열지 않고 그 카드가 다 보이는 곳까지만 넘김(직접 추가 2026-12-10) — 오른쪽 카드는 보이는 칸의 맨 끝, 왼쪽 카드는 맨 앞에 오게. 카드 수와 상관없이 누른 카드 기준
+      const pick = (e) => {
+        const el = track.current, it = e.target.closest?.('.oc-item');
+        if (!el || !it || !it.classList.contains('dim') || !el.contains(it)) return;
+        e.preventDefault(); e.stopPropagation();
+        const cs = getComputedStyle(el), r = el.getBoundingClientRect(), b = it.getBoundingClientRect();
+        const L = r.left + parseFloat(cs.paddingLeft), R = r.right - parseFloat(cs.paddingRight);
+        const dx = b.right > R ? b.right - R : b.left < L ? b.left - L : 0;
+        if (dx) el.scrollBy({ left: dx, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      };
       const chev = (d) => <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
       return (
         <section id="others" className="sec pb-24 md:pb-32 pt-[calc(6rem_-_5mm)] md:pt-[calc(8rem_-_5mm)]">
           <div className="wrap">
             <SecHead en={t('en.others')} title={t('page.others')} />
             <div className="oc reveal">
-              <div ref={track} className="oc-track">{cards.map((c) => <LinkCard key={c.id || c.title} c={c} />)}</div>
+              <div ref={track} className="oc-track" onClickCapture={pick}>{cards.map((c) => <LinkCard key={c.id || c.title} c={c} />)}</div>
               <div className={`oc-nav no-print${nav.l || nav.r ? ' over' : ''}`}>
                 <button type="button" className={`oc-btn oc-prev${nav.l ? ' on' : ''}`} aria-label="이전 프로젝트" disabled={!nav.l} onClick={() => go(-1)}>{chev(-1)}</button>
                 <button type="button" className={`oc-btn oc-next${nav.r ? ' on' : ''}`} aria-label="다음 프로젝트" disabled={!nav.r} onClick={() => go(1)}>{chev(1)}</button>
