@@ -144,3 +144,9 @@
   #others .card-print { grid-template-columns: 300px minmax(0, 1fr); min-height: 225px; padding: 12px 22px 12px 0 !important; }
   #others .card-print > .lc-shot { margin: -12px 0 !important; }
 }
+@media print {
+  /* 흐린 배경: 화면은 흐림을 입힌 작은 캔버스를 쓰고 원본 그림을 감춤(.lite) → 도구가 굳힐 그림이 없어 검은 배경이 됨.
+     인쇄에서는 원본 그림을 다시 보이고 캔버스는 숨겨, 도구가 원본 그림 + 같은 흐림으로 쪽 배경을 굳히게 */
+  .proj-backdrop.lite img { display: block !important; }
+  .proj-backdrop canvas { display: none !important; }
+}
