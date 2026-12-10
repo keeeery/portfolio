@@ -134,10 +134,10 @@
   .gl-row:last-child { padding-bottom: 0 !important; }
 }
 @media print {
-  /* 기타 프로젝트: 카드가 4장 — 모든 카드를 같은 크기로 한 쪽에. 칩 좌우 여백 11 → 8·칩 사이 8 → 6(Nutrifit 태그를 한 줄로), 카드 안 간격을 줄임(카드 사이 24·절 머리 아래 28), 그림 칸 352 → 300px */
+  /* 기타 프로젝트: 카드가 4장 — 모든 카드를 같은 크기로 한 쪽에. 칩 좌우 여백 11 → 7·칩 사이 8 → 5(Nutrifit 태그를 한 줄로), 카드 안 간격을 줄임(카드 사이 24·절 머리 아래 28), 그림 칸 352 → 300px */
   #others .oc-track { gap: 24px !important; grid-auto-rows: 1fr !important; }
-  #others .card-print .mt-5 { gap: 6px !important; margin-top: 10px !important; }
-  #others .card-print .chip { padding-left: 8px !important; padding-right: 8px !important; }
+  #others .card-print .mt-5 { gap: 5px !important; margin-top: 10px !important; }
+  #others .card-print .chip { padding-left: 7px !important; padding-right: 7px !important; }
   #others .card-print > .mt-4 { margin-top: 8px !important; }
   #others .card-print > .mt-3 { margin-top: 6px !important; }
   #others .card-print .mt-auto { padding-top: 8px !important; }

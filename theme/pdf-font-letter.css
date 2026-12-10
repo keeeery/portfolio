@@ -1,5 +1,5 @@
-/* 자기소개서 PDF 전용 글꼴 손질(theme/pdf-font.css 뒤에 덧씌움) — 글만 빽빽한 문서라 제목·강조가 더 굵어 보여 한 단계 낮춤.
-   제목 800 → ExtraBold(포트폴리오는 Heavy) · 강조 700 → Bold(포트폴리오는 ExtraBold). 본문(400 → Medium)은 그대로.
-   tools/make-letter-pdf.py만 읽음. 되돌리기: 이 파일을 지우면 포트폴리오와 같은 매핑으로 돌아갑니다. */
-@font-face { font-family: 'Apple SD Gothic Neo Fit'; font-weight: 700; src: local('AppleSDGothicNeo-Bold'); ascent-override: 95%; descent-override: 24%; line-gap-override: 0%; }
-@font-face { font-family: 'Apple SD Gothic Neo Fit'; font-weight: 800; src: local('AppleSDGothicNeo-ExtraBold'); ascent-override: 95%; descent-override: 24%; line-gap-override: 0%; }
+/* 자기소개서 PDF 전용 글꼴 손질(theme/pdf-font.css 뒤에 덧씌움) — tools/make-letter-pdf.py만 읽음, 웹페이지(letter.html)는 그대로.
+   포트폴리오 PDF와 같은 글꼴 형식으로 맞춤(2026-12-10): 글꼴 Pretendard · 본문 400(PDF에서 Medium, pdf-font.css) · 강조 700 · 제목 700(Bold).
+   자기소개서 페이지는 상세 문서 모양(assets/doc.css)이라 제목(h1·h2)과 이름 머리말이 800(ExtraBold) — 포트폴리오 제목과 같은 700으로 낮춤.
+   되돌리기: 아래 줄을 지우면 페이지 굵기(제목 800) 그대로. */
+h1, h2, .eyebrow { font-weight: 700 !important; }

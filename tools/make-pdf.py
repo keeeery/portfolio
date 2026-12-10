@@ -530,6 +530,20 @@ WAIT_JS = r"""(async () => {
   return generic ? 'generic' : (document.documentElement.dataset.pfReady || 'no');
 })()"""
 
+# 찍기 직전 글꼴 기다리기: 인쇄 배치·글씨 크기를 바꾼 뒤 새로 필요해진 웹 글꼴(덧씌운 @font-face 포함)을 다 받을 때까지(최대 20초).
+#   배치를 한 번 계산시켜 글꼴 요청을 시작하게 한 뒤 document.fonts.ready를 기다리고, 받는 중인 글꼴이 남으면 한 번 더
+FONTS_SETTLE_JS = r"""(async () => {
+  if (!document.fonts) return 0;
+  const t = (ms) => new Promise((r) => setTimeout(r, ms)), end = Date.now() + 20000;
+  for (let i = 0; i < 3 && Date.now() < end; i++) {
+    void document.body.offsetHeight; await t(100);
+    await Promise.race([document.fonts.ready, t(Math.max(0, end - Date.now()))]);
+    if (![...document.fonts].some((f) => f.status === 'loading')) break;
+  }
+  await t(200);
+  return [...document.fonts].filter((f) => f.status === 'loading').length;
+})()"""
+
 # 템플릿의 PFPage가 없는 페이지용 간단 점검
 GENERIC_AUDIT_JS = r"""JSON.stringify({ ready: 'yes', generic: true, errors: [],
   images: { total: document.images.length, broken: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.src).map((i) => i.getAttribute('src')), pending: [] },
@@ -792,6 +806,7 @@ def print_pdf(env, chrome, url, profile, layout_px, want_audit, css_text, cfg, b
             canvas_stats = cdp.eval(sid, f"{CANVAS_IMG_JS}({comp_opts[0]}, {comp_opts[1] / 100})")
         backdrops = cdp.eval(sid, f"{BACKDROP_JS}({cfg['contrast']}, {scale}, {json.dumps(cfg['backdrop'])})")
         keep = cdp.eval(sid, f"{KEEP_JS}({scale}, {ref_scale}, {cfg['keep']}, {cfg['ratio']}, {json.dumps(cfg['root'])}, {json.dumps(cfg['caption'])})")
+        cdp.eval(sid, FONTS_SETTLE_JS)                                                   # 덧씌운 CSS가 부른 웹 글꼴(pdf-font.css 등)을 다 받은 뒤 찍음
         pdf = cdp.send("Page.printToPDF", {"printBackground": True, "preferCSSPageSize": True, "scale": scale,
                                            "displayHeaderFooter": False, "generateTaggedPDF": True}, sid)
         layout = None
