@@ -2231,6 +2231,51 @@
         set(b, k);
         scrollTo({ top: y, behavior: pinned ? 'instant' : 'smooth' });
       }));
+      // 키보드: ↓·PageDown / ↑·PageUp 한 번에 기능 하나씩.
+      //   화면이 고정된 동안 — 다음·이전 항목으로 바로 넘김(점을 누른 것과 같음, 게이지는 빈 상태에서 시작)
+      //   첫 항목에서 ↑·마지막 항목에서 ↓ — 고정 구간 끝으로 옮긴 뒤 평소만큼 스크롤(고정이 풀려 다음·앞 절로)
+      //   밖에서 누른 키가 고정 구간 안으로 들어가려 하면 — 첫 항목(위에서 올 때)·마지막 항목(아래에서 올 때)에 멈춤
+      //   키를 누르고 있으면(자동 반복) 항목이 바뀐 뒤 HOLD만큼 기다렸다가 다음으로 — 전환 애니메이션(.5초)이 끝나고 잠깐 보인 뒤 넘어감.
+      //   따로따로 누르는 키는 기다리지 않음
+      const KEY_DIR = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
+      const HOLD = 700;
+      let lastKeyStep = 0;
+      addEventListener('keydown', (e) => {
+        const dir = KEY_DIR[e.key], el = e.target;
+        if (!dir || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !wide()) return;
+        if (el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName || '')) return;
+        const now = performance.now(), delta = e.key.startsWith('Page') ? innerHeight * 0.875 : 40;   // 브라우저 기본 이동량(↑↓ 40px, Page 화면의 7/8)
+        for (const b of blocks) {
+          const { start, step } = geo(b), n = b.items.length, end = start + step * n;
+          const y0 = b.lock && now < b.lock.until ? b.lock.y : scrollY;   // 키·점으로 부드럽게 이동하는 중이면 도착할 자리 기준
+          const pinned = scrollY >= start - 2 && scrollY <= end + 2;
+          const at = (k) => Math.ceil(start + step * k) + 1;
+          const go = (k) => {
+            b.lock = pinned ? null : { y: at(k), until: now + 1500 }; b.pending = null; clearTimeout(b.timer);
+            set(b, k);
+            scrollTo({ top: at(k), behavior: pinned ? 'instant' : 'smooth' });
+          };
+          const leave = (edge, top) => {
+            b.lock = null; b.pending = null; clearTimeout(b.timer);
+            if (pinned) scrollTo({ top: edge, behavior: 'instant' });   // 고정 중이라 끝으로 옮겨도 화면은 그대로
+            scrollTo({ top, behavior: 'smooth' });
+          };
+          let act = null;
+          if (y0 >= start - 2 && y0 < end) {                              // 고정 구간 안
+            const k = Math.max(0, Math.min(n - 1, Math.floor((y0 - start) / step))), j = k + dir;
+            if (j >= 0 && j < n) act = () => go(j);
+            else if (dir > 0) act = () => leave(Math.floor(end), Math.floor(end) + delta);
+            else act = () => leave(Math.ceil(start), Math.ceil(start) - delta);
+          } else if (dir > 0 && y0 < start - 2 && y0 + delta > start) act = () => go(0);
+          else if (dir < 0 && y0 >= end && y0 - delta < end) act = () => go(n - 1);
+          if (!act) continue;
+          e.preventDefault();                                            // 기다리는 동안에도 기본 스크롤은 막음(항목을 건너뛰지 않게)
+          if (e.repeat && now - lastKeyStep < HOLD) return;
+          lastKeyStep = now;
+          act();
+          return;
+        }
+      });
       update();
       addEventListener('scroll', update, { passive: true });
       addEventListener('resize', update);
