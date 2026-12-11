@@ -156,3 +156,8 @@
   .proj-backdrop.lite img { display: block !important; }
   .proj-backdrop canvas { display: none !important; }
 }
+@media print {
+  /* 한눈에 보기: Arcanist 한 줄 소개만 4줄 → 네 카드 모두 3줄로(링크 줄 높이가 같아짐). 칸 사이 24 → 16, 한 줄 소개 자간 −3%·글씨 14 → 12.5px(종이 위 8.7 → 8.3pt) */
+  #glance .gl { column-gap: 16px !important; }
+  #glance .gl-sum { letter-spacing: -0.03em !important; font-size: 12.5px !important; }
+}
