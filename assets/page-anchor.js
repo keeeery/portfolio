@@ -108,6 +108,7 @@
         return;
       }
       if (/blur\(/.test(cs.filter)) return;                       // 흐리게 깐 배경 그림(프로젝트 소개 배경·표지 번짐)
+      if (el.matches('.proj-backdrop')) return;                     // 직접 수정(2026-12-11): 프로젝트 소개 배경은 미리 흐린 캔버스(필터 없음)라 위 규칙에 안 걸려 절 전체가 그림 자리로 덮였음
       const r = el.getBoundingClientRect();
       if (cs.display !== 'contents') {
         if (cs.position === 'fixed') c = { l: 0, t: 0, r: W, b: H };
