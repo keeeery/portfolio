@@ -72,11 +72,17 @@
 }
 
 @media print {
-  /* 링크 캡슐을 기능 소개 아래 → 프로젝트 소개 쪽 맨 아래로(기능 소개 쪽에 여유). 같은 부품(.cap-inline, 휴대폰용 자리)을 켜고 기능 소개 뒤 캡슐은 끔 */
-  .pg > .cap:not(.cap-inline) { display: none !important; }
-  .sec.proj .cap-inline { display: flex !important; position: static !important; left: auto !important; transform: none !important; max-width: 100% !important; margin: 40px auto 0 !important; }
-  .sec.proj .cap-inline .cap-pill { visibility: visible !important; opacity: 1 !important; transform: none !important; animation: none !important; }
-  .sec.proj .cap-inline .cap-row, .sec.proj .cap-inline .cb-full { animation: none !important; opacity: 1 !important; filter: none !important; }
+  /* 링크 캡슐을 기능 소개 아래 → 프로젝트 소개 쪽 맨 아래로(기능 소개 쪽에 여유).
+     페이지에는 이제 떠 있는 캡슐(.pg > .cap, 기능 소개 뒤) 하나뿐이라(2026-11-30 제자리 캡슐 제거), 문서 순서는 그대로 두고
+     앵커 위치(anchor)로 프로젝트 소개 내용 끝(.wrap 아래) 40px에 겹쳐 놓음 — 흐름 밖이라 쪽 나눔·쪽 이름(장 표지 배경)에 영향 없음 */
+  .pg { position: relative !important; anchor-scope: --pf-proj-end; }
+  .pg > .sec.proj > .wrap { anchor-name: --pf-proj-end; }
+  .pg > .cap { display: flex !important; position: absolute !important; position-anchor: --pf-proj-end; top: calc(anchor(bottom) + 40px) !important; bottom: auto !important;
+               left: anchor(left) !important; right: anchor(right) !important; transform: none !important; max-width: 100% !important; margin: 0 auto !important; z-index: 5;
+               /* 프로젝트 소개 쪽(어두운 장 표지)과 같은 색 — 캡슐은 그 절 밖이라 절의 색 변수를 받지 못함 */
+               color-scheme: dark; --card: #1D1D1F; --line: #2C2C2E; --ink: #F5F5F7; --muted: color-mix(in srgb, #C7C7CC 85%, #F5F5F7); --sub: #86868B; --accent-ink: var(--accent); color: var(--ink); }
+  .pg > .cap .cap-pill { visibility: visible !important; opacity: 1 !important; transform: none !important; animation: none !important; }
+  .pg > .cap .cap-row, .pg > .cap .cap-row > *, .pg > .cap .cb-full { animation: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
   /* 링크 캡슐: 화면의 뒤 흐림(backdrop-filter)·큰 그림자가 PDF에서 회색 사각형으로 찍혀, 인쇄에서는 끄고 바탕 + 외곽선 1px의 캡슐로 */
   .cap .cap-shade, .cap .cb-ring, .cap .cap-dot { display: none !important; }
   .cap .cb-full { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; clip-path: none !important;
