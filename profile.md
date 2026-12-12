@@ -49,7 +49,7 @@ UI·연출처럼 눈에 띄는 부분부터 입력 타이밍·시인성처럼 �
   - 서버 권위 상태 동기화 (Folk Sack)
   - 로비 · 대기방 · 게임 진행 흐름 (Folk Sack)
 - URP 렌더링 · 셰이더
-  - HLSL 셰이더 연출 구현 (ODDITY)
+  - HLSL 셰이더 연출 (ODDITY)
   - RendererFeature 외곽선 · 가려진 대상 실루엣 (ODDITY)
   - Shader Graph · Light 화면 연출 (Arcanist)
 

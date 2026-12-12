@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11",
+  "generatedAt": "2026-12-13",
   "profile": {
     "name": "주현진",
     "nameEn": "JU HYUNJIN",
@@ -104,7 +104,7 @@
       "name": "URP 렌더링 · 셰이더",
       "evidence": [
         {
-          "text": "HLSL 셰이더 연출 구현",
+          "text": "HLSL 셰이더 연출",
           "project": "1-ODDITY"
         },
         {
