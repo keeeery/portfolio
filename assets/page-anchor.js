@@ -220,7 +220,7 @@ ${SHINE('.pf-skel i')}
 .pf-skel i.sk-s { position: absolute; margin: 0; border-radius: 5px; }       /* 떠나기 전 화면 모양(글 줄) */
 .pf-skel i.sk-s.sk-m { border-radius: 10px; }                                 /* 그림 자리 */
 /* 포트폴리오 페이지 표지 — index.html #cover.cv-fit과 같은 규칙(직접 수정 2026-12-10, 사용자 요청: 가운데 카드 하나를 그림).
-   화면 맨 위부터 위 여백(휴대폰 103 · 넓은 화면 142) · 아래 32, 창이 더 길면 세로 가운데. 머리말 · 이름(16) · 한 줄 정체성 두 줄(32) · 가운데 카드(48) ·
+   화면 맨 위부터 위 여백(휴대폰 103 · 넓은 화면 142) · 아래 32, 창이 더 길면 휴대폰은 세로 가운데 · 넓은 화면은 위에 붙임. 머리말 · 이름(16) · 한 줄 정체성 두 줄(32) · 가운데 카드(48) ·
    진행도 캡슐(32) · 연락처 캡슐 바(32) — 두 캡슐은 그리지 않고 자리만. 영문 이름은 화면에 없으므로 그리지 않음 */
 .pf-skel .sk-cv { position: absolute; top: 0; left: 0; right: 0; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 103px 20px 32px; box-sizing: border-box; }
@@ -235,7 +235,7 @@ ${SHINE('.pf-skel i')}
 .pf-skel .sk-ctrl { flex: none; height: 48px; margin-top: 32px; }   /* 진행도 캡슐 자리(그리지 않음) */
 .pf-skel .sk-pill { flex: none; height: 56px; margin-top: 32px; }   /* 연락처 캡슐 바 자리(그리지 않음) */
 @media (min-width: 760px) {
-  .pf-skel .sk-cv { padding: 142px clamp(32px, 5vw, 120px) 32px; }
+  .pf-skel .sk-cv { padding: 142px clamp(32px, 5vw, 120px) 32px; justify-content: flex-start; }   /* 직접 수정(2026-12-13): 창이 길어도 위 여백 142px 그대로(index.html #cover.cv-fit과 같게) */
   .pf-skel .sk-l2 { height: 96px; } .pf-skel .sk-l2 i { width: 242px; height: 80px; border-radius: 14px; }
   .pf-skel .sk-l4 { height: 40px; } .pf-skel .sk-l4 i { width: 689px; height: 28px; }
   .pf-skel .sk-l5 { height: 40px; } .pf-skel .sk-l5 i { width: 317px; height: 28px; }

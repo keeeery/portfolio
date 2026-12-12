@@ -276,6 +276,19 @@
     }
     @media (max-width: 759px) { .cap.out .cap-pill { transform: none; animation: cap-out-x .55s both; } .cap.out .cap-body .cb-full { animation: cap-hide .55s both, cap-fade-out .55s both; } }   /* 직접 수정(2026-11-30): 휴대폰은 가라앉지 않음 — 제자리에서 동그라미로 접힌 뒤 흐려져 사라짐. 투명도 페이드는 바깥 틀(.cap-pill)이 아니라 몸통(.cb-full) 자신에 — 바깥 틀의 투명도가 1보다 작으면 뒤 흐림이 풀려 접히는 도중 몸통이 갑자기 투명해 보였음 */   /* 직접 수정(2026-11-30): 사라질 때 가라앉지 않음 — 제자리에서 동그라미로 접힌 뒤 흐려져 사라짐(예전 cap-out: 아래로 가라앉음) */
     @keyframes cap-fade-out { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
+    /* 직접 수정(2026-12-13): 휴대폰 접힘 다듬기 — 시뮬레이터 녹화에서 ① 버튼 줄이 흐려지며(blur) 파란 첫 버튼이 번진 채 점이 겹쳐 나타나고
+       ② 0.2초 남짓에 급히 접힌 뒤 ③ 점이 먼저 사라지고 빈 회색 동그라미만 남아 흐려졌음.
+       → 점은 처음부터 첫 버튼 그대로(같은 자리 · 크기 · 색) 보이고 버튼 줄은 투명도만으로 빠르게 사라짐, 접힘은 .7초 중 앞 45%,
+         다 접힌 동그라미(몸통 + 점)는 잠깐 머문 뒤 한 덩어리로 작아지며 함께 흐려짐(캡슐 전체 scale — 투명도는 바깥 틀이 아니라 몸통 · 점 각자에) */
+    @media (max-width: 759px) {
+      .cap.out .cap-pill { transform: none; transform-origin: calc(var(--cap-h, 46px) / 2) 50%; animation: cap-out-x .7s both, cap-out-s .7s both; }
+      .cap.out .cap-body .cb-full { animation: cap-hide .7s both, cap-out-fade .7s both; }
+      .cap.out .cap-pill .cap-dot { animation: cap-out-fade .7s both, cap-dot-shrink .7s both; }   /* 아래 공용 규칙(.cap.out .cap-dot)보다 우선 */
+      .cap.out .cap-pill .cap-row { animation: cap-out-row .7s both, cap-row-edge-out .7s both; }
+    }
+    @keyframes cap-out-row { 0% { opacity: 1; } 18%, 100% { opacity: 0; } }
+    @keyframes cap-out-fade { 0%, 55% { opacity: 1; animation-timing-function: cubic-bezier(.5,0,.75,0); } 88%, 100% { opacity: 0; } }   /* 작아짐(cap-out-s)과 같은 곡선 — 다 흐려진 뒤에야 작아지지 않게 */
+    @keyframes cap-out-s { 0%, 55% { scale: 1; animation-timing-function: cubic-bezier(.5,0,.75,0); } 88%, 100% { scale: .55; } }
     .cap.out .cb-full { animation: cap-hide .55s both; }
     .cap.out .cb-ring-l { animation: cap-ring-out .55s both; }
     .cap.out .cb-ring-r { animation: cap-shrink-r .55s both, cap-ring-out .55s both; }
@@ -567,6 +580,10 @@
        영문 이름(profile.md nameEn)은 화면에서 뺌(2026-12-10 사용자 결정) — 인쇄 · 제출 PDF에는 남음.
        맨 위에서는 머리 막대가 숨어 있으므로 그 자리(--top-h)까지 첫 화면으로 씀(위로 당김). 창이 첫 화면보다 높으면 세로 가운데(#cover flex),
        낮으면 첫 화면이 그만큼 길어지고 연락처 캡슐 바(.hero-cap)만 화면 아래에 떠서 따라오다가 제자리에 닿으면 머묾. 예전(같은 날): 창 높이에 맞춰 카드 크기를 정하고 두 캡슐을 겹치게 함 — 걷어 냄 */
+    /* 직접 추가(2026-12-13): 머리 막대의 음수 아래 바깥 여백(.site-head.ext, −37px)과 첫 화면을 위로 당기는 음수 여백(−56px)이 서로 겹쳐(마진 상쇄) 더 큰 쪽만 남으면
+       첫 프로젝트에 들어서며 막대가 늘어날 때(.ext) 페이지 전체가 37px 밀렸음(ODDITY 캡슐이 나올 때 화면이 튐 — Safari는 스크롤 보정이 없어 그대로 보임).
+       #main을 새 블록 흐름으로 만들어 두 여백이 겹치지 않고 더해지게 함 → 막대가 늘어나도 페이지 길이 · 위치가 그대로 */
+    @media screen { #main { display: flow-root; } }
     @media screen {
       #cover.cv-fit { margin-top: calc(-1 * var(--top-h)); min-height: 100svh; }
       #cover.cv-fit > .wrap { padding-top: 103px; padding-bottom: 32px; }
@@ -585,6 +602,9 @@
       #cover.cv-fit { --cv-gutter: clamp(32px, 5vw, 120px); --cv-peek: clamp(48px, 6vw, 120px);   /* --cv-peek: 옆 카드가 화면 가장자리에 보이는 폭 */
                       --cv-card: min(576px, calc(100vw - 2 * (20px + var(--cv-peek)))); }
       #cover.cv-fit > .wrap { box-sizing: border-box; max-width: none; padding-inline: var(--cv-gutter); padding-top: 142px; }
+      /* 직접 수정(2026-12-13, 사용자 요청): 창이 첫 화면(1080px)보다 커도 위 여백은 142px 그대로 — 세로 가운데(items-center)를 빼고 위에 붙임.
+         첫 화면은 여전히 창 높이를 채우고(min-height 100svh), 남는 높이는 아래(연락처 캡슐 바 밑)로 감. 예전: 1300px 창에서 위 여백 252px · 1440px 창에서 322px */
+      #cover.cv-fit { align-items: flex-start; }
       #cover.cv-fit .wrap > p.relative { width: 100%; }   /* 폭 고정(최대 760px) — FitLines 판단이 1px 차이로 흔들리지 않게 */
       #cover.cv-fit .cv-screens { --cv-card: inherit; --cv-w: var(--cv-card); }   /* 카드 크기는 #cover.cv-fit에서 정한 값 */
     }
@@ -598,8 +618,8 @@
     @media (max-width: 759px) { .cv-screens { --cv-dots-gap: 24px; --cv-ctrl-h: 48px; } }
     .cv-row { position: relative; display: flex; gap: var(--cv-g); margin: 0; padding: 0; list-style: none;
               transform: translateX(calc((100% - var(--cv-w)) / 2 - var(--cv-i, 0) * (var(--cv-w) + var(--cv-g)))); transition: transform 1s cubic-bezier(.455,.03,.515,.955); }   /* 직접 수정(2026-12-11): Apple 갤러리 넘김과 같게 — 1초 · easeInOutQuad(재서 맞춤) */
-    .cv-row.rewind { transition-duration: 1.1s; }
-    .cv-row > li { flex: 0 0 var(--cv-w); min-width: 0; transition: opacity .35s ease; }
+    .cv-row.rewind, .cv-row.rewind > li { transition-duration: 1.1s; }
+    .cv-row > li { flex: 0 0 var(--cv-w); min-width: 0; transition: opacity 1s cubic-bezier(.455,.03,.515,.955); }   /* 직접 수정(2026-12-13, 사용자 요청): 옆 카드 흐림 전환을 카드 넘김과 같은 시간 · 곡선으로(예전 .35s ease — 다음 카드가 가운데에 닿기 전에 먼저 밝아졌음). 되돌아갈 때(.rewind)는 1.1초 */
     /* 지금 카드가 아닌 카드(.side): 기타 프로젝트 넘김 줄(.oc-item.dim)과 같이 반투명(.35, 올리면 .5) — Apple과 달리 카드가 화면 폭을 꽉 채우지 않아 여러 장이 함께 보이므로
        지금 카드를 구분하려고 남김(2026-12-10 사용자 결정). 누르면 링크를 열지 않고 그 카드로 넘어가므로 [자세히 보기] 판은 없음(CoverScreens) */
     .cv-row > li.side { opacity: .35; cursor: pointer; }
@@ -787,6 +807,10 @@
       /* 직접 수정(2026-12-10): 위로 스크롤해 첫 화면으로 돌아갈 때(html.hd-leave, bindTopBar가 .3초 동안) 머리 막대가
          바로 사라지지 않고 아래로 스크롤해 숨을 때(hd-hide)와 같게 위로 미끄러져 숨음 */
       html.hd-leave .site-head:not(.show) { opacity: 1; visibility: hidden; transition: transform .28s cubic-bezier(.5,0,.75,0), visibility 0s linear .28s; }
+      /* 직접 수정(2026-12-13): 첫 화면에서 아래로 내려가며 첫 화면 절반을 지날 때(막대가 아직 한 번도 안 보인 채 hd-hide가 됨 — html.hd-quiet, bindTopBar)는
+         숨는 움직임 없이 바로 숨김. 위 hd-hide 규칙대로면 .28초 동안 투명도 1 · visible이 되어, 화면 위로 밀려나 있어도 Safari가 그 막대 바탕색으로
+         시계 칸을 칠한 띠(레터박스)를 남겼음(시뮬레이터 확인) */
+      html.hd-hide.hd-quiet .site-head:not(.show) { opacity: 0; visibility: hidden; transition: none; }
     }
     /* 직접 수정(2026-11-30): 머리 막대 메뉴 줄이 넘칠 때 남은 쪽 끝 흐림(캡슐 바 .cap-row와 같은 방식, 화살표 없음) — 클래스는 bindTopBar가 붙임 */
     .nav-fade { --fl: 0px; --fr: 0px;
@@ -1300,7 +1324,7 @@
       // 직접 수정(2026-11-30): 휴대폰은 첫 화면을 지난 뒤 위로 스크롤할 때만 머리 막대가 내려옴(아래로 스크롤하면 숨음, html.hd-hide). 화면 모드 · PDF 버튼은 페이지 맨 위 붙박이 한 벌 + 막대와 함께 나오는 한 벌(2026-12-11).
       //   손가락 떨림에 깜박이지 않게 같은 방향으로 6px 넘게 움직였을 때만 방향을 바꿈. 넓은 화면은 그대로(기능 소개가 머리 막대 아래에 붙어 고정되므로)
       const mob = matchMedia('(max-width: 759px)');
-      let lastY = scrollY, up = true, leaveT = 0;
+      let lastY = scrollY, up = true, leaveT = 0, quiet = true;
       const update = () => {
         const y = scrollY;
         if (Math.abs(y - lastY) > 6) { up = y < lastY; lastY = y; }
@@ -1308,8 +1332,11 @@
         const past = cover ? cover.getBoundingClientRect().bottom <= cover.offsetHeight / 2 : !gate || gate.getBoundingClientRect().top <= headBottom(head) + 1;
         const hide = mob.matches && past && !up && !head.matches(':has(:focus-visible)');
         const show = past && !hide;
+        // 직접 추가(2026-12-13): 첫 화면을 지난 뒤 막대가 아직 한 번도 안 보였으면(quiet) 숨을 때 움직임 없이 바로 숨김 — CSS html.hd-quiet(Safari 시계 칸 띠 방지)
+        if (!past) quiet = true; else if (show) quiet = false;
+        html.classList.toggle('hd-quiet', quiet);
         html.classList.toggle('hd-hide', hide);
-        html.classList.toggle('hd-on', show);                             // 직접 추가(2026-12-11): 휴대폰 머리 막대용 화면 모드 · PDF 버튼(.tt-bar)이 막대와 함께 나오고 숨게
+        html.classList.toggle('hd-on', show);                            // 직접 추가(2026-12-11): 휴대폰 머리 막대용 화면 모드 · PDF 버튼(.tt-bar)이 막대와 함께 나오고 숨게
         // 직접 수정(2026-12-10): 휴대폰에서 보이던 머리 막대가 첫 화면으로 돌아가며 숨을 때는 .3초 동안 hd-leave — 바로 사라지지 않고 올라가 숨는 움직임을 보임
         if (mob.matches && cur === true && !show && !hide) {
           html.classList.add('hd-leave'); clearTimeout(leaveT);
@@ -1889,7 +1916,7 @@
           if (on) { clearTimeout(x.t); cap.classList.remove('out'); }
           else if (x.on) {                                               // 사라질 때: 접혀서 가라앉는 동안(.55초)만 .out
             cap.classList.remove('still');
-            if (motion() && !settling) { cap.classList.add('out'); clearTimeout(x.t); x.t = setTimeout(() => cap.classList.remove('out'), 600); }
+            if (motion() && !settling) { cap.classList.add('out'); clearTimeout(x.t); x.t = setTimeout(() => cap.classList.remove('out'), 750); }   // 휴대폰 접힘 .7초(넓은 화면 .55초)
           }
           x.on = on;
           cap.classList.toggle('on', x.on);
