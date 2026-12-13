@@ -220,7 +220,7 @@ ${SHINE('.pf-skel i')}
 .pf-skel i.sk-s { position: absolute; margin: 0; border-radius: 5px; }       /* 떠나기 전 화면 모양(글 줄) */
 .pf-skel i.sk-s.sk-m { border-radius: 10px; }                                 /* 그림 자리 */
 /* 포트폴리오 페이지 표지 — index.html #cover.cv-fit과 같은 규칙(직접 수정 2026-12-10, 사용자 요청: 가운데 카드 하나를 그림).
-   화면 맨 위부터 위 여백(휴대폰 103 · 넓은 화면 142) · 아래 32, 창이 더 길면 휴대폰은 세로 가운데 · 넓은 화면은 위에 붙임. 머리말 · 이름(16) · 한 줄 정체성 두 줄(32) · 가운데 카드(48) ·
+   화면 맨 위부터 위 여백(휴대폰 103 · 넓은 화면 142) · 아래 32, 창이 더 길면 휴대폰은 세로 가운데 · 넓은 화면은 남는 높이를 위 40 : 아래 60으로. 머리말 · 이름(16) · 한 줄 정체성 두 줄(32) · 가운데 카드(48) ·
    진행도 캡슐(32) · 연락처 캡슐 바(32) — 두 캡슐은 그리지 않고 자리만. 영문 이름은 화면에 없으므로 그리지 않음 */
 .pf-skel .sk-cv { position: absolute; top: 0; left: 0; right: 0; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 103px 20px 32px; box-sizing: border-box; }
@@ -235,14 +235,19 @@ ${SHINE('.pf-skel i')}
 .pf-skel .sk-ctrl { flex: none; height: 48px; margin-top: 32px; }   /* 진행도 캡슐 자리(그리지 않음) */
 .pf-skel .sk-pill { flex: none; height: 56px; margin-top: 32px; }   /* 연락처 캡슐 바 자리(그리지 않음) */
 @media (min-width: 760px) {
-  .pf-skel .sk-cv { padding: 142px clamp(32px, 5vw, 120px) 32px; justify-content: flex-start; }   /* 직접 수정(2026-12-13): 창이 길어도 위 여백 142px 그대로(index.html #cover.cv-fit과 같게) */
+  .pf-skel .sk-cv { padding: max(138px, calc(138px + (100svh - 1104px) * .4)) clamp(32px, 5vw, 120px) 32px; justify-content: flex-start; }   /* 직접 수정(2026-12-13): 위 여백 138px, 창이 높으면 남는 높이를 위 40 : 아래 60으로(index.html #cover.cv-fit과 같게) */
   .pf-skel .sk-l2 { height: 96px; } .pf-skel .sk-l2 i { width: 242px; height: 80px; border-radius: 14px; }
-  .pf-skel .sk-l4 { height: 40px; } .pf-skel .sk-l4 i { width: 689px; height: 28px; }
+  .pf-skel .sk-stage { margin-top: 52px; }   /* 직접 수정(2026-12-13): 이름 ↔ 한 줄 정체성 40 · 한 줄 정체성 ↔ 카드 52(index.html과 같게) */
+  .pf-skel .sk-l4 { height: 40px; margin-top: 40px; } .pf-skel .sk-l4 i { width: 689px; height: 28px; }
   .pf-skel .sk-l5 { height: 40px; } .pf-skel .sk-l5 i { width: 317px; height: 28px; }
   .pf-skel .sk-stage { width: min(576px, calc(100vw - 2 * (20px + clamp(48px, 6vw, 120px)))); }
   .pf-skel .sk-stage i { border-radius: 14px; }
   .pf-skel .sk-ctrl { height: 56px; }
-  .pf-skel .sk-pill { height: 64px; }
+  .pf-skel .sk-pill { height: 64px; margin-top: 48px; }   /* 진행도 캡슐 ↔ 연락처 캡슐 바 48(index.html과 같게) */
+}
+@media (min-width: 760px) and (max-height: 1103px) {   /* 직접 수정(2026-12-13): 창이 첫 화면보다 낮으면 간격 32 · 44, 위 여백 창 높이 − 842px(96~138) — index.html과 같게 */
+  .pf-skel .sk-cv { padding-top: clamp(96px, calc(100svh - 842px), 138px); }
+  .pf-skel .sk-l4 { margin-top: 32px; } .pf-skel .sk-stage { margin-top: 44px; }
 }
 .pf-skel .sk-t { height: 30px; width: 58%; margin-bottom: 28px; }
 /* 슬라이드 — deck-kit.js fit()·deck-kit.css와 같은 규칙: 장면은 하단 바(54px)를 뺀 자리에 16:9로 꽉 맞춰 가운데, 모서리 없음.

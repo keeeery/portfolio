@@ -601,12 +601,26 @@
     @media screen and (min-width: 760px) {
       #cover.cv-fit { --cv-gutter: clamp(32px, 5vw, 120px); --cv-peek: clamp(48px, 6vw, 120px);   /* --cv-peek: 옆 카드가 화면 가장자리에 보이는 폭 */
                       --cv-card: min(576px, calc(100vw - 2 * (20px + var(--cv-peek)))); }
-      #cover.cv-fit > .wrap { box-sizing: border-box; max-width: none; padding-inline: var(--cv-gutter); padding-top: 142px; }
-      /* 직접 수정(2026-12-13, 사용자 요청): 창이 첫 화면(1080px)보다 커도 위 여백은 142px 그대로 — 세로 가운데(items-center)를 빼고 위에 붙임.
-         첫 화면은 여전히 창 높이를 채우고(min-height 100svh), 남는 높이는 아래(연락처 캡슐 바 밑)로 감. 예전: 1300px 창에서 위 여백 252px · 1440px 창에서 322px */
+      #cover.cv-fit > .wrap { box-sizing: border-box; max-width: none; padding-inline: var(--cv-gutter); padding-top: 138px; }   /* 직접 수정(2026-12-13, 사용자 요청): 위 여백 142 → 138px */
+      /* 직접 수정(2026-12-13, 사용자 요청): 창이 첫 화면(1104px)보다 높으면 남는 높이를 위 40 : 아래 60으로 나눔 — 위 여백 = 138 + (창 높이 − 1104) × 0.4.
+         1262px 창: 머리말 202 · 캡슐 바 아래 122, 1440px 창: 머리말 273 · 아래 229. 화면 맨 위 버튼(아래 끝 56px)이 위 여백 안에 있어 눈에는 위가 덜 비어 보이므로 기본 여백(142 · 32)은 두고 남는 높이만 나눔.
+         예전(같은 날): 남는 높이 45 : 55(조금 아래로 보임) → 빈칸 전체 45 : 55(1262px 창 머리말 146 — 위로 쏠림, 되돌림) */
       #cover.cv-fit { align-items: flex-start; }
+      #cover.cv-fit > .wrap { padding-top: max(138px, calc(138px + (100svh - 1104px) * .4)); }
+      /* 직접 수정(2026-12-13, 사용자 요청): 넓은 화면은 이름 ↔ 한 줄 정체성 32 → 40px, 한 줄 정체성 ↔ 카드 48 → 56px(조금씩만). 첫 화면 높이는 1080 → 1096px(캡슐 간격 48과 함께 1112px, 위 여백 138 · 한 줄 정체성 ↔ 카드 52로 1104px) */
+      #cover.cv-fit .wrap > p.relative { margin-top: 40px; }
+      #cover.cv-fit .cv-stage { padding-top: 52px; }   /* 56 → 52px(2026-12-13 사용자 요청 — 조금 넓어 보여서) */
+      #cover.cv-fit .cv-stage + div { margin-top: 48px; }   /* 직접 수정(2026-12-13, 사용자 요청): 진행도 캡슐 ↔ 연락처 캡슐 바 32 → 48px(넓은 화면 모든 높이) — 카드 조작과 연락처를 나눠 읽히게. 첫 화면 높이 +16 */
       #cover.cv-fit .wrap > p.relative { width: 100%; }   /* 폭 고정(최대 760px) — FitLines 판단이 1px 차이로 흔들리지 않게 */
       #cover.cv-fit .cv-screens { --cv-card: inherit; --cv-w: var(--cv-card); }   /* 카드 크기는 #cover.cv-fit에서 정한 값 */
+    }
+    /* 직접 수정(2026-12-13, 사용자 요청): 창이 첫 화면(1104px)보다 낮으면(1080p 모니터 브라우저는 페이지 높이 약 950px) 위 두 간격은 32 · 44px,
+       위 여백은 '화면 아래에 뜬 연락처 캡슐 바가 진행도 캡슐을 꼭 덮는 자리'(창 높이 − 842px)로 — 138px을 넘지 않고 96px보다 줄지 않음.
+       955px 창: 머리말 113 · 카드 아래 끝 831 · 캡슐 바 859(카드를 덮지 않음). 980px 창부터 138px(예전 설계: 988px 창에서 캡슐 바가 진행도 캡슐을 꼭 덮음) */
+    @media screen and (min-width: 760px) and (max-height: 1103px) {
+      #cover.cv-fit > .wrap { padding-top: clamp(96px, calc(100svh - 842px), 138px); }
+      #cover.cv-fit .wrap > p.relative { margin-top: 32px; }
+      #cover.cv-fit .cv-stage { padding-top: 44px; }   /* 48 → 44px(2026-12-13 사용자 요청) */
     }
     #cover { overflow-x: clip; }                                       /* 옆 카드가 화면 옆으로 나가도 가로 스크롤이 생기지 않게 */
     /* 카드 줄: 카드를 한 줄로 이어 놓고 지금 카드를 가운데에, 좌우에 앞뒤 카드가 보이게 — 3.5초마다 다음 카드가 가운데로 옴(--cv-i = 지금 카드 번호, CoverScreens가 바꿈).
