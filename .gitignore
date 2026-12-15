@@ -22,3 +22,6 @@ __pycache__/
 
 # README 초안 (로컬 전용)
 readme-drafts/
+
+# 이력서 PDF (/resume-make-pdf 결과 — 연락처·생년월일·사진이 들어 있어 로컬 전용)
+*-이력서.pdf
