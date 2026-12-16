@@ -485,3 +485,27 @@
 [data-pf-project="3-Arcanist"] #d-move-choice table.md-table :is(td, th):nth-child(2) { width: 420px; }
 [data-pf-project="3-Arcanist"] #d-move-choice .dk-stack > .cards.row { grid-template-columns: minmax(0, 1fr); --tl-w: 58.5px; row-gap: 40px; }   /* row-gap: 「이유」(이동)와 「보스·적」은 서로 다른 선택이라 표·카드 간격(20px)보다 넓게 띄움 */
 [data-pf-project="3-Arcanist"] #d-move-choice .cards.row .ncard[data-lb="보스·적"] > div > p { padding-right: 40px; }   /* 「(EnemyStateMachine)」과 「으로」가 줄에서 갈라지지 않게 */
+
+/* ── 공모전 발표 슬라이드(src/_contest-Arcanist, 2026-12-17) — 발표장에서 읽히게 표 글씨를 키움. 이 슬라이드에만 적용 ── */
+[data-pf-project="_contest-Arcanist"] .pf-scene table.md-table { font-size: 19px; line-height: 1.5; }
+[data-pf-project="_contest-Arcanist"] .pf-scene table.md-table th { font-size: 17px; padding: 10px 14px; }
+[data-pf-project="_contest-Arcanist"] .pf-scene table.md-table td { font-size: 19px; padding: 10px 14px; }
+[data-pf-project="_contest-Arcanist"] .pf-scene :is(.ncard, .dk-text .ncard, .dk.tight .ncard) p { font-size: 17px; }
+[data-pf-project="_contest-Arcanist"] #d-schedule table.md-table td { font-size: 17px; padding: 8px 14px; }   /* 9개월 일정 표 7줄이 한 장에 들어가게 */
+[data-pf-project="_contest-Arcanist"] #d-compare table.md-table :is(td, th):nth-child(2) { background: var(--accent-soft); font-weight: 700; }   /* 비교 표에서 Arcanist 열을 강조색 바탕으로 */
+[data-pf-project="_contest-Arcanist"] :is(#d-position, #d-training) { --pf-layout: stack; }   /* 경쟁 위치 — 표 위, 카드 두 장 아래(오른쪽 카드가 좁아 글이 길게 늘어지지 않게) */
+[data-pf-project="_contest-Arcanist"] #d-training table.md-table td { font-size: 17px; padding: 7px 14px; }   /* 훈련 연계 — 표 6줄과 카드 세 장이 한 장에 들어가게 */
+/* 밝은 화면에서는 밝은 판용 도표(.light.png)로 바꿔 그림 — 도표를 다시 만들면 charts/render-all.sh가 두 벌을 함께 만듦 */
+[data-pf-project="_contest-Arcanist"] .pf-scene .vbox[data-kind="image"] .vmedia:has(> img[src*="images/chart-"]) { background: var(--diagram-bg); box-sizing: border-box; padding: 12px; border-radius: calc(var(--radius) * .7); outline: none !important; }   /* 도표(바탕 투명 PNG, src/_contest-Arcanist/charts에서 만듦)는 다이어그램과 같은 판 */
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-venn.png"] { content: url(../src/_contest-Arcanist/images/chart-venn.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-compare.png"] { content: url(../src/_contest-Arcanist/images/chart-compare.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-market.png"] { content: url(../src/_contest-Arcanist/images/chart-market.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-position.png"] { content: url(../src/_contest-Arcanist/images/chart-position.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-revenue.png"] { content: url(../src/_contest-Arcanist/images/chart-revenue.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-progress.png"] { content: url(../src/_contest-Arcanist/images/chart-progress.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-roadmap.png"] { content: url(../src/_contest-Arcanist/images/chart-roadmap.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-cost.png"] { content: url(../src/_contest-Arcanist/images/chart-cost.light.png); }
+[data-pf-project="_contest-Arcanist"] #d-cost { --pf-layout: stack; }   /* 비용 — 가로로 긴 막대 위, 카드 두 장 아래 */
+[data-pf-project="_contest-Arcanist"] .pf-scene figure.vbox:has(img[src*="images/chart-"]) > figcaption.cap { display: none; }   /* 도표는 장면 제목이 곧 설명이라 캡션을 숨겨 도표를 크게(상세 문서에는 그대로) */
+[data-pf-project="_contest-Arcanist"] #d-problem { --pf-layout: side; }   /* 문제 — 벤 다이어그램 왼쪽 크게, 문제·해결·주 고객 카드 오른쪽 */
+[data-pf-project="_contest-Arcanist"] #d-parry-card .cards.row { grid-template-columns: 16fr 12fr 12fr; }   /* 패링·카드 — 카드 세 장을 위 영상(16:9·4:3·4:3, 같은 높이) 폭에 맞춰 ①②③ 아래에 한 장씩 */

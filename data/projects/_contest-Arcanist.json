@@ -1,0 +1,808 @@
+{
+  "schemaVersion": 2,
+  "id": "_contest-Arcanist",
+  "doc": "Pitch_Arcanist.md",
+  "title": "Arcanist",
+  "tagline": "카드 덱을 구성하고, 패링으로 게이지를 채워 카드를 뽑아 싸우는 플랫포머 액션 게임",
+  "cover": "images/cover-play-logo.png",
+  "coverLogo": null,
+  "team": {
+    "type": "solo",
+    "size": "1인",
+    "role": ""
+  },
+  "meta": [
+    {
+      "label": "분야",
+      "value": "게임"
+    },
+    {
+      "label": "장르·플랫폼",
+      "value": "2D 횡스크롤 액션, PC(Steam)"
+    },
+    {
+      "label": "참가 형태",
+      "value": "개인(1인 개발)"
+    },
+    {
+      "label": "시제품",
+      "value": "v0.0.2(Windows·macOS)"
+    }
+  ],
+  "tags": [],
+  "links": {
+    "github": "https://github.com/keeeery/Arcanist",
+    "video": "https://youtu.be/8hEJXeohnA8",
+    "extra": [
+      {
+        "label": "실행 빌드 v0.0.2",
+        "url": "https://github.com/keeeery/Arcanist/releases/tag/v0.0.2"
+      }
+    ]
+  },
+  "intent": null,
+  "highlights": [],
+  "troubleshooting": [],
+  "screenshots": [],
+  "retro": {
+    "achieved": [],
+    "regrets": [],
+    "plans": [],
+    "section": ""
+  },
+  "deck": {
+    "chapters": [
+      {
+        "key": "intro",
+        "title": "게임 소개",
+        "sectionPath": [
+          "1. 게임 소개"
+        ]
+      },
+      {
+        "key": "features",
+        "title": "핵심 기능",
+        "sectionPath": [
+          "2. 핵심 기능"
+        ]
+      },
+      {
+        "key": "market",
+        "title": "시장과 사업성",
+        "sectionPath": [
+          "3. 시장과 사업성"
+        ]
+      },
+      {
+        "key": "plan",
+        "title": "실행 계획",
+        "sectionPath": [
+          "4. 실행 계획"
+        ]
+      },
+      {
+        "key": "team",
+        "title": "팀과 훈련 연계, 필요한 지원",
+        "sectionPath": [
+          "5. 팀과 훈련 연계, 필요한 지원"
+        ]
+      },
+      {
+        "key": "appendix",
+        "title": "부록 — 질의응답 자료",
+        "sectionPath": [
+          "6. 부록 — 질의응답 자료"
+        ]
+      }
+    ],
+    "slides": [
+      {
+        "key": "item",
+        "chapter": "intro",
+        "layout": "visual",
+        "tab": "",
+        "title": {
+          "text": "1.1 Arcanist 한눈에",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "1. 게임 소개",
+          "1.1 Arcanist 한눈에"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/cover-play-logo.png",
+            "w": 948,
+            "h": 711,
+            "caption": {
+              "text": "Arcanist 로고와, 화염구로 적을 공격하는 플레이 화면",
+              "verbatim": true
+            }
+          },
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "항목|내용"
+          }
+        ]
+      },
+      {
+        "key": "problem",
+        "chapter": "intro",
+        "layout": "visual",
+        "tab": "",
+        "title": {
+          "text": "1.2 해결하려는 문제와 목표 고객",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "1. 게임 소개",
+          "1.2 해결하려는 문제와 목표 고객"
+        ],
+        "points": [
+          {
+            "label": "문제",
+            "text": "카드 조합으로 전투 방식을 바꾸는 덱빌딩의 재미와 적의 공격을 직접 막아 내는 액션의 손맛을 함께 담은 게임은 최근에야 나오기 시작했고, 횡스크롤로 방을 탐험하며 이 전투를 이어 가는 게임은 찾기 어렵습니다.",
+            "verbatim": true
+          },
+          {
+            "label": "해결",
+            "text": "Arcanist는 패링에 성공하면 카드 게이지가 차고, 그 게이지로 뽑은 카드를 실시간으로 사용하게 해 두 재미를 하나의 전투 흐름으로 묶습니다.",
+            "verbatim": true
+          },
+          {
+            "label": "주 고객",
+            "text": "20~30대, 덱빌딩·로그라이트와 2D 액션을 함께 즐기는 PC 게이머",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/chart-venn.png",
+            "w": 2800,
+            "h": 2120,
+            "caption": {
+              "text": "덱빌딩·패링 액션·횡스크롤 탐험이 겹치는 자리 — Arcanist",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "loop",
+        "chapter": "features",
+        "layout": "visual",
+        "tab": "",
+        "title": {
+          "text": "2.1 패링에서 시작해 전투로 돌아오는 루프",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "2. 핵심 기능",
+          "2.1 패링에서 시작해 전투로 돌아오는 루프"
+        ],
+        "points": [
+          {
+            "label": "",
+            "text": "모든 화살표가 전투로 돌아오고, 패링 성공이 카드 게이지와 카드 사용을 거쳐 다시 전투를 이어 가는 수단이 됩니다.",
+            "verbatim": true
+          },
+          {
+            "label": "",
+            "text": "보상으로 얻은 카드로 덱을 바꾸면 손에 들어오는 카드가 달라져, 같은 적도 다른 방식으로 상대하게 됩니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "mermaid",
+            "n": 1,
+            "fp": "flowchart TB"
+          }
+        ]
+      },
+      {
+        "key": "parry-card",
+        "chapter": "features",
+        "layout": "screens",
+        "tab": "",
+        "title": {
+          "text": "2.2 패링이 카드 자원이 되는 전투",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "패링은 방어이면서 카드를 뽑는 수단입니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "2. 핵심 기능",
+          "2.2 패링이 카드 자원이 되는 전투"
+        ],
+        "points": [
+          {
+            "label": "",
+            "text": "적의 공격이 닿기 직전에 패링하면 피해를 받지 않고, 카드 게이지가 3칸 찹니다.",
+            "verbatim": false
+          },
+          {
+            "label": "",
+            "text": "5칸이 차면 덱에서 카드 1장을 뽑습니다.",
+            "verbatim": true
+          },
+          {
+            "label": "",
+            "text": "Q/W/E 슬롯의 카드를 누르면 모션 중 정해진 순간에 효과가 나갑니다.",
+            "verbatim": false
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/parry-effect.mp4",
+            "w": 1920,
+            "h": 1080,
+            "caption": {
+              "text": "① 패링 성공 — 카드 게이지 충전",
+              "verbatim": true
+            }
+          },
+          {
+            "kind": "image",
+            "src": "images/card-draw.mp4",
+            "w": 1040,
+            "h": 780,
+            "caption": {
+              "text": "② 게이지가 차면 카드 드로우",
+              "verbatim": true
+            }
+          },
+          {
+            "kind": "image",
+            "src": "images/projectile-fireball.mp4",
+            "w": 840,
+            "h": 630,
+            "caption": {
+              "text": "③ 화염구 카드 사용",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "reward-deck",
+        "chapter": "features",
+        "layout": "screens",
+        "tab": "",
+        "title": {
+          "text": "2.3 보상과 덱 편성",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "2. 핵심 기능",
+          "2.3 보상과 덱 편성"
+        ],
+        "points": [
+          {
+            "label": "보상과 덱 편성",
+            "text": "방의 적을 모두 쓰러뜨리면 보상 카드 3장 중 1장을 두 번 고르고, 오벨리스크에서 덱을 편성합니다. 덱은 6~20장, 비용 합 8~14로 제한해 어떤 카드를 넣을지 고르게 합니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/reward-selection-crop.png",
+            "w": 1032,
+            "h": 774,
+            "caption": {
+              "text": "보상 선택 — 방 클리어 후 3장 중 1장",
+              "verbatim": true
+            }
+          },
+          {
+            "kind": "image",
+            "src": "images/deck-inventory-crop.png",
+            "w": 1140,
+            "h": 855,
+            "caption": {
+              "text": "덱 편성 — 오벨리스크에서 보유 카드를 덱에 넣고 빼는 화면",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "boss",
+        "chapter": "features",
+        "layout": "screens",
+        "tab": "",
+        "title": {
+          "text": "2.4 보스전과 죽어도 이어지는 진행",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "2. 핵심 기능",
+          "2.4 보스전과 죽어도 이어지는 진행"
+        ],
+        "points": [
+          {
+            "label": "보스전",
+            "text": "고대 수호 골렘이 플레이어와의 거리에 따라 공격 패턴을 바꿉니다. 일반 적과 보스의 공격 모두 같은 판정으로 패링할 수 있습니다.",
+            "verbatim": true
+          },
+          {
+            "label": "죽어도 이어지는 진행",
+            "text": "일반 방마다 체크포인트가 2곳 있어, 저장된 위치와 체력으로 복귀합니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/boss-combat-zoom.png",
+            "w": 900,
+            "h": 675,
+            "caption": {
+              "text": "보스전 — 고대 수호 골렘의 레이저 패턴",
+              "verbatim": true
+            }
+          },
+          {
+            "kind": "image",
+            "src": "images/respawn.png",
+            "w": 1920,
+            "h": 1080,
+            "caption": {
+              "text": "사망 후 체크포인트에서 부활 안내",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "compare",
+        "chapter": "features",
+        "layout": "full",
+        "tab": "",
+        "title": {
+          "text": "2.5 비슷한 게임과의 차이",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "2. 핵심 기능",
+          "2.5 비슷한 게임과의 차이"
+        ],
+        "points": [
+          {
+            "label": "차별점",
+            "text": "패링 성공을 카드 자원으로 연결하는 전투를, 횡스크롤 플랫포머에서 방을 탐험하며 일반 적과 보스를 상대하는 진행 안에 넣었습니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/chart-compare.png",
+            "w": 4400,
+            "h": 1488,
+            "caption": {
+              "text": "비슷한 게임과 갖춘 요소 비교 — 실시간 액션·카드 덱·방어 성공이 자원·횡스크롤 탐험",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "market-trend",
+        "chapter": "market",
+        "layout": "full",
+        "tab": "",
+        "title": {
+          "text": "3.1 시장의 흐름",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "PC 게임 시장은 국내외 모두 커지고 있고, 그 안에서 로그라이크 덱빌딩 장르는 신작과 매출이 빠르게 늘고 있습니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "3. 시장과 사업성",
+          "3.1 시장의 흐름"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/chart-market.png",
+            "w": 4400,
+            "h": 1832,
+            "caption": {
+              "text": "시장의 흐름 — 국내외 PC 게임 시장과 로그라이크 덱빌더 장르",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "position",
+        "chapter": "market",
+        "layout": "visual",
+        "tab": "",
+        "title": {
+          "text": "3.2 경쟁 상품과 Arcanist의 위치",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "3. 시장과 사업성",
+          "3.2 경쟁 상품과 Arcanist의 위치"
+        ],
+        "points": [
+          {
+            "label": "",
+            "text": "실시간 카드 덱 자리에는 이미 경쟁작이 있습니다. Arcanist는 이 전투를 횡스크롤 플랫포머의 방 탐험 안에 넣어, 이동·점프·대시로 지형을 넘으며 여러 적과 보스를 상대한다는 점이 다릅니다.",
+            "verbatim": true
+          },
+          {
+            "label": "",
+            "text": "조사한 범위(2026.12 Steam 검색)에서 패링·카드 연결과 횡스크롤 탐험을 함께 갖춘 게임은 찾지 못했습니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/chart-position.png",
+            "w": 4400,
+            "h": 1200,
+            "caption": {
+              "text": "전투 방식과 조합 요소로 본 경쟁 상품 지도",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "revenue",
+        "chapter": "market",
+        "layout": "full",
+        "tab": "",
+        "title": {
+          "text": "3.3 수익 모델과 판매 추정",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "Steam 유료 판매(한 번 구매). 앞서 해보기(Early Access)로 먼저 판매하며 구매자 의견을 받아 콘텐츠를 늘린 뒤 정식 출시합니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "3. 시장과 사업성",
+          "3.3 수익 모델과 판매 추정"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/chart-revenue.png",
+            "w": 4400,
+            "h": 1600,
+            "caption": {
+              "text": "판매가 비교와 앞서 해보기 출시 후 1년 예상 매출",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "promo",
+        "chapter": "market",
+        "layout": "overview",
+        "tab": "",
+        "title": {
+          "text": "3.4 수요를 모으고 판매를 늘리는 계획",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "3. 시장과 사업성",
+          "3.4 수요를 모으고 판매를 늘리는 계획"
+        ],
+        "points": [
+          {
+            "label": "출시 전 노출",
+            "text": "3개월차(2027.03)에 Steam 「출시 예정」 페이지를 열어 찜하기(위시리스트)를 모으고, 4개월차(2027.04)에 게임의 1·2장으로 앞서 해보기를 시작합니다.",
+            "verbatim": true
+          },
+          {
+            "label": "데모",
+            "text": "1장을 데모로 만들어 출시 예정 페이지에 함께 공개하고, 찜하기와 플레이 의견을 같이 모읍니다.",
+            "verbatim": true
+          },
+          {
+            "label": "테스트와 홍보를 함께",
+            "text": "개발 과정을 유튜브에 올리고, Discord 서버에서 앞서 해보기 구매자의 의견을 모읍니다.",
+            "verbatim": true
+          },
+          {
+            "label": "해외 판매",
+            "text": "지금은 한국어만 있는 게임에 영어를 더해 한국어·영어로 출시합니다.",
+            "verbatim": true
+          },
+          {
+            "label": "앞서 해보기 뒤 성장",
+            "text": "약 5개월 동안 구매자 의견으로 버그 수정·밸런스 패치를 하고, 3장과 마지막 4장·새 카드·유물을 더해 2027.09에 정식 출시합니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": []
+      },
+      {
+        "key": "status",
+        "chapter": "plan",
+        "layout": "full",
+        "tab": "",
+        "title": {
+          "text": "4.1 현재 진행 상황",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "4. 실행 계획",
+          "4.1 현재 진행 상황"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/chart-progress.png",
+            "w": 4400,
+            "h": 1600,
+            "caption": {
+              "text": "현재 진행 상황 — 콘텐츠와 시스템",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "feedback",
+        "chapter": "plan",
+        "layout": "full",
+        "tab": "",
+        "title": {
+          "text": "4.2 1차 시연 피드백과 그 뒤의 보완",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "4. 실행 계획",
+          "4.2 1차 시연 피드백과 그 뒤의 보완"
+        ],
+        "points": [
+          {
+            "label": "",
+            "text": "카드를 모아 덱을 바꾸는 재미를 살리려면 콘텐츠를 늘려야 합니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "구분|내용"
+          }
+        ]
+      },
+      {
+        "key": "schedule",
+        "chapter": "plan",
+        "layout": "full",
+        "tab": "",
+        "title": {
+          "text": "4.3 9개월 실행 일정",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "2027.01부터 9개월, 주 20시간(취업 준비와 병행) 기준입니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "4. 실행 계획",
+          "4.3 9개월 실행 일정"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/chart-roadmap.png",
+            "w": 4400,
+            "h": 1760,
+            "caption": {
+              "text": "9개월 실행 일정 — 2027.01~2027.09",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "cost",
+        "chapter": "plan",
+        "layout": "visual",
+        "tab": "",
+        "title": {
+          "text": "4.4 필요한 비용과 마련 방법",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "4. 실행 계획",
+          "4.4 필요한 비용과 마련 방법"
+        ],
+        "points": [
+          {
+            "label": "인력",
+            "text": "대표 1인(기획·프로그래밍·에셋 편집), 외주 없음. 아트는 상업 이용이 되는 에셋을 사서 직접 편집하고, 사운드는 Suno 유료 요금제로 제작합니다.",
+            "verbatim": true
+          },
+          {
+            "label": "기술·장비",
+            "text": "Unity 6.3·C#, 개발용 PC(Mac, Windows PC)를 이미 갖추고 있습니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/chart-cost.png",
+            "w": 4400,
+            "h": 464,
+            "caption": {
+              "text": "필요한 비용 약 $200의 구성",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "training",
+        "chapter": "team",
+        "layout": "visual",
+        "tab": "",
+        "title": {
+          "text": "5.1 1인 개발과 훈련 연계",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "5. 팀과 훈련 연계, 필요한 지원",
+          "5.1 1인 개발과 훈련 연계"
+        ],
+        "points": [
+          {
+            "label": "팀",
+            "text": "대표 1인이 기획·프로그래밍 전체를 맡습니다(취업 준비와 병행, 주 20시간).",
+            "verbatim": true
+          },
+          {
+            "label": "관련 경험",
+            "text": "Arcanist 1인 개발(전투·패링, 카드, 보상·덱 편성, 적 AI·보스, 저장·체크포인트)과 Unity 팀 프로젝트(3D 4인, 멀티플레이 3인)를 해 봤습니다.",
+            "verbatim": true
+          },
+          {
+            "label": "훈련에서 출발",
+            "text": "훈련 중 2D 개인 프로젝트로 약 2주 동안 만들어 2026.07.07 1차 시연을 했습니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "기술|이 아이템에서 사용한 곳"
+          }
+        ]
+      },
+      {
+        "key": "support",
+        "chapter": "team",
+        "layout": "full",
+        "tab": "",
+        "title": {
+          "text": "5.2 필요한 지원과 상금 사용 계획",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "5. 팀과 훈련 연계, 필요한 지원",
+          "5.2 필요한 지원과 상금 사용 계획"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "항목|내용"
+          }
+        ]
+      },
+      {
+        "key": "risk",
+        "chapter": "appendix",
+        "layout": "full",
+        "tab": "",
+        "title": {
+          "text": "6.1 예상되는 어려움과 대응",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "6. 부록 — 질의응답 자료",
+          "6.1 예상되는 어려움과 대응"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "예상되는 어려움|대응"
+          }
+        ]
+      },
+      {
+        "key": "failures",
+        "chapter": "appendix",
+        "layout": "full",
+        "tab": "",
+        "title": {
+          "text": "6.2 크게 실패한 비슷한 게임과 Arcanist의 대응",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "6. 부록 — 질의응답 자료",
+          "6.2 크게 실패한 비슷한 게임과 Arcanist의 대응"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "게임|결과와 원인|Arcanist에서 할 일"
+          }
+        ]
+      },
+      {
+        "key": "assets-ai",
+        "chapter": "appendix",
+        "layout": "full",
+        "tab": "",
+        "title": {
+          "text": "6.3 사용한 외부 자원과 생성형 AI",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "6. 부록 — 질의응답 자료",
+          "6.3 사용한 외부 자원과 생성형 AI"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "종류|내용|사용 범위·라이선스"
+          }
+        ]
+      }
+    ]
+  }
+}
