@@ -494,24 +494,24 @@
 [data-pf-project="_contest-Arcanist"] #d-schedule table.md-table td { font-size: 17px; padding: 8px 14px; }   /* 9개월 일정 표 7줄이 한 장에 들어가게 */
 [data-pf-project="_contest-Arcanist"] #d-compare table.md-table :is(td, th):nth-child(2) { background: var(--accent-soft); font-weight: 700; }   /* 비교 표에서 Arcanist 열을 강조색 바탕으로 */
 [data-pf-project="_contest-Arcanist"] :is(#d-position, #d-training) { --pf-layout: stack; }   /* 경쟁 위치 — 표 위, 카드 두 장 아래(오른쪽 카드가 좁아 글이 길게 늘어지지 않게) */
-[data-pf-project="_contest-Arcanist"] #d-training table.md-table td { font-size: 17px; padding: 9px 16px; }   /* 훈련 연계 — 표 6줄(카드는 빼고 도입 한 줄로) */
+[data-pf-project="_contest-Arcanist"] :is(#d-training, #d-support) table.md-table :is(td, th) { font-size: 19px; padding: 14px 18px; }   /* 24번 훈련 연계·25번 지원 — 표 글자를 다른 표와 같은 19px로, 줄 간격을 넓혀 장면 높이를 채움(표는 원래 세로 가운데) */
 /* 밝은 화면에서는 밝은 판용 도표(.light.png)로 바꿔 그림 — 도표를 다시 만들면 charts/render-all.sh가 두 벌을 함께 만듦 */
 [data-pf-project="_contest-Arcanist"] .pf-scene .vbox[data-kind="image"] .vmedia:has(> img[src*="images/chart-"]) { background: var(--diagram-bg); box-sizing: border-box; padding: 12px; border-radius: calc(var(--radius) * .7); outline: none !important; }   /* 도표(바탕 투명 PNG, src/_contest-Arcanist/charts에서 만듦)는 다이어그램과 같은 판 */
-html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-venn-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-venn-v12.light.png); }
-html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-compare-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-compare-v12.light.png); }
-html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-market-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-market-v12.light.png); }
-html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-position-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-position-v12.light.png); }
-html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-revenue-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-revenue-v12.light.png); }
-html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-progress-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-progress-v12.light.png); }
-html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-roadmap-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-roadmap-v12.light.png); }
-html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-cost-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-cost-v12.light.png); }
-html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-failures-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-failures-v12.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-venn-v13.png"] { content: url(../src/_contest-Arcanist/images/chart-venn-v13.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-compare-v13.png"] { content: url(../src/_contest-Arcanist/images/chart-compare-v13.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-market-v13.png"] { content: url(../src/_contest-Arcanist/images/chart-market-v13.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-position-v13.png"] { content: url(../src/_contest-Arcanist/images/chart-position-v13.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-revenue-v13.png"] { content: url(../src/_contest-Arcanist/images/chart-revenue-v13.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-progress-v13.png"] { content: url(../src/_contest-Arcanist/images/chart-progress-v13.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-roadmap-v13.png"] { content: url(../src/_contest-Arcanist/images/chart-roadmap-v13.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-cost-v13.png"] { content: url(../src/_contest-Arcanist/images/chart-cost-v13.light.png); }
+html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[src$="images/chart-failures-v13.png"] { content: url(../src/_contest-Arcanist/images/chart-failures-v13.light.png); }
 [data-pf-project="_contest-Arcanist"] #d-cost { --pf-layout: stack; }   /* 비용 — 가로로 긴 막대 위, 카드 두 장 아래 */
 [data-pf-project="_contest-Arcanist"] .pf-scene figure.vbox:has(img[src*="images/chart-"]) > figcaption.cap { display: none; }   /* 도표는 장면 제목이 곧 설명이라 캡션을 숨겨 도표를 크게(상세 문서에는 그대로) */
 [data-pf-project="_contest-Arcanist"] #d-problem { --pf-layout: side; }   /* 문제 — 벤 다이어그램 왼쪽 크게, 문제·해결·주 고객 카드 오른쪽 */
 [data-pf-project="_contest-Arcanist"] #d-parry-card .cards.row { grid-template-columns: 16fr 12fr 12fr; }   /* 패링·카드 — 카드 세 장을 위 영상(16:9·4:3·4:3, 같은 높이) 폭에 맞춰 ①②③ 아래에 한 장씩 */
 /* 공모전 9번 장면: 카드 글의 줄바꿈(\n)을 그대로 — 「편성합니다.」 뒤에서 줄을 바꿈 */
-[data-pf-project="_contest-Arcanist"] #d-reward-deck .ncard p { white-space: pre-line; }
+[data-pf-project="_contest-Arcanist"] :is(#d-reward-deck, #d-boss) .ncard p { white-space: pre-line; }   /* 10번 보스전 카드도 「바꿉니다.」 뒤에서 줄바꿈 */
 /* 공모전 1번 표지: 왼쪽 단(제목·설명·정보·링크)과 오른쪽 단(이미지)을 같은 높이 가운데로 — 링크는 정보 아래, 정보는 2×2 */
 [data-pf-project="_contest-Arcanist"] #cover .pf-body { margin-left: -12px; padding-left: 12px; width: calc(1136px + 12px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 72px; }
 [data-pf-project="_contest-Arcanist"] #cover :is(.pi-main, .pi-right) { display: contents; }
@@ -532,3 +532,9 @@ html[data-pf-mode="light"][data-pf-project="_contest-Arcanist"] .pf-scene img[sr
 [data-pf-project="_contest-Arcanist"] #d-feedback .ncard[data-lb="보완한 것"] { border-color: transparent; }
 [data-pf-project="_contest-Arcanist"] #d-feedback .ncard[data-lb="보완한 것"] { background: var(--accent-soft); }
 [data-pf-project="_contest-Arcanist"] #d-feedback .ncard[data-lb="보완한 것"] > .num.tl { background: var(--accent-fill); color: #fff; }
+/* 공모전 슬라이드는 상세 문서·포트폴리오와 이어지지 않게 — 장면 머리의 「상세 문서 §n」, 표지·맺음의 상세 문서 카드, 맺음의 「← 포트폴리오」 카드, 아래 막대 왼쪽 끝 「←」(포트폴리오로) 단추, 휴대폰 안내의 상세 문서 링크를 숨김(doc.html?p=_contest-Arcanist는 주소로만 남음) */
+[data-pf-project="_contest-Arcanist"] :is(.pf-headlink, .pf-hud-home, .lcard:has(> a[href*="doc.html"]), #end .lcard:has(> a[href="./"], > a[href="index.html"], > a[href="./index.html"]), .pf-rotate a[href*="doc.html"]) { display: none !important; }
+/* 공모전 4번 한눈에: 표 높이를 왼쪽 이미지 판 높이(381px, 캡션 빼고)에 맞춤 — 줄 높이가 고르게 늘어남 */
+[data-pf-project="_contest-Arcanist"] #d-item .vmedia > .fit-in > table.md-table { height: 381px; }
+/* 공모전 2번 목차: 「더 보기」 줄의 설명 「상세 문서 · 링크」를 숨김(상세 문서 링크를 뺐으므로 — 다른 줄의 설명은 원래 비어 있음) */
+[data-pf-project="_contest-Arcanist"] #toc .tx > .d { display: none; }

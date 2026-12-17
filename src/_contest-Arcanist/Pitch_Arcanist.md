@@ -17,11 +17,11 @@
 | 아이템 이름 | Arcanist (ARCANIST: The Forbidden Grimoire, 아르카니스트: 금지된 마도서) |
 | 장르·플랫폼 | 2D 횡스크롤 액션(카드 기반 패링 액션), PC(Steam) |
 | 기획 세계관 | 금지된 마도서를 연 주인공이 책 속 마법 세계로 빨려 들어가, 페이지 형태의 던전을 탐험하며 마지막 페이지를 향함 |
-| 지금 단계 | 1인 개발 시제품 v0.0.2(Windows·macOS) GitHub Releases 공개(2026.12.10) |
+| 지금 단계 | 1인 개발 시제품 v0.0.2(Windows·macOS)<br>GitHub Releases 공개(2026.12.10) |
 
 ### 1.2 해결하려는 문제와 목표 고객
 
-![덱빌딩·패링 액션·횡스크롤 탐험이 겹치는 자리 — Arcanist](images/chart-venn-v12.png)
+![덱빌딩·패링 액션·횡스크롤 탐험이 겹치는 자리 — Arcanist](images/chart-venn-v13.png)
 
 카드 조합으로 전투 방식을 바꾸는 덱빌딩의 재미와 적의 공격을 직접 막아 내는 액션의 손맛을 함께 담은 게임은 최근에야 나오기 시작했고, 횡스크롤로 방을 탐험하며 이 전투를 이어 가는 게임은 찾기 어렵습니다.
 
@@ -83,7 +83,7 @@ flowchart TB
 
 ### 2.5 비슷한 게임과의 차이
 
-![비슷한 게임과 갖춘 요소 비교 — 실시간 액션·카드 덱·방어 성공이 자원·횡스크롤 탐험](images/chart-compare-v12.png)
+![비슷한 게임과 갖춘 요소 비교 — 실시간 액션·카드 덱·방어 성공이 자원·횡스크롤 탐험](images/chart-compare-v13.png)
 
 | 구분 | Arcanist | Slay the Spire | One Step From Eden | Witch the Showdown |
 |---|---|---|---|---|
@@ -102,7 +102,7 @@ flowchart TB
 
 ### 3.1 시장의 흐름
 
-![시장의 흐름 — 국내외 PC 게임 시장과 로그라이크 덱빌더 장르](images/chart-market-v12.png)
+![시장의 흐름 — 국내외 PC 게임 시장과 로그라이크 덱빌더 장르](images/chart-market-v13.png)
 
 PC 게임 시장은 국내외 모두 커지고 있고, 그 안에서 로그라이크 덱빌딩 장르는 신작과 매출이 빠르게 늘고 있습니다.
 
@@ -118,7 +118,7 @@ PC 게임 시장은 국내외 모두 커지고 있고, 그 안에서 로그라�
 
 ### 3.2 경쟁 상품과 Arcanist의 위치
 
-![전투 방식과 조합 요소로 본 경쟁 상품 지도](images/chart-position-v12.png)
+![전투 방식과 조합 요소로 본 경쟁 상품 지도](images/chart-position-v13.png)
 
 | 전투 | 장비·능력 조합 | 카드 덱 조합 |
 |---|---|---|
@@ -131,7 +131,7 @@ PC 게임 시장은 국내외 모두 커지고 있고, 그 안에서 로그라�
 
 ### 3.3 수익 모델과 판매 추정
 
-![판매가 비교와 앞서 해보기 출시 후 1년 예상 매출](images/chart-revenue-v12.png)
+![판매가 비교와 앞서 해보기 출시 후 1년 예상 매출](images/chart-revenue-v13.png)
 
 Steam 유료 판매(한 번 구매). 앞서 해보기(Early Access)로 먼저 판매하며 구매자 의견을 받아 콘텐츠를 늘린 뒤 정식 출시합니다.
 
@@ -154,7 +154,7 @@ Steam 유료 판매(한 번 구매). 앞서 해보기(Early Access)로 먼저 �
 
 ### 3.5 크게 실패한 비슷한 게임에서 배운 것
 
-![크게 실패한 비슷한 게임과 Arcanist의 대응 — Artifact·Hyper Light Breaker](images/chart-failures-v12.png)
+![크게 실패한 비슷한 게임과 Arcanist의 대응 — Artifact·Hyper Light Breaker](images/chart-failures-v13.png)
 
 비슷한 게임의 실패 원인을 과금 방식, 앞서 해보기 시기, 개발 비용에 반영했습니다.
 
@@ -169,7 +169,7 @@ Steam 유료 판매(한 번 구매). 앞서 해보기(Early Access)로 먼저 �
 
 ### 4.1 현재 진행 상황
 
-![현재 진행 상황 — 콘텐츠와 시스템](images/chart-progress-v12.png)
+![현재 진행 상황 — 콘텐츠와 시스템](images/chart-progress-v13.png)
 
 ![타이틀 화면](images/title.png)
 
@@ -193,7 +193,7 @@ Steam 유료 판매(한 번 구매). 앞서 해보기(Early Access)로 먼저 �
 
 ### 4.3 9개월 실행 일정
 
-![9개월 실행 일정 — 2027.01~2027.09](images/chart-roadmap-v12.png)
+![9개월 실행 일정 — 2027.01~2027.09](images/chart-roadmap-v13.png)
 
 전투·카드·보상 등 핵심 시스템은 유물을 빼고 모두 갖췄으므로, 남은 기간은 스테이지를 늘리는 콘텐츠 확장에 집중합니다.
 
@@ -211,7 +211,7 @@ Steam 유료 판매(한 번 구매). 앞서 해보기(Early Access)로 먼저 �
 
 ### 4.4 필요한 비용과 마련 방법
 
-![필요한 비용 약 $200의 구성](images/chart-cost-v12.png)
+![필요한 비용 약 $200의 구성](images/chart-cost-v13.png)
 
 | 항목 | 비용 | 마련 방법 |
 |---|---|---|
