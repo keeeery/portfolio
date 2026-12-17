@@ -677,7 +677,7 @@
     if (auto) cover.querySelector('.pf-foot > span').insertAdjacentHTML('beforeend', '<span class="pf-autoband" data-pf-ui="note">예전 데이터로 자동 구성 — /portfolio-build를 다시 실행하면 슬라이드가 됩니다</span>');
 
     // 장 → 장 표지 + 장면들
-    const chapterScenes = [];
+    const chapterScenes = [], appendixScenes = [];
     const tocItems = [];
     model.forEach((c, ci) => {
       const ckey = PF.keyOk(c.key) ? c.key : `c${ci + 1}`;
@@ -701,13 +701,14 @@
         slides.push({ sl, scenes });
       });
       const chs = chapterScene(c, ci, chId, slides, foot, auto, p.title);
-      chapterScenes.push(chs, ...slides.flatMap((x) => x.scenes));
-      tocItems.push({ c, chId, n: slides.reduce((a, x) => a + x.scenes.length, 0), endId: (slides.at(-1)?.scenes.at(-1) || chs).id });
+      // 직접 고침(2026-12-17): 장에 "appendix": true가 있으면 부록 — 맺음 장면 뒤로 보냄(질의응답용 장면이 발표 끝을 가리지 않게)
+      (c.appendix ? appendixScenes : chapterScenes).push(chs, ...slides.flatMap((x) => x.scenes));
+      tocItems.push({ c, chId, n: slides.reduce((a, x) => a + x.scenes.length, 0), endId: (slides.at(-1)?.scenes.at(-1) || chs).id, appendix: !!c.appendix });
     });
     const retro = buildRetro(p.retro || {}, p, foot, auto);
     const end = endScene(p, foot, ext, auto);
     const toc = tocScene(p, foot, tocItems, retro, auto);
-    const all = [cover, toc, ...chapterScenes, ...retro, end];
+    const all = [cover, toc, ...chapterScenes, ...retro, end, ...appendixScenes];
     PF.noteFill(all, { fill: !auto });                                  // 예전 데이터 자동 구성은 채움률 참고를 내지 않음(다시 빌드 안내 1건만)
     if (auto) PF.note('cover', 'auto-mode', 1, '예전 데이터로 자동 구성(다시 빌드하면 슬라이드)');
     else if (all.length > 30) PF.note('cover', 'many-scenes', all.length, `장면 ${all.length}장(권장 15~30장)`);
@@ -791,9 +792,14 @@
 
   function tocScene(p, foot, items, retro, auto) {
     // 직접 고침(2026-11-25): 장 줄의 「장면 n장」 설명 빼고, 쪽 번호를 「p.시작 — 끝」 범위로(회고·더 보기 줄의 설명은 그대로)
-    const rows = [...items.map((x, i) => [String(i + 1).padStart(2, '0'), x.c.title, '', x.chId, '', x.endId]),
-      retro.length && [String(items.length + 1).padStart(2, '0'), PF.t('deck.retro'), PF.t('deck.retro-desc'), retro[0].id, '', retro.at(-1).id],
-      [String(items.length + (retro.length ? 2 : 1)).padStart(2, '0'), PF.t('deck.more'), PF.t('deck.more-desc'), 'end', '', 'end']].filter(Boolean);
+    // 직접 고침(2026-12-17): 부록 장("appendix": true)은 맺음(더 보기) 줄 뒤로 — 장면 순서와 같게
+    const main = items.filter((x) => !x.appendix), apx = items.filter((x) => x.appendix);
+    const row = (x, i) => [String(i + 1).padStart(2, '0'), x.c.title, '', x.chId, '', x.endId];
+    const nm = main.length + (retro.length ? 1 : 0) + 1;
+    const rows = [...main.map(row),
+      retro.length && [String(main.length + 1).padStart(2, '0'), PF.t('deck.retro'), PF.t('deck.retro-desc'), retro[0].id, '', retro.at(-1).id],
+      [String(nm).padStart(2, '0'), PF.t('deck.more'), PF.t('deck.more-desc'), 'end', '', 'end'],
+      ...apx.map((x, i) => row(x, nm + i))].filter(Boolean);
     const make = (compact) => {
       const s = PF.scene({ id: 'toc', tpl: 'P2', kind: 'bare', cls: compact ? 'compact' : '', foot, sec: PF.t('name.toc'), stitle: PF.t('name.toc') });
       // 직접 고침(2026-11-24): 목차 제목은 영문 CONTENTS(en.contents) 대신 「목차」(name.toc, 문구 표에서 바꿀 수 있음)

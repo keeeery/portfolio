@@ -21,11 +21,12 @@
 }
 
 /* 공모전 발표 문서(src/_contest-Arcanist, 2026-12-17) 도표 — 상세 문서에서 밝은 화면이면 밝은 판용(.light.png)으로 바꿔 그림 */
-:root[data-pf-mode="light"] .md img[src$="images/chart-venn.png"] { content: url(../src/_contest-Arcanist/images/chart-venn.light.png); }
-:root[data-pf-mode="light"] .md img[src$="images/chart-compare.png"] { content: url(../src/_contest-Arcanist/images/chart-compare.light.png); }
-:root[data-pf-mode="light"] .md img[src$="images/chart-market.png"] { content: url(../src/_contest-Arcanist/images/chart-market.light.png); }
-:root[data-pf-mode="light"] .md img[src$="images/chart-position.png"] { content: url(../src/_contest-Arcanist/images/chart-position.light.png); }
-:root[data-pf-mode="light"] .md img[src$="images/chart-revenue.png"] { content: url(../src/_contest-Arcanist/images/chart-revenue.light.png); }
-:root[data-pf-mode="light"] .md img[src$="images/chart-progress.png"] { content: url(../src/_contest-Arcanist/images/chart-progress.light.png); }
-:root[data-pf-mode="light"] .md img[src$="images/chart-roadmap.png"] { content: url(../src/_contest-Arcanist/images/chart-roadmap.light.png); }
-:root[data-pf-mode="light"] .md img[src$="images/chart-cost.png"] { content: url(../src/_contest-Arcanist/images/chart-cost.light.png); }
+:root[data-pf-mode="light"] .md img[src$="images/chart-venn-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-venn-v12.light.png); }
+:root[data-pf-mode="light"] .md img[src$="images/chart-compare-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-compare-v12.light.png); }
+:root[data-pf-mode="light"] .md img[src$="images/chart-market-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-market-v12.light.png); }
+:root[data-pf-mode="light"] .md img[src$="images/chart-position-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-position-v12.light.png); }
+:root[data-pf-mode="light"] .md img[src$="images/chart-revenue-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-revenue-v12.light.png); }
+:root[data-pf-mode="light"] .md img[src$="images/chart-progress-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-progress-v12.light.png); }
+:root[data-pf-mode="light"] .md img[src$="images/chart-roadmap-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-roadmap-v12.light.png); }
+:root[data-pf-mode="light"] .md img[src$="images/chart-cost-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-cost-v12.light.png); }
+:root[data-pf-mode="light"] .md img[src$="images/chart-failures-v12.png"] { content: url(../src/_contest-Arcanist/images/chart-failures-v12.light.png); }

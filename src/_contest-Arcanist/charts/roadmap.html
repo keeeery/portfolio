@@ -1,40 +1,32 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css"><link rel="stylesheet" href="chart.css"><script>if(location.search.includes("light"))document.documentElement.classList.add("light")</script>
-<style>:root{--w:1100px;--h:440px}
-.g{display:grid;grid-template-columns:250px repeat(9,1fr);row-gap:6px;position:relative}
-.mh{font-size:15px;color:var(--muted);text-align:center;font-weight:600;padding-bottom:4px}
-.rl{font-size:17px;font-weight:700;display:flex;flex-direction:column;justify-content:center;padding-right:10px;line-height:1.25}
-.rl small{display:block;font-size:13px;color:var(--muted);font-weight:500}
-.b{height:30px;border-radius:8px;background:var(--bar2);align-self:center;display:flex;align-items:center;padding-left:10px;font-size:14px;font-weight:700;white-space:nowrap;margin:0 2px}
+<style>:root{--w:1100px;--h:516px}
+/* 왼쪽 글 칸 없이 9개월 칸만 — 막대 안 이름이 곧 할 일(자세한 내용은 발표에서 말로) */
+.g{display:grid;grid-template-columns:repeat(9,1fr);row-gap:12px;position:relative;margin:12px}   /* 상하좌우 여백 12px(앞서 해보기 바탕은 위·아래·오른쪽 끝까지) */
+.mh{font-size:16px;color:var(--muted);text-align:center;font-weight:600;padding-bottom:6px}
+.mh b{color:var(--ink);font-weight:700}
+.b{height:36px;border-radius:9px;background:var(--bar2);align-self:center;display:flex;align-items:center;padding-left:12px;font-size:15px;font-weight:700;white-space:nowrap;margin:0 3px}
 .b.a{background:var(--fill);color:#fff}.b.s{background:var(--chip);color:var(--muted)}
-.ea{position:absolute;top:0;bottom:0;background:rgba(10,132,255,.10);border-left:2px dashed var(--fill);border-radius:0 12px 12px 0;z-index:-1}
-.ms{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:15px;white-space:nowrap;font-weight:700;line-height:1.25}
-.ms .d{width:14px;height:14px;transform:rotate(45deg);background:var(--accent);border-radius:3px;margin:2px 0 5px}
-.ms span{color:var(--muted);font-weight:500;font-size:13px}
-.foot{font-size:15px;color:var(--muted);margin-top:12px}
+.ea{position:absolute;top:-12px;bottom:-12px;left:calc(100% / 9 * 3);right:-12px;background:rgba(10,132,255,.10);border-left:2px dashed var(--fill);border-radius:0 12px 12px 0;z-index:-1}
+.ea i{position:absolute;right:26px;bottom:22px;font-style:normal;font-size:14px;font-weight:700;color:var(--accent)}
+.ms{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:16px;white-space:nowrap;font-weight:700;line-height:1.3;padding-bottom:6px}
+.ms .d{width:14px;height:14px;transform:rotate(45deg);background:var(--accent);border-radius:3px;margin:2px 0 7px}
+.ms span{color:var(--muted);font-weight:500;font-size:14px}
 </style></head><body>
 <div class="g">
-<div class="ea" style="left:calc(250px + (100% - 250px) / 9 * 3);right:0"></div>
-<div></div><div class="mh">2027.01</div>
-<div class="mh">2027.02</div>
-<div class="mh">2027.03</div>
-<div class="mh">2027.04</div>
-<div class="mh">2027.05</div>
-<div class="mh">2027.06</div>
-<div class="mh">2027.07</div>
-<div class="mh">2027.08</div>
-<div class="mh">2027.09</div>
-<div class="rl" style="color:var(--accent)">출시 이정표<small style="color:var(--accent);opacity:.85">파란 바탕 = 앞서 해보기</small></div><div></div><div></div>
-<div class="ms"><i class="d"></i>출시 예정 페이지<span>1장 데모 공개</span></div>
+<div class="ea"><i>앞서 해보기 기간</i></div>
+<div class="mh"><b>2027</b> 1월</div><div class="mh">2월</div><div class="mh">3월</div><div class="mh">4월</div><div class="mh">5월</div><div class="mh">6월</div><div class="mh">7월</div><div class="mh">8월</div><div class="mh">9월</div>
+<div></div><div></div>
+<div class="ms"><i class="d"></i>출시 예정 페이지<span>1장 데모</span></div>
 <div class="ms"><i class="d"></i>앞서 해보기<span>$5.99 · 1·2장</span></div>
 <div></div><div></div><div></div><div></div>
 <div class="ms"><i class="d"></i>정식 출시<span>$7.99 · 4개 장</span></div>
-<div class="rl">시스템 마무리<small>유물, 덱 편성 제한 조정, 에셋 구매·교체</small></div><div class="b a" style="grid-column:2/3">시스템</div><div style="grid-column:3/11"></div>
-<div class="rl">1장 완성<small>스테이지 1개 추가, 카드 8장 연결</small></div><div></div><div class="b a" style="grid-column:3/4">1장</div><div style="grid-column:4/11"></div>
-<div class="rl">2장<small>새 적·네임드 적·새 보스, 영어, 트레일러</small></div><div style="grid-column:2/4"></div><div class="b a" style="grid-column:4/6">2장</div><div style="grid-column:6/11"></div>
-<div class="rl">3장<small>새 보스, 보상 등급 가중치 다시 맞추기</small></div><div style="grid-column:2/6"></div><div class="b a" style="grid-column:6/8">3장</div><div style="grid-column:8/11"></div>
-<div class="rl">마지막 4장<small>일반 스테이지 3개와 최종 보스</small></div><div style="grid-column:2/8"></div><div class="b a" style="grid-column:8/10">4장 · 최종 보스</div><div></div>
-<div class="rl">출시 마무리<small>유물·카드 추가, 전체 밸런스</small></div><div style="grid-column:2/10"></div><div class="b a" style="grid-column:10/11">마무리</div>
-<div class="rl">구매자 의견 반영<small>앞서 해보기 구매자 의견으로</small></div><div style="grid-column:2/6"></div><div class="b" style="grid-column:6/8">버그 수정·패치</div><div style="grid-column:8/11"></div>
-<div class="rl">배경음악<small>Suno 유료 요금제(2·3·7개월차)</small></div><div></div><div class="b s" style="grid-column:3/4">메인·1장</div><div class="b s" style="grid-column:4/5">Suno</div><div style="grid-column:5/8"></div><div class="b s" style="grid-column:8/9">4장</div><div style="grid-column:9/11"></div>
+<div class="b a" style="grid-column:1/2">시스템 마무리</div><div style="grid-column:2/10"></div>
+<div></div><div class="b a" style="grid-column:2/3">1장 완성</div><div style="grid-column:3/10"></div>
+<div style="grid-column:1/3"></div><div class="b a" style="grid-column:3/5">2장 · 영어 · 트레일러</div><div style="grid-column:5/10"></div>
+<div style="grid-column:1/5"></div><div class="b a" style="grid-column:5/7">3장</div><div style="grid-column:7/10"></div>
+<div style="grid-column:1/7"></div><div class="b a" style="grid-column:7/9">4장 · 최종 보스</div><div></div>
+<div style="grid-column:1/9"></div><div class="b a" style="grid-column:9/10">마무리</div>
+<div style="grid-column:1/5"></div><div class="b" style="grid-column:5/7">구매자 의견으로 패치</div><div style="grid-column:7/10"></div>
+<div></div><div class="b s" style="grid-column:2/4">배경음악</div><div style="grid-column:4/7"></div><div class="b s" style="grid-column:7/8">4장 음악</div><div style="grid-column:8/10"></div>
 </div>
 </body></html>

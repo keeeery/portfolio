@@ -2,8 +2,8 @@
 <style>:root{--w:1100px;--h:400px}
 .w{display:grid;grid-template-columns:500px 1fr;gap:14px;height:400px}
 .tile{display:flex;flex-direction:column}
-.hb{display:grid;grid-template-columns:150px 1fr;row-gap:14px;column-gap:12px;align-items:center;margin-top:18px}
-.n{font-size:16px;line-height:1.25}.n small{display:block;font-size:13px;color:var(--muted)}
+.hb{display:grid;grid-template-columns:max-content 1fr;row-gap:14px;column-gap:12px;align-items:center;margin-top:18px}
+.n{font-size:16px;line-height:1.25;white-space:nowrap}.n small{display:block;font-size:13px;color:var(--muted)}
 .trk{border-left:2px solid var(--muted);height:40px;display:flex;align-items:center}
 .bar{height:32px;border-radius:0 8px 8px 0;background:var(--dim)}
 .val{font-size:17px;font-weight:800;margin-left:10px;white-space:nowrap}
@@ -20,11 +20,11 @@
 <div class="hb">
 <div class="n">One Step From Eden</div><div class="trk"><div class="bar" style="width:72%"></div><span class="val">$19.99</span></div>
 <div class="n">Witch the Showdown<small>앞서 해보기</small></div><div class="trk"><div class="bar" style="width:41%"></div><span class="val">약 $11.49</span></div>
-<div class="n me"><b>Arcanist</b><small>정식 출시</small></div><div class="trk me"><div class="bar" style="width:29%"></div><span class="val">$7.99</span></div>
+<div class="n me"><b class="acc">Arcanist</b><small>정식 출시</small></div><div class="trk me"><div class="bar" style="width:29%"></div><span class="val">$7.99</span></div>
 <div class="n me"><b class="acc">Arcanist</b><small>앞서 해보기</small></div><div class="trk me"><div class="bar" style="width:22%"></div><span class="val">$5.99</span></div>
 </div><p class="note">첫 출시작의 진입 장벽을 낮춤 · 한 번 구매, 추가 과금 없음</p></div>
 <div class="tile"><p class="k">앞서 해보기 출시 후 1년 예상 매출(보수적 계산)</p>
 <div class="eq"><div class="box"><b>$5.99</b><span>앞서 해보기 판매가</span></div><div class="op">×</div><div class="box"><b>3,000장</b><span>예상 판매량</span></div><div class="op">×</div><div class="box"><b>(1 − 0.3)</b><span>Steam 수수료 30%</span></div></div>
 <div class="res"><b>약 $12,579</b><span>약 1,761만 원</span></div>
-<p class="note" style="margin-top:18px">판매량 = 리뷰 약 100개 × 약 30배(20~40배) 어림. 리뷰 1,000개(약 3만 장)에 이른 덱빌더가 7.8%인 것에 비해 보수적으로 잡음. 모두 앞서 해보기 가격으로 팔린다고 봄</p></div>
+<p class="note">판매량 = 리뷰 약 100개 × 약 30배(20~40배) 어림. 리뷰 1,000개(약 3만 장)에 이른 덱빌더가 7.8%인 것에 비해 보수적으로 잡음. 모두 앞서 해보기 가격으로 팔린다고 봄</p></div>
 </div></body></html>

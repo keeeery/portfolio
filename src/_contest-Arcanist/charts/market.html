@@ -1,36 +1,48 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css"><link rel="stylesheet" href="chart.css"><script>if(location.search.includes("light"))document.documentElement.classList.add("light")</script>
-<style>:root{--w:1100px;--h:458px}
+<style>:root{--w:1100px;--h:536px}
 .g{display:grid;gap:12px}.r1{grid-template-columns:1fr 1fr}.r2{grid-template-columns:1fr 1fr 1fr}
-.lab{font-size:17px;font-weight:700;margin:0 0 8px 2px}.lab span{font-weight:500;color:var(--muted);margin-left:8px}
-.tile{height:178px;display:flex;flex-direction:column}
-.stack{display:flex;height:34px;margin-top:auto;border-radius:0 8px 8px 0;overflow:hidden}
+.lab{font-size:17px;font-weight:700;margin:0 0 10px 2px}.lab span{font-weight:500;color:var(--muted);margin-left:8px}
+.lab.l2{margin-top:18px}
+.tile{display:flex;flex-direction:column}
+.tile .k{margin-bottom:6px}
+.tile .sub{margin-top:6px}
+.r1 .foot{padding-top:18px}
+.cap{font-size:14px;font-weight:600;color:var(--muted);margin:14px 0 8px}
+.foot{margin-top:auto}
+.rev{margin-top:0}
+.strk{border-left:2px solid var(--muted);height:34px;display:flex;align-items:center}
+.stack{display:flex;flex:1;height:32px;border-radius:0 8px 8px 0;overflow:hidden}
 .stack div{display:flex;align-items:center;padding-left:12px;font-size:15px;font-weight:700}
-.hb{display:grid;grid-template-columns:118px 1fr;gap:8px 10px;align-items:center;margin-top:auto;font-size:15px}
+.hb{display:grid;grid-template-columns:104px 1fr;gap:4px 12px;align-items:center;font-size:15px}
 .hb .bar{height:26px;border-radius:0 7px 7px 0;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-weight:700;font-size:15px}
-.hb .trk{border-left:2px solid var(--muted);height:30px;display:flex;align-items:center}
-.vb{display:flex;align-items:flex-end;gap:40px;height:104px;margin-top:auto;border-bottom:2px solid var(--muted);padding-left:24px}
+.hb .trk{border-left:2px solid var(--muted);height:28px;display:flex;align-items:center}
+.vb{display:flex;justify-content:center;align-items:flex-end;gap:44px;height:94px;margin-top:12px;border-bottom:2px solid var(--muted)}
 .vb .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-.vb .v{font-size:17px;font-weight:800;margin-bottom:4px}
-.vb .b{width:96px;border-radius:7px 7px 0 0}
-.vrow{display:flex;gap:16px;align-items:flex-end}.vx{display:flex;gap:40px;padding-left:24px;font-size:14px;color:var(--muted);margin-top:5px}.vx span{width:96px;text-align:center}
+.vb .v{font-size:17px;font-weight:800;margin-bottom:6px}
+.vb .b{width:92px;border-radius:7px 7px 0 0}
+.vx{display:flex;justify-content:center;gap:44px;font-size:14px;color:var(--muted);margin-top:8px}.vx span{width:92px;text-align:center}
+.tile .big,.tile .big2{font-size:36px;font-weight:800;letter-spacing:-0.02em;line-height:1.1}
 .src{font-size:13px;color:var(--muted);margin-top:10px}
 </style></head><body>
 <p class="lab">PC 게임 시장<span>국내외 모두 커지는 중</span></p>
 <div class="g r1">
  <div class="tile"><p class="k">국내 게임 시장 매출(2024) 중 PC 게임</p><p class="big acc">6조 94억 원</p><p class="sub">23조 8,515억 원의 25.2% · 모바일 다음 · 전년 대비 2.0% 증가</p>
-  <div class="stack"><div style="width:25.2%;background:var(--fill)">PC 25.2%</div><div style="width:74.8%;background:var(--dim);color:var(--ink)">그 밖의 플랫폼</div></div></div>
- <div class="tile"><p class="k">세계 게임 시장 매출(2025)</p><p class="big">2,016억 달러</p><p class="sub">약 282조 원 · 처음 2천억 달러를 넘음 · 성장률</p>
-  <div class="hb"><span class="muted">시장 전체</span><div class="trk"><div class="bar" style="width:63%;background:var(--dim)">9.1%</div></div><span><b class="acc">PC</b> <span class="muted">가장 빠름</span></span><div class="trk"><div class="bar" style="width:83%;background:var(--fill)">약 12%</div></div></div></div>
+  <div class="foot">
+  <div class="strk"><div class="stack"><div style="width:25.2%;background:var(--fill)">PC 25.2%</div><div style="width:74.8%;background:var(--dim);color:var(--ink)">그 밖의 플랫폼</div></div></div></div></div>
+ <div class="tile"><p class="k">세계 게임 시장 매출(2025)</p><p class="big">2,016억 달러</p><p class="sub">약 282조 원 · 처음 2천억 달러를 넘음</p>
+  <div class="foot">
+  <div class="hb"><span class="muted">시장 전체 성장</span><div class="trk"><div class="bar" style="width:63%;background:var(--dim)">9.1%</div></div><span><b class="acc">PC</b> <span class="muted">성장</span></span><div class="trk"><div class="bar" style="width:83%;background:var(--fill)">약 12% · 가장 빠름</div></div></div></div></div>
 </div>
-<p class="lab" style="margin-top:14px">로그라이크 덱빌더 장르<span>신작과 매출이 빠르게 늘어남</span></p>
+<p class="lab l2">로그라이크 덱빌더 장르<span>신작과 매출이 빠르게 늘어남</span></p>
 <div class="g r2">
  <div class="tile"><p class="k">Steam 「로그라이크 덱빌더」 신작 수</p>
-  <div class="vb"><div class="c"><span class="v muted">143</span><div class="b" style="height:61px;background:var(--dim)"></div></div><div class="c"><span class="v acc">224</span><div class="b" style="height:95px;background:var(--fill)"></div></div></div>
-  <div class="vx"><span>2024</span><span>2025</span></div></div>
+  <div class="foot"><div class="vb"><div class="c"><span class="v muted">143</span><div class="b" style="height:49px;background:var(--dim)"></div></div><div class="c"><span class="v acc">224</span><div class="b" style="height:76px;background:var(--fill)"></div></div></div>
+  <div class="vx"><span>2024</span><span>2025</span></div></div></div>
  <div class="tile"><p class="k">리뷰 1,000개에 이른 게임 비율</p>
-  <div class="vb"><div class="c"><span class="v acc">7.8%</span><div class="b" style="height:95px;background:var(--fill)"></div></div><div class="c"><span class="v muted">4.2%</span><div class="b" style="height:51px;background:var(--dim)"></div></div></div>
-  <div class="vx"><span>덱빌더</span><span>Steam 전체</span></div></div>
- <div class="tile"><p class="k">로그라이크 장르 Steam 매출(2025, 추정)</p><p class="big acc" style="margin-top:auto">약 4억 달러</p><p class="sub">약 5,600억 원<br><b style="color:var(--ink)">전년보다 80% 증가</b></p></div>
+  <div class="foot"><div class="vb"><div class="c"><span class="v acc">7.8%</span><div class="b" style="height:76px;background:var(--fill)"></div></div><div class="c"><span class="v muted">4.2%</span><div class="b" style="height:41px;background:var(--dim)"></div></div></div>
+  <div class="vx"><span>덱빌더</span><span>Steam 전체</span></div></div></div>
+ <div class="tile"><p class="k">로그라이크 장르 Steam 매출(2025, 추정)</p>
+  <div class="rev"><p class="big2 acc">약 4억 달러</p><p class="sub">약 5,600억 원</p><p class="sub" style="color:var(--ink);font-weight:700">전년보다 80% 증가</p></div></div>
 </div>
 <p class="src">출처: 한국콘텐츠진흥원 「2025 대한민국 게임백서」(2026.03) · Newzoo(2026, PC Gamer 보도) · Steam Page Analyzer(2026.09) · Alinea Analytics(Destructoid 보도) · 1달러 1,400원 환산</p>
 </body></html>

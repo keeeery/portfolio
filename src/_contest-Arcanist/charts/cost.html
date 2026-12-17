@@ -1,5 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css"><link rel="stylesheet" href="chart.css"><script>if(location.search.includes("light"))document.documentElement.classList.add("light")</script>
-<style>:root{--w:1100px;--h:116px}
+<style>:root{--w:1100px;--h:140px}
+.in{margin:12px}   /* 상하좌우 여백 12px(일정 도표와 같게) */
 .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
 .top .big{font-size:36px}.top .sub{font-size:17px}
 .bar{display:flex;height:64px;gap:4px}
@@ -7,7 +8,7 @@
 .seg b{font-size:20px}.seg span{font-size:14px;opacity:.85}
 .lg{display:flex;gap:4px;margin-top:10px;font-size:14px;color:var(--muted)}
 .lg div{padding:0 4px}
-</style></head><body>
+</style></head><body><div class="in">
 <div class="top"><p class="big">합계 약 $200 <span class="muted" style="font-size:22px;font-weight:600">약 28만 원</span></p><p class="sub muted">외주 없음 · 대표 1인 · 상금, 부족하면 자비</p></div>
 <div class="bar"><div class="seg" style="flex:100;background:var(--fill)"><b>Steam 등록비 $100</b><span>매출 $1,000를 넘으면 돌려받음</span></div><div class="seg" style="flex:70;background:#3D74C4"><b>상업 이용 에셋 약 $70</b><span>카드 아이콘·파티클·스프라이트 셰이더</span></div><div class="seg" style="flex:30;background:var(--bar2)"><b>Suno 약 $30</b><span>월 $10 × 3개월</span></div></div>
-</body></html>
+</div></body></html>
